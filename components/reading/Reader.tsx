@@ -77,6 +77,7 @@ export function Reader({
   slug,
   title,
   username,
+  onDevice,
   chapters,
   pages,
   firstChapter,
@@ -87,6 +88,8 @@ export function Reader({
   slug: string;
   title: string;
   username: string;
+  /** The test account has no row in the database, so a cookie keeps its place. */
+  onDevice: boolean;
   chapters: BookText["chapters"];
   pages: number[];
   firstChapter: ChapterText;
@@ -258,9 +261,33 @@ export function Reader({
     if (!ready) return;
     anchor.current = paragraph;
     place.current = { page, paragraph };
-    const name = placesCookie(username);
-    writeCookie(name, withPlace(readCookie(name), slug, place.current));
-  }, [ready, paragraph, page, slug, username]);
+    if (onDevice) {
+      const name = placesCookie(username);
+      writeCookie(name, withPlace(readCookie(name), slug, place.current));
+      return;
+    }
+    // Save once they settle on a page, or at once if they leave the tab.
+    let saved = false;
+    const save = () => {
+      if (saved) return;
+      saved = true;
+      fetch("/api/progress", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, page, paragraph }),
+      }).catch(() => {});
+    };
+    const leaving = () => {
+      if (document.visibilityState === "hidden") save();
+    };
+    const timer = setTimeout(save, 2000);
+    document.addEventListener("visibilitychange", leaving);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", leaving);
+    };
+  }, [ready, paragraph, page, slug, username, onDevice]);
 
   // Tell the server on the way out, so the other screens are up to date.
   useEffect(

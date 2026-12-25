@@ -1,6 +1,6 @@
 /*
- * Where someone is in each book, kept in a cookie on their device.
- * TODO: move this to the reading_progress table once Supabase is connected.
+ * Where the local test account is in each book, kept in a cookie. Real accounts
+ * use the reading_progress table instead.
  */
 export type Place = {
   page: number;

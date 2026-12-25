@@ -26,7 +26,7 @@ export function AuthPanel() {
   // Hide messages that belong to the other tab.
   const current =
     state.intent === mode || state.intent === "guest" ? state : {};
-  const { errors, notOpen } = current;
+  const { errors, confirm, problem } = current;
   const errorText = (field: keyof NonNullable<typeof errors>) =>
     errors?.[field] && messages.authErrors[errors[field]];
   const values = state.values;
@@ -91,7 +91,8 @@ export function AuthPanel() {
             ) : (
               <TextField
                 name="identifier"
-                label={t.identifier}
+                label={t.email}
+                inputMode="email"
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
@@ -162,7 +163,11 @@ export function AuthPanel() {
           {t.guest}
         </Button>
         <p role="status" className="mt-4 min-h-12 text-sm">
-          {pending ? t.wait : notOpen && t.notOpen}
+          {pending
+            ? t.wait
+            : confirm
+              ? t.confirmEmail
+              : problem && messages.authErrors[problem]}
         </p>
       </form>
     </div>

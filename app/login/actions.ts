@@ -1,25 +1,46 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import type { Messages } from "@/lib/i18n/messages/en";
-import { logIn, logOut } from "@/lib/session";
+import {
+  enterAsGuest,
+  logIn,
+  logOut,
+  signUp,
+  type AuthError,
+} from "@/lib/session";
 
 export type AuthIntent = "login" | "signup" | "guest";
 type Field = "identifier" | "username" | "email" | "password";
 
 export type AuthState = {
   intent?: AuthIntent;
-  /** True when the form was fine but accounts are not open yet. */
-  notOpen?: boolean;
+  /** True when they must open the link in their email before logging in. */
+  confirm?: boolean;
+  /** A problem that belongs to no single field. */
+  problem?: AuthError;
   /** Names of messages, so the text can be shown in any language. */
-  errors?: Partial<Record<Field, keyof Messages["authErrors"]>>;
+  errors?: Partial<Record<Field, AuthError>>;
   /** Sent back so the form keeps what was typed. Never includes the password. */
-  values?: { identifier: string; username: string; email: string; role: string };
+  values?: {
+    identifier: string;
+    username: string;
+    email: string;
+    role: string;
+  };
 };
 
 const text = (form: FormData, name: string) => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";
+};
+
+/** Which field to mark for each error. Anything else is shown below the form. */
+const fields: Partial<Record<AuthError, Field>> = {
+  noMatch: "password",
+  passwordWeak: "password",
+  usernameTaken: "username",
+  emailTaken: "email",
+  emailShape: "email",
 };
 
 export async function authenticate(
@@ -35,7 +56,7 @@ export async function authenticate(
     username: text(form, "username").trim(),
     email: text(form, "email").trim(),
     role: text(form, "role") === "author" ? "author" : "reader",
-  };
+  } as const;
 
   const errors: AuthState["errors"] = {};
   if (intent === "login") {
@@ -47,21 +68,31 @@ export async function authenticate(
       errors.username = "usernameShape";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
       errors.email = "emailShape";
+    // Longer passwords than 72 bytes are not supported.
+    if (new TextEncoder().encode(password).length > 72)
+      errors.password = "passwordLong";
     if (password.length < 8) errors.password = "passwordShort";
   }
   if (Object.keys(errors).length > 0) return { intent, errors, values };
 
-  if (intent === "login") {
-    if (await logIn(values.identifier, password)) redirect("/library");
-    return {
-      intent,
-      values,
-      errors: { password: "noMatch" },
-    };
+  let error: AuthError | null;
+  if (intent === "signup") {
+    const result = await signUp({ ...values, password });
+    if ("next" in result && result.next === "confirm")
+      return { intent, values, confirm: true };
+    error = "error" in result ? result.error : null;
+  } else {
+    error =
+      intent === "guest"
+        ? await enterAsGuest()
+        : await logIn(values.identifier, password);
   }
+  if (!error) redirect("/library");
 
-  // TODO: connect Supabase here. Until then nobody can register, so say so.
-  return { intent, values, notOpen: true };
+  const field = intent === "guest" ? undefined : fields[error];
+  return field
+    ? { intent, values, errors: { [field]: error } }
+    : { intent, values, problem: error };
 }
 
 export async function endSession() {

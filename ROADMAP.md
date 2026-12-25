@@ -172,6 +172,8 @@ Put every Sarvam call in `lib/sarvam/`, so the key stays on the server and all t
 
 Only the owner changes a table. If you need a change, ask them.
 
+`profiles` and `reading_progress` exist. Books stay as files in the app, so save a book by its slug and a line by its paragraph number. Save every change to the database as a file in `supabase/migrations/`, turn on row level security for each new table, and give access only to the people who need it.
+
 ### Folders
 
 | Owner | Folders |

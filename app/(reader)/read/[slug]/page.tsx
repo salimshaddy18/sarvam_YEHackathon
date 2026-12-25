@@ -46,6 +46,7 @@ export default async function ReaderPage({
       slug={slug}
       title={book.title}
       username={user.username}
+      onDevice={user.id === null}
       chapters={text.chapters}
       pages={text.pages}
       firstChapter={getChapter(text, chapter)!}

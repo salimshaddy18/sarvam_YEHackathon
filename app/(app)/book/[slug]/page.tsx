@@ -86,7 +86,7 @@ export default async function BookPage({
 
         <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-[560px_1fr] lg:gap-12">
           <div>
-            <OpeningBook key={slug} book={book} owner={user.username} />
+            <OpeningBook key={slug} book={book} owner={user.guest ? messages.auth.guestName : user.username} />
             <p className="mt-4 text-center text-sm text-muted">
               <a
                 href={book.cover.url}
