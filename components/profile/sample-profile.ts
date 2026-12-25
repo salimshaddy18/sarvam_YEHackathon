@@ -20,15 +20,7 @@ export const authors = [
 export const sampleProfile = {
   name: "Your name (sample)",
   role: "Reader",
-  likedBooks: [{ id: "alice", title: "Alice’s Adventures in Wonderland" }],
   favouriteAuthors: ["lewis-carroll"],
-  reviews: [
-    {
-      id: "r2",
-      book: "Alice’s Adventures in Wonderland",
-      text: "Sample review: the first chapter pulls you straight in.",
-    },
-  ],
   games: [{ id: "g1", name: "Scribble", result: "Sample game, 2nd of 4" }],
   friends: [
     { id: "f1", name: "Meera (sample)", status: "Reading now" },
