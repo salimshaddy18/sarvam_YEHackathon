@@ -14,8 +14,8 @@ export type Book = Omit<
   title: string;
   author: string;
   blurb: string;
-  /** The title and author printed on the cover, always as published. */
-  cover: { title: string; author: string };
+  /** The title as published, for the first page. */
+  originalTitle: string;
   pages: number;
   minutes: number;
   sourceUrl: string;
@@ -27,7 +27,7 @@ export function getBooks(language: Language, messages: Messages): Book[] {
   return books.map(({ text, words, gutenberg, aliases = [], ...book }) => ({
     ...book,
     ...text[language],
-    cover: { title: text.en.title, author: text.en.author },
+    originalTitle: text.en.title,
     pages: Math.ceil(words / wordsPerPage),
     minutes: Math.round(words / wordsPerMinute),
     sourceUrl: `https://www.gutenberg.org/ebooks/${gutenberg}`,

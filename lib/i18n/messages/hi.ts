@@ -80,6 +80,8 @@ export const hi: Messages = {
     open: "किताब खोलें",
     close: "किताब बंद करें",
     belongsTo: "नाम",
+    originalCover: "{year} में छपी किताब का असली कवर",
+    titlePage: "{year} में छपी किताब का पहला पन्ना",
     painting: "चित्र: {title}, {artist}",
     start: "पढ़ना शुरू करें",
     continue: "आगे पढ़ें",

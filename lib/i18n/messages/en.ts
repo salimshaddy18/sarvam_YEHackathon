@@ -79,6 +79,8 @@ export const en = {
     open: "Open the book",
     close: "Close the book",
     belongsTo: "This book belongs to",
+    originalCover: "Original cover, {year} edition",
+    titlePage: "Title page, {year} edition",
     painting: "{title}, painted by {artist}",
     start: "Start reading",
     continue: "Continue reading",

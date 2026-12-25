@@ -8,7 +8,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   await requireUser();
   return (
     <>
-      <header className="mx-auto flex max-w-[1120px] items-center justify-between px-6 pt-4">
+      <header
+        style={{ viewTransitionName: "header" }}
+        className="mx-auto flex max-w-[1120px] items-center justify-between px-6 pt-4"
+      >
         <Link
           href="/library"
           className="py-2 font-serif text-section font-medium text-accent"

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { OpeningBook } from "@/components/library/OpeningBook";
 import { Shelf } from "@/components/library/Shelf";
 import { buttonStyle } from "@/components/ui/Button";
+import { PageTransition } from "@/components/ui/PageTransition";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { formatMinutes, getBooks } from "@/lib/books";
 import { fill } from "@/lib/i18n/languages";
@@ -64,87 +65,110 @@ export default async function BookPage({
   );
 
   return (
-    <main className="px-6">
-      <Link
-        href={back}
-        className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent"
-      >
-        <ArrowLeft aria-hidden size={20} strokeWidth={1.5} />
-        {t.back}
-      </Link>
+    <PageTransition>
+      <main className="px-6">
+        <Link
+          href={back}
+          prefetch
+          className="group mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent"
+        >
+          <ArrowLeft
+            aria-hidden
+            size={20}
+            strokeWidth={1.5}
+            className="transition-transform duration-(--base) ease-glide group-hover:-translate-x-1"
+          />
+          {t.back}
+        </Link>
 
-      <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-[560px_1fr] lg:gap-12">
-        <div>
-          <OpeningBook key={slug} book={book} owner={user.username} />
-          <p className="mt-4 text-center text-sm text-muted">
-            <a
-              href={book.art.url}
-              className="underline decoration-line underline-offset-4 hover:decoration-muted"
-            >
-              {fill(t.painting, {
-                title: book.art.title,
-                artist: book.art.artist,
-              })}
-            </a>
-          </p>
-        </div>
-
-        <div className="rise">
-          <h1 className="font-serif text-title font-medium text-balance">
-            {book.title}
-          </h1>
-          <p className="mt-1 text-muted">{book.author}</p>
-          <ul aria-label={t.genre} className="mt-4 flex flex-wrap gap-2">
-            {book.genres.map((name) => (
-              <li key={name}>
-                <Link
-                  href={`/library?genre=${name}`}
-                  className="inline-flex min-h-11 items-center rounded-control border border-line px-4 text-sm font-medium text-muted hover:border-muted"
-                >
-                  {messages.genres[name]}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 font-serif text-book text-pretty">{book.blurb}</p>
-
-          <div className="mt-6">
-            <p className="mb-2 text-sm text-muted">{place}</p>
-            <ProgressBar value={page / book.pages} label={place} />
+        <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-[560px_1fr] lg:gap-12">
+          <div>
+            <OpeningBook key={slug} book={book} owner={user.username} />
+            <p className="mt-4 text-center text-sm text-muted">
+              <a
+                href={book.cover.url}
+                className="underline decoration-line underline-offset-4 hover:decoration-muted"
+              >
+                {fill(
+                  book.cover.kind === "cover" ? t.originalCover : t.titlePage,
+                  { year: book.cover.year },
+                )}
+              </a>
+            </p>
+            <p className="mt-1 text-center text-sm text-muted">
+              <a
+                href={book.art.url}
+                className="underline decoration-line underline-offset-4 hover:decoration-muted"
+              >
+                {fill(t.painting, {
+                  title: book.art.title,
+                  artist: book.art.artist,
+                })}
+              </a>
+            </p>
           </div>
-          <Link
-            href={`/read?book=${slug}`}
-            className={`mt-6 w-full sm:w-auto ${buttonStyle("primary")}`}
-          >
-            {finished ? t.again : page > 0 ? t.continue : t.start}
-          </Link>
 
-          <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-6">
-            {facts.map(([name, value]) => (
-              <div key={name}>
-                <dt className="text-sm text-muted">{name}</dt>
-                <dd className="mt-1 font-serif text-book font-medium">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-6 text-sm text-muted">
-            <a
-              href={book.sourceUrl}
-              className="underline decoration-line underline-offset-4 hover:decoration-muted"
+          <div>
+            <h1 className="font-serif text-title font-medium text-balance">
+              {book.title}
+            </h1>
+            <p className="mt-1 text-muted">{book.author}</p>
+            <ul aria-label={t.genre} className="mt-4 flex flex-wrap gap-2">
+              {book.genres.map((name) => (
+                <li key={name}>
+                  <Link
+                    href={`/library?genre=${name}`}
+                    className="inline-flex min-h-11 items-center rounded-control border border-line px-4 text-sm font-medium text-muted hover:border-muted"
+                  >
+                    {messages.genres[name]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 font-serif text-book text-pretty">
+              {book.blurb}
+            </p>
+
+            <div className="mt-6">
+              <p className="mb-2 text-sm text-muted">{place}</p>
+              <ProgressBar value={page / book.pages} label={place} />
+            </div>
+            <Link
+              href={`/read?book=${slug}`}
+              prefetch
+              transitionTypes={["forward"]}
+              className={`mt-6 w-full sm:w-auto ${buttonStyle("primary")}`}
             >
-              {t.source}
-            </a>
-          </p>
-        </div>
-      </div>
+              {finished ? t.again : page > 0 ? t.continue : t.start}
+            </Link>
 
-      {more.length > 0 && (
-        <div className="mt-16">
-          <Shelf title={t.more} books={more} />
+            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-6">
+              {facts.map(([name, value]) => (
+                <div key={name}>
+                  <dt className="text-sm text-muted">{name}</dt>
+                  <dd className="mt-1 font-serif text-book font-medium">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 text-sm text-muted">
+              <a
+                href={book.sourceUrl}
+                className="underline decoration-line underline-offset-4 hover:decoration-muted"
+              >
+                {t.source}
+              </a>
+            </p>
+          </div>
         </div>
-      )}
-    </main>
+
+        {more.length > 0 && (
+          <div className="mt-16">
+            <Shelf title={t.more} books={more} still />
+          </div>
+        )}
+      </main>
+    </PageTransition>
   );
 }
