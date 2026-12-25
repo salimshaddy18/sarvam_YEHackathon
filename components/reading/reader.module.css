@@ -1,0 +1,22 @@
+.highlight {
+  background: linear-gradient(var(--highlight), var(--highlight)) left / 100% 100%
+    no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* The highlight colour sweeps along the line once. */
+.sweep {
+  animation: sweep var(--slow) var(--glide) both;
+}
+
+.commented {
+  text-decoration: underline dotted var(--accent) 2px;
+  text-underline-offset: 4px;
+}
+
+@keyframes sweep {
+  from {
+    background-size: 0 100%;
+  }
+}

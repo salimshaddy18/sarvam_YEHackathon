@@ -1,5 +1,38 @@
 import { memo } from "react";
 import type { BookText, ChapterText } from "@/lib/books/text";
+import styles from "./reader.module.css";
+import { sentences } from "./speech";
+
+export type LineMarks = {
+  highlights: Set<string>;
+  commented: Set<string>;
+  /** The line highlighted just now, so only it sweeps in. */
+  fresh: string | null;
+};
+
+/**
+ * A paragraph as separate lines that can be highlighted and commented on. The
+ * marks must never change how much room the text takes, or pages would move.
+ */
+function lines(number: number, text: string, marks: LineMarks) {
+  return sentences(text).map((sentence, index) => {
+    const key = `${number}.${index}`;
+    const highlighted = marks.highlights.has(key);
+    return (
+      <span
+        key={key}
+        data-line={key}
+        className={[
+          highlighted ? styles.highlight : "",
+          marks.fresh === key ? styles.sweep : "",
+          marks.commented.has(key) ? styles.commented : "",
+        ].join(" ")}
+      >
+        {sentence}
+      </span>
+    );
+  });
+}
 
 /**
  * One chapter, poured into columns the size of a page. Columns that do not fit
@@ -8,9 +41,11 @@ import type { BookText, ChapterText } from "@/lib/books/text";
 export const ChapterPane = memo(function ChapterPane({
   chapter,
   info,
+  marks,
 }: {
   chapter: ChapterText;
   info: BookText["chapters"][number];
+  marks: LineMarks;
 }) {
   const [label, ...name] = info.title.split(" · ");
   const firstText = chapter.paragraphs.findIndex(
@@ -48,10 +83,24 @@ export const ChapterPane = memo(function ChapterPane({
             className={`${verse ? "book-verse" : "book-paragraph"} ${index === firstText && !verse && /^\w/.test(paragraph) ? "book-opening" : ""}`}
           >
             {verse
-              ? paragraph
-                  .split("\n")
-                  .map((line, at) => <span key={at}>{line} </span>)
-              : paragraph}
+              ? paragraph.split("\n").map((line, at) => (
+                  // A line of verse is one line to mark.
+                  <span
+                    key={at}
+                    data-line={`${number}.${at}`}
+                    className={[
+                      marks.highlights.has(`${number}.${at}`)
+                        ? styles.highlight
+                        : "",
+                      marks.commented.has(`${number}.${at}`)
+                        ? styles.commented
+                        : "",
+                    ].join(" ")}
+                  >
+                    {line}{" "}
+                  </span>
+                ))
+              : lines(number, paragraph, marks)}
           </p>
         );
       })}

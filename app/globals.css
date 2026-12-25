@@ -307,6 +307,10 @@ body {
   pointer-events: none;
   perspective: 3000px;
 }
+/* A copied line must not play its highlight again. */
+.page-turn .page-face * {
+  animation: none;
+}
 .page-strip {
   position: absolute;
   inset-block: 0;

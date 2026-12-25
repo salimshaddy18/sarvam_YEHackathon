@@ -22,7 +22,7 @@ Landing page → Login / Register / Guest → App with 4 tabs
 |---|---|---|
 | **1: Lokesh** | Battle: all games and rooms, plus the shared Sarvam code | `person-1-battle` |
 | **2** | Project setup, landing, login, navigation, Library, book pages, book data | `person-2-library` |
-| **3** | Reading Space, Profile, friends, author pages | `person-3-reading` |
+| **3: Tushar** | Reading Space, Profile, friends, author pages | `tushar-reading` |
 
 Persons 2 and 3: put your name in this table when you pick.
 
@@ -172,7 +172,7 @@ Put every Sarvam call in `lib/sarvam/`, so the key stays on the server and all t
 
 Only the owner changes a table. If you need a change, ask them.
 
-`profiles`, `reading_habits` (private) and `reading_progress` exist. The reader's answers and the book made from them are in `components/card/`, `lib/card.ts` and `lib/card-store.ts`; use `getName(user)` whenever you show someone their own name. Books stay as files in the app, so save a book by its slug and a line by its paragraph number. Save every change to the database as a file in `supabase/migrations/`, turn on row level security for each new table, and give access only to the people who need it.
+`profiles`, `reading_habits` (private) and `reading_progress` exist. So do the tables for marks, reviews, likes and friends. The reader's answers and the book made from them are in `components/card/`, `lib/card.ts` and `lib/card-store.ts`; use `getName(user)` whenever you show someone their own name. Books stay as files in the app, so save a book by its slug and a line by its paragraph number. Save every change to the database as a file in `supabase/migrations/`, turn on row level security for each new table, and give access only to the people who need it.
 
 ### Folders
 

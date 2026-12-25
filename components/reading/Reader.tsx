@@ -8,12 +8,15 @@ import {
   List,
   Maximize,
   Minimize,
+  Heart,
+  NotebookPen,
 } from "lucide-react";
 import Link from "next/link";
 import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent,
@@ -38,11 +41,25 @@ import {
   type ReaderSettings,
 } from "@/lib/reader-settings";
 import { savePlace } from "./actions";
+import { deleteAudio } from "./audio";
+import { newId } from "./db";
+import { BookSheet } from "./BookSheet";
 import { ChapterPane } from "./ChapterPane";
 import { PageSlider } from "./PageSlider";
 import { startPageTurn, type PageTurn } from "./pageTurn";
+import { LineSheet } from "./LineSheet";
+import { ListenButton } from "./ListenButton";
+import { NotesSheet } from "./NotesSheet";
+import { useShelf } from "./shelf";
+import { anchorKey, noMarks, useStored } from "./storage";
+import { VoiceNotes } from "./VoiceNotes";
 
 const wordsPerMinute = 230;
+
+/** How long a finger rests on a line before it opens. */
+const holdTime = 450;
+
+const showingOthers = { on: true };
 
 /**
  * Where we are. Chapters lie side by side on one long strip, measured in
@@ -74,6 +91,11 @@ const wordsIn = (paragraphs: BookText["paragraphs"]) =>
     (sum, p) => sum + (typeof p === "string" ? p.split(/\s+/).length : 0),
     0,
   );
+
+function anchorOf(key: string) {
+  const [paragraph, sentence] = key.split(".").map(Number);
+  return { paragraph, sentence };
+}
 
 export function Reader({
   slug,
@@ -118,10 +140,50 @@ export function Reader({
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState(firstSettings);
   const [controls, setControls] = useState(true);
-  const [sheet, setSheet] = useState<"contents" | "look" | "end" | null>(null);
+  const [sheet, setSheet] = useState<
+    "contents" | "look" | "end" | "line" | "notes" | "book" | null
+  >(null);
   const [failed, setFailed] = useState(false);
   const [moved, setMoved] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
+  const [line, setLine] = useState<{ key: string; quote: string } | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  /* What they have marked */
+
+  const { shelf, act, refresh, problem } = useShelf(username, onDevice, slug);
+  const marks = shelf?.books[slug] ?? noMarks;
+  const [others, saveOthers] = useStored("bookedin:others", showingOthers);
+  const showOthers = others?.on ?? true;
+  const comments = useMemo(
+    () => marks.comments.filter((comment) => showOthers || !comment.by),
+    [marks.comments, showOthers],
+  );
+  const voiceNotes = useMemo(
+    () => marks.voiceNotes.filter((note) => showOthers || !note.by),
+    [marks.voiceNotes, showOthers],
+  );
+  const lineMarks = useMemo(
+    () => ({
+      highlights: new Set(marks.highlights),
+      commented: new Set(
+        [...comments, ...voiceNotes].map(anchorKey),
+      ),
+      fresh,
+    }),
+    [marks.highlights, comments, voiceNotes, fresh],
+  );
+
+  function openLine(element: HTMLElement) {
+    setLine({
+      key: element.dataset.line!,
+      quote: element.textContent!.trim(),
+    });
+    setControls(false);
+    setSheet("line");
+    refresh();
+  }
 
   const root = useRef<HTMLDivElement>(null);
   const book = useRef<HTMLDivElement>(null);
@@ -412,9 +474,24 @@ export function Reader({
       moved: false,
       by: null,
     };
+    const element = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-line]",
+    );
+    if (element)
+      hold.current = setTimeout(() => {
+        drag.current = null;
+        getSelection()?.removeAllRanges();
+        openLine(element);
+      }, holdTime);
   }
 
   function pointerMove(event: PointerEvent) {
+    const from = drag.current;
+    if (
+      from &&
+      Math.hypot(event.clientX - from.x, event.clientY - from.y) >= 8
+    )
+      clearTimeout(hold.current);
     // A mouse selects text. A finger drags the page.
     if (
       !drag.current ||
@@ -442,6 +519,7 @@ export function Reader({
   }
 
   function pointerUp(event: PointerEvent) {
+    clearTimeout(hold.current);
     const start = drag.current;
     drag.current = null;
     if (!start || !book.current) return;
@@ -471,7 +549,18 @@ export function Reader({
     onKey.current = (event) => {
       if (sheet || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement;
-      if (target.matches("input")) return;
+      if (target.matches("input, textarea, select")) return;
+      // With the keyboard: select some words, then press Enter.
+      const picked = getSelection();
+      if (event.key === "Enter" && picked?.toString()) {
+        const element =
+          picked.anchorNode?.parentElement?.closest<HTMLElement>("[data-line]");
+        if (element) {
+          event.preventDefault();
+          openLine(element);
+          return;
+        }
+      }
       const onButton = target.matches("button, a");
       if (
         ["ArrowRight", "PageDown"].includes(event.key) ||
@@ -575,6 +664,7 @@ export function Reader({
         onPointerMove={pointerMove}
         onPointerUp={pointerUp}
         onPointerCancel={() => {
+          clearTimeout(hold.current);
           if (drag.current?.moved) letGo(drag.current.by !== null);
           drag.current = null;
         }}
@@ -603,6 +693,7 @@ export function Reader({
                     <ChapterPane
                       chapter={texts[index]}
                       info={chapters[index]}
+                      marks={lineMarks}
                     />
                   </div>
                 ))}
@@ -626,6 +717,15 @@ export function Reader({
           className={`pointer-events-none absolute inset-x-6 bottom-40 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float transition-opacity duration-(--base) ${controls && !moved ? "" : "opacity-0"}`}
         >
           {t.hint}
+        </p>
+      )}
+
+      {problem && !sheet && (
+        <p
+          role="alert"
+          className="absolute inset-x-6 top-20 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-danger shadow-float"
+        >
+          {messages.marks[problem]}
         </p>
       )}
 
@@ -688,6 +788,27 @@ export function Reader({
           </p>
           <button
             type="button"
+            aria-label={messages.marks.notes}
+            onClick={() => setSheet("notes")}
+            className={iconButton}
+          >
+            <NotebookPen aria-hidden size={20} strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
+            aria-label={messages.marks.likeAndReview}
+            onClick={() => setSheet("book")}
+            className={`${iconButton} ${marks.liked ? "!text-accent" : ""}`}
+          >
+            <Heart
+              aria-hidden
+              size={20}
+              strokeWidth={1.5}
+              fill={marks.liked ? "currentColor" : "none"}
+            />
+          </button>
+          <button
+            type="button"
             aria-label={t.contents}
             onClick={() => setSheet("contents")}
             className={iconButton}
@@ -734,6 +855,26 @@ export function Reader({
         >
           {left > 1 ? fill(t.timeLeft, { minutes: left }) : t.almostDone}
         </PageSlider>
+        <div className="-mt-2 pb-2 text-center text-sm">
+          <ListenButton
+            key={page}
+            text={() => {
+              const from = pages[page - 1];
+              const to = pages[page] ?? Infinity;
+              return Object.values(texts)
+                .sort((a, b) => a.start - b.start)
+                .flatMap(({ start, paragraphs }) =>
+                  paragraphs.filter(
+                    (p, i): p is string =>
+                      typeof p === "string" &&
+                      start + i >= from &&
+                      start + i < to,
+                  ),
+                )
+                .join(" ");
+            }}
+          />
+        </div>
       </div>
 
       <Sheet
@@ -804,6 +945,14 @@ export function Reader({
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          aria-pressed={showOthers}
+          onClick={() => saveOthers(() => ({ on: !showOthers }))}
+          className={`mt-6 w-full ${buttonStyle("quiet")}`}
+        >
+          {showOthers ? messages.marks.othersShown : messages.marks.othersHidden}
+        </button>
         <p id="page-look" className="mt-6 text-sm text-muted">
           {t.page}
         </p>
@@ -831,6 +980,110 @@ export function Reader({
             </button>
           ))}
         </div>
+      </Sheet>
+
+      <Sheet
+        open={sheet === "line"}
+        onClose={() => setSheet(null)}
+        title={messages.marks.thisLine}
+        closeLabel={t.closeSheet}
+      >
+        {line && (
+          <LineSheet
+            key={line.key}
+            quote={line.quote}
+            highlighted={marks.highlights.includes(line.key)}
+            comments={comments.filter(
+              (comment) => anchorKey(comment) === line.key,
+            )}
+            onHighlight={() => {
+              const on = !marks.highlights.includes(line.key);
+              setFresh(on ? line.key : null);
+              act({
+                type: "highlight",
+                book: slug,
+                anchor: anchorOf(line.key),
+                on,
+              });
+            }}
+            onComment={(text) =>
+              act({
+                type: "addComment",
+                book: slug,
+                comment: { ...anchorOf(line.key), id: newId(), text },
+              })
+            }
+            onDelete={(id) => act({ type: "deleteComment", book: slug, id })}
+          >
+            <VoiceNotes
+              notes={voiceNotes.filter(
+                (note) => anchorKey(note) === line.key,
+              )}
+              onAdd={(note) =>
+                act({
+                  type: "addVoice",
+                  book: slug,
+                  note: { ...anchorOf(line.key), ...note },
+                })
+              }
+              onTranscript={(id, text) =>
+                act({ type: "transcript", book: slug, id, text })
+              }
+              onDelete={(id) => {
+                act({ type: "deleteVoice", book: slug, id });
+                deleteAudio(id).catch(() => {});
+              }}
+            />
+          </LineSheet>
+        )}
+        {problem && (
+          <p role="alert" className="mt-2 text-sm text-danger">
+            {messages.marks[problem]}
+          </p>
+        )}
+      </Sheet>
+
+      <Sheet
+        open={sheet === "notes"}
+        onClose={() => setSheet(null)}
+        title={messages.marks.notes}
+        closeLabel={t.closeSheet}
+      >
+        <NotesSheet
+          page={page}
+          pageOf={(n) =>
+            Math.max(1, pages.findLastIndex((first) => first <= n) + 1)
+          }
+          notes={marks.notes}
+          onAdd={(text) =>
+            act({
+              type: "addNote",
+              book: slug,
+              note: { id: newId(), paragraph, text },
+            })
+          }
+          onDelete={(id) => act({ type: "deleteNote", book: slug, id })}
+          onOpen={(target) => {
+            setSheet(null);
+            goTo(target);
+          }}
+        />
+      </Sheet>
+
+      <Sheet
+        open={sheet === "book"}
+        onClose={() => setSheet(null)}
+        title={title}
+        closeLabel={t.closeSheet}
+      >
+        {shelf && (
+          <BookSheet
+            liked={marks.liked}
+            review={marks.review}
+            onLike={() => act({ type: "like", book: slug, on: !marks.liked })}
+            onReview={(review) => act({ type: "review", book: slug, review })}
+          />
+        )}
       </Sheet>
 
       <Sheet
