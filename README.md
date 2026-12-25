@@ -1,6 +1,6 @@
 # Aadha-Aadha
 
-The reading app where you prove you understood the book by talking about it.
+A social reading app: find a book, read it, comment on the exact line, and play book games with friends.
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Dec 25–30, 2026. Track: Read More Books.
 
@@ -8,17 +8,20 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 
 People start books, don't finish them, and forget what they read.
 
-## How it works
+## What's in the app
 
-Read → Explain → Discuss → Battle → Review
+- **Library:** browse books from every genre and read other people's reviews.
+- **Reading Space:** read, highlight, comment on a line, and add notes or voice notes.
+- **Battle:** play book games with friends, scored by AI.
+- **Profile:** your books, favourite authors, reviews, games and friends.
 
-Two friends read a book together and take turns teaching each other the chapters. One explains a chapter by voice, and the app shows any key points they missed. The other listens and takes a short quiz. Passing it unlocks the next chapter.
+See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
 
 ## Planned stack
 
 - Next.js on Vercel
 - Supabase for login, data and audio
-- Sarvam AI for reading page photos, speech to text, quizzes, translation and voices
+- Sarvam AI for speech to text, game questions and scoring, translation and voices
 
 ## Status
 
