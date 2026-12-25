@@ -1,43 +1,137 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import type { Messages } from "./i18n/messages/en";
+import { getSupabase } from "./supabase/server";
 
 export type User = {
+  /** The account's id in Supabase, or null for the local test account. */
+  id: string | null;
   username: string;
-  email: string;
   role: "reader" | "author";
+  guest: boolean;
 };
 
+/** What went wrong: the name of a message under authErrors. */
+export type AuthError = keyof Messages["authErrors"];
+
 /**
- * A made-up account for trying the app before Supabase is connected.
- * It works only under `npm run dev`. The repo is public, so these details must
- * never open anything on a live site.
+ * A made-up account for trying the app without Supabase. It works only under
+ * `npm run dev`. The repo is public, so these details must never open anything
+ * on a live site.
  */
 const testUser: User = {
+  id: null,
   username: "test",
-  email: "test@test.com",
   role: "reader",
+  guest: false,
 };
+const testEmail = "test@test.com";
 const testPassword = "password";
 const testCookie = "bookedin-test-user";
 const testUserAllowed = process.env.NODE_ENV === "development";
 
-/** Logs in and returns true, or returns false if the details are wrong. */
-export async function logIn(identifier: string, password: string) {
-  const name = identifier.toLowerCase();
-  const matches =
-    (name === testUser.username || name === testUser.email) &&
-    password === testPassword;
-  if (!testUserAllowed || !matches) return false;
+const errors: Record<string, AuthError> = {
+  invalid_credentials: "noMatch",
+  email_not_confirmed: "emailNotConfirmed",
+  email_exists: "emailTaken",
+  user_already_exists: "emailTaken",
+  email_address_invalid: "emailShape",
+  email_address_not_authorized: "failed",
+  weak_password: "passwordWeak",
+  over_email_send_rate_limit: "tooMany",
+  over_request_rate_limit: "tooMany",
+  anonymous_provider_disabled: "notOpen",
+  signup_disabled: "notOpen",
+};
+const explain = (error: { code?: string }): AuthError =>
+  errors[error.code ?? ""] ?? "failed";
 
-  (await cookies()).set(testCookie, "1", { httpOnly: true, sameSite: "lax" });
-  return true;
+/** Logs in. Returns null when it worked. */
+export async function logIn(
+  email: string,
+  password: string,
+): Promise<AuthError | null> {
+  const store = await cookies();
+  const isTest = [testUser.username, testEmail].includes(email.toLowerCase());
+  if (testUserAllowed && isTest && password === testPassword) {
+    store.set(testCookie, "1", { httpOnly: true, sameSite: "lax" });
+    return null;
+  }
+
+  const supabase = await getSupabase();
+  if (!supabase) return "noMatch";
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return explain(error);
+  store.delete(testCookie);
+  return null;
+}
+
+/** Makes an account. "confirm" means they must open the link we emailed. */
+export async function signUp(details: {
+  username: string;
+  email: string;
+  password: string;
+  role: User["role"];
+}): Promise<{ error: AuthError } | { next: "enter" | "confirm" }> {
+  const { username, email, password, role } = details;
+  const supabase = await getSupabase();
+  if (!supabase) return { error: "notOpen" };
+
+  const taken = await supabase.rpc("username_taken", { name: username });
+  if (taken.error) return { error: "failed" };
+  if (taken.data) return { error: "usernameTaken" };
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { username, role } },
+  });
+  if (error) return { error: explain(error) };
+  if (!data.session) return { next: "confirm" };
+  (await cookies()).delete(testCookie);
+  return { next: "enter" };
+}
+
+/** A temporary account. It is gone once they log out or clear the browser. */
+export async function enterAsGuest(): Promise<AuthError | null> {
+  const supabase = await getSupabase();
+  if (!supabase) return "notOpen";
+  const { error } = await supabase.auth.signInAnonymously();
+  if (error) return explain(error);
+  (await cookies()).delete(testCookie);
+  return null;
 }
 
 export async function logOut() {
   (await cookies()).delete(testCookie);
+  const supabase = await getSupabase();
+  await supabase?.auth.signOut({ scope: "local" });
 }
 
-/** The person who is logged in, or null. */
-export async function getUser(): Promise<User | null> {
-  const cookieStore = await cookies();
-  return testUserAllowed && cookieStore.has(testCookie) ? testUser : null;
+/** The person who is logged in, or null. Asked once per request. */
+export const getUser = cache(async (): Promise<User | null> => {
+  if (testUserAllowed && (await cookies()).has(testCookie)) return testUser;
+
+  const supabase = await getSupabase();
+  const claims = (await supabase?.auth.getClaims())?.data?.claims;
+  if (!supabase || !claims) return null;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("username, role")
+    .eq("id", claims.sub)
+    .maybeSingle();
+  return (
+    profile && {
+      id: claims.sub,
+      username: profile.username,
+      role: profile.role === "author" ? "author" : "reader",
+      guest: claims.is_anonymous === true,
+    }
+  );
+});
+
+/** The person who is logged in. Sends everyone else to the landing page. */
+export async function requireUser(): Promise<User> {
+  return (await getUser()) ?? redirect("/");
 }

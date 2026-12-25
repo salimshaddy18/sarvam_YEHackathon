@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/client";
+import { fill } from "@/lib/i18n/languages";
 import { loadAudio, saveAudio } from "./audio";
 import type { VoiceNote } from "./storage";
 
@@ -25,6 +27,7 @@ async function transcribe(audio: Blob) {
 }
 
 export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
+  const t = useI18n().messages.marks;
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [status, setStatus] = useState({ message: "", failed: false });
@@ -63,12 +66,12 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
     try {
       const text = await transcribe(audio);
       if (text) onTranscript(id, text);
-      else say("No words were heard. Your recording is still saved.", true);
+      else say(t.noWords, true);
     } catch (error) {
       say(
         error instanceof Error && error.message === "no-key"
-          ? "Your recording is saved. Writing it out is not set up yet."
-          : "Your recording is saved, but it could not be written out. Try again.",
+          ? t.writingNotSetUp
+          : t.writingFailed,
         true,
       );
     }
@@ -98,10 +101,10 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
         try {
           await saveAudio(id, audio);
         } catch {
-          return say("The recording could not be saved on this device.", true);
+          return say(t.recordingNotSaved, true);
         }
         if (!onAdd({ id, seconds: length, transcript: "" }))
-          return say("The recording could not be saved on this device.", true);
+          return say(t.recordingNotSaved, true);
         await writeOut(id, audio);
       };
       recorder.current = media;
@@ -109,14 +112,14 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
       setSeconds(0);
       setRecording(true);
     } catch {
-      say("Allow the microphone in your browser to record a note.", true);
+      say(t.allowMic, true);
     } finally {
       starting.current = false;
     }
   };
 
   return (
-    <section aria-label="Voice notes" className="mt-4">
+    <section aria-label={t.voiceNotes} className="mt-4">
       <Button
         variant="quiet"
         type="button"
@@ -124,8 +127,8 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
         className="w-full"
       >
         {recording
-          ? `Stop recording (${seconds} of ${maxSeconds} seconds)`
-          : "Record a voice note"}
+          ? fill(t.stopRecording, { seconds, max: maxSeconds })
+          : t.record}
       </Button>
       <p
         role="status"
@@ -141,7 +144,7 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
             {note.transcript ? (
               <p className="mt-1 break-words">{note.transcript}</p>
             ) : writing === note.id ? (
-              <p className="mt-1 text-muted">Writing it out…</p>
+              <p className="mt-1 text-muted">{t.writing}</p>
             ) : (
               <button
                 type="button"
@@ -149,23 +152,23 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
                 onClick={async () => {
                   const audio = await loadAudio(note.id).catch(() => undefined);
                   if (audio) await writeOut(note.id, audio);
-                  else say("This recording is no longer on this device.", true);
+                  else say(t.recordingGone, true);
                 }}
                 className="min-h-12 cursor-pointer text-sm font-medium text-accent"
               >
-                Write it out
+                {t.writeOut}
               </button>
             )}
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm text-muted">
-                Your voice note, {note.seconds} s
+                {fill(t.voiceNote, { seconds: note.seconds })}
               </span>
               <button
                 type="button"
                 onClick={() => onDelete(note.id)}
                 className="min-h-12 min-w-12 cursor-pointer text-sm font-medium text-danger"
               >
-                Delete
+                {t.delete}
               </button>
             </div>
           </li>

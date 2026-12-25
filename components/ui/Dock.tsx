@@ -1,0 +1,60 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { useI18n } from "@/lib/i18n/client";
+import { BattleIcon, LibraryIcon, ProfileIcon, ReadingIcon } from "./DockIcons";
+
+const tabs = [
+  { id: "library", href: "/library", Icon: LibraryIcon, also: "/book" },
+  { id: "reading", href: "/read", Icon: ReadingIcon },
+  { id: "battle", href: "/battle", Icon: BattleIcon },
+  { id: "profile", href: "/profile", Icon: ProfileIcon },
+] as const;
+
+/** The main navigation. Each icon has a small movement of its own. */
+export function Dock() {
+  const { messages } = useI18n();
+  const path = usePathname();
+  // Answer the tap at once, without waiting for the page to arrive.
+  const [tapped, setTapped] = useState<{ from: string; tab: number }>();
+  const current = tabs.findIndex(
+    (tab) =>
+      path.startsWith(tab.href) || ("also" in tab && path.startsWith(tab.also)),
+  );
+  const active = tapped?.from === path ? tapped.tab : current;
+
+  return (
+    <nav
+      aria-label={messages.dock.label}
+      style={{ viewTransitionName: "dock" }}
+      className="fixed inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface p-1 shadow-float"
+    >
+      <div className="relative grid grid-cols-4">
+        {active >= 0 && (
+          <span
+            aria-hidden
+            className="absolute inset-y-0 left-0 w-1/4 rounded-[12px] bg-paper transition-transform duration-(--base) ease-glide"
+            style={{ transform: `translateX(${active * 100}%)` }}
+          />
+        )}
+        {tabs.map(({ id, href, Icon }, index) => (
+          <Link
+            key={id}
+            href={href}
+            prefetch
+            transitionTypes={[index < current ? "back" : "forward"]}
+            onNavigate={() => setTapped({ from: path, tab: index })}
+            aria-current={index === current ? "page" : undefined}
+            data-active={index === active || undefined}
+            className="dock-tab relative flex w-20 flex-col items-center gap-1 rounded-[12px] py-2 text-sm font-medium text-muted transition-transform duration-(--fast) ease-glide active:scale-[0.98] data-active:text-accent sm:w-24"
+          >
+            <Icon />
+            {messages.dock[id]}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}

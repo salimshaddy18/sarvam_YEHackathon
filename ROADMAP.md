@@ -109,7 +109,7 @@ Put every Sarvam call in `lib/sarvam/`, so the key stays on the server and all t
 
 ### Reading Space
 - My books: **reading now** and **finished**.
-- A reader that remembers your page.
+- A reader that remembers your page. **First version done** in `components/reading/`. Every paragraph on the page has its number in `data-n`, so highlights and comments can attach to it.
 - Select a line to highlight it, comment on it or add a voice note.
 - Turn everyone's comments on or off.
 - Notes section: each note shows its page number, and tapping it opens that page.
@@ -172,16 +172,19 @@ Put every Sarvam call in `lib/sarvam/`, so the key stays on the server and all t
 
 Only the owner changes a table. If you need a change, ask them.
 
+`profiles` and `reading_progress` exist. Books stay as files in the app, so save a book by its slug and a line by its paragraph number. Save every change to the database as a file in `supabase/migrations/`, turn on row level security for each new table, and give access only to the people who need it.
+
 ### Folders
 
 | Owner | Folders |
 |---|---|
-| Person 1 | `app/battle/`, `components/battle/`, `lib/battle/`, `lib/sarvam/` |
-| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/library/`, `app/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `scripts/` |
-| Person 3 | `app/read/`, `app/profile/`, `app/author/`, `components/reading/`, `components/profile/` |
+| Person 1 | `app/(app)/battle/`, `components/battle/`, `lib/battle/`, `lib/sarvam/` |
+| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/(app)/layout.tsx`, `app/(app)/library/`, `app/(app)/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `lib/books/`, `lib/i18n/`, `content/books/`, `public/downloads/`, `public/editions/`, `public/paintings/`, `scripts/` |
+| Person 3 | `app/(app)/read/`, `app/(app)/profile/`, `app/(app)/author/`, `lib/progress.ts`, `components/reading/`, `components/profile/` |
 
 ## Rules
 
+- Every word on screen must work in English, Hindi, Marathi and Tamil. The steps are in [CLAUDE.md](CLAUDE.md). Anyone may add messages to `lib/i18n/messages/`.
 - Every screen follows [DESIGN.md](DESIGN.md): classic, minimal and smooth, with an old-paper look.
 - Work on your own branch and in your own folders. Merge into `main` every night, once it runs without errors.
 - Commit every day. Daily commits count towards the hackathon leaderboard.

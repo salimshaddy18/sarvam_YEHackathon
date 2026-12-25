@@ -1,37 +1,39 @@
 @import "tailwindcss";
 
 /* Theme from DESIGN.md. Change it there first, then here. */
-:root {
+:root,
+[data-theme="light"] {
   color-scheme: light;
-  --paper: #F3EAD7;
-  --surface: #FBF5E8;
-  --ink: #2B2118;
+  --paper: #f3ead7;
+  --surface: #fbf5e8;
+  --ink: #2b2118;
   --muted: #655643;
-  --line: #DDCFB4;
-  --accent: #1F4D3A;
-  --on-accent: #FFFFFF;
-  --highlight: #F0D98A;
-  --danger: #98291F;
+  --line: #ddcfb4;
+  --accent: #1f4d3a;
+  --on-accent: #ffffff;
+  --highlight: #f0d98a;
+  --danger: #98291f;
   --edge: rgba(110, 74, 28, 0.16);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.24 0 0 0 0 0.1 0.55 0 0 0 -0.23'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.24 0 0 0 0 0.1 0.15 0 0 0 -0.06'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E");
 
   --fast: 120ms;
   --base: 220ms;
   --slow: 360ms;
+  --open: 720ms;
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #1A1612;
-  --surface: #241F19;
-  --ink: #EDE3D0;
-  --muted: #B0A28C;
-  --line: #3A3228;
-  --accent: #8CC5A8;
-  --on-accent: #10241A;
+  --paper: #1a1612;
+  --surface: #241f19;
+  --ink: #ede3d0;
+  --muted: #b0a28c;
+  --line: #3a3228;
+  --accent: #8cc5a8;
+  --on-accent: #10241a;
   --highlight: #574818;
-  --danger: #F0958D;
+  --danger: #f0958d;
   --edge: rgba(0, 0, 0, 0.35);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.2 0 0 0 -0.08'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.05 0 0 0 -0.02'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E");
 }
@@ -51,7 +53,9 @@ body {
   background-image:
     radial-gradient(ellipse at center, transparent 62%, var(--edge) 100%),
     var(--grain);
-  background-size: 100% 100%, 320px 320px;
+  background-size:
+    100% 100%,
+    320px 320px;
 }
 
 .paper.plain {
@@ -59,7 +63,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -77,8 +86,12 @@ body {
   --color-highlight: var(--highlight);
   --color-danger: var(--danger);
 
-  --font-serif: var(--font-literata), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif:
+    var(--font-literata), var(--font-serif-devanagari), var(--font-serif-tamil),
+    Georgia, serif;
+  --font-sans:
+    var(--font-inter), var(--font-sans-devanagari), var(--font-sans-tamil),
+    system-ui, sans-serif;
 
   --text-display: 48px;
   --text-display--line-height: 56px;
@@ -93,6 +106,8 @@ body {
   --radius-control: 10px;
   --radius-sheet: 16px;
 
+  --shadow-float: 0 8px 24px var(--edge);
+
   --ease-glide: var(--glide);
 }
 
@@ -104,6 +119,304 @@ body {
 /* New content fades in and rises 8px. */
 .rise {
   animation: rise var(--slow) var(--glide) both;
+}
+
+/* A progress bar fills once, from empty. */
+.fill-up {
+  animation: fill-up var(--slow) var(--glide) both;
+}
+
+/* Page changes. The old page fades quickly while the new one settles in. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(header),
+::view-transition-new(header),
+::view-transition-group(dock),
+::view-transition-new(dock) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-old(header),
+::view-transition-old(dock) {
+  display: none;
+}
+/* The reader has no header or dock, so there they fade instead. */
+::view-transition-old(header):only-child,
+::view-transition-old(dock):only-child {
+  display: block;
+  animation: page-out var(--fast) ease-out both;
+}
+::view-transition-new(header):only-child,
+::view-transition-new(dock):only-child {
+  animation: page-in var(--slow) var(--glide) both;
+}
+::view-transition-group(dock) {
+  z-index: 2;
+}
+::view-transition-old(.page),
+::view-transition-old(.page-forward),
+::view-transition-old(.page-back) {
+  animation: page-out var(--fast) ease-out both;
+}
+::view-transition-new(.page),
+::view-transition-new(.page-forward),
+::view-transition-new(.page-back) {
+  animation: page-in var(--slow) var(--glide) 60ms both;
+}
+::view-transition-new(.page-forward) {
+  --from: 32px;
+}
+::view-transition-new(.page-back) {
+  --from: -32px;
+}
+
+/* Covers with nowhere to glide to leave and arrive with their page. */
+::view-transition-old(.morph):only-child {
+  animation: page-out var(--fast) ease-out both;
+}
+::view-transition-new(.morph):only-child {
+  animation: page-in var(--slow) var(--glide) 60ms both;
+}
+
+/* A cover travels between its shelf and the book page, above everything. */
+::view-transition-group(.morph) {
+  z-index: 1;
+  animation-duration: var(--slow);
+  animation-timing-function: var(--glide);
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 0));
+  }
+}
+
+/* The reader. One screen is one page on phones, and a spread when it is wide. */
+.book-page {
+  --pad: 24px;
+  max-width: calc(34em * 1.1 + 2 * var(--pad));
+  font-size: var(--book-size);
+}
+.book-columns {
+  position: absolute;
+  inset: 56px var(--pad);
+  column-count: 1;
+  column-gap: calc(2 * var(--pad));
+  column-fill: auto;
+  font-family: var(--font-serif);
+  font-size: var(--book-size);
+  line-height: var(--book-line);
+  widows: 2;
+  orphans: 2;
+  overflow-wrap: break-word;
+}
+.book-paragraph + .book-paragraph {
+  text-indent: 1.5em;
+}
+.book-paragraph {
+  hyphens: auto;
+}
+.book-verse {
+  margin-block: calc(var(--book-line) / 2);
+}
+/* A line too long for the page hangs in, so you can tell it is one line. */
+.book-verse > span {
+  display: block;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+.book-heading {
+  margin-block: var(--book-line) calc(var(--book-line) / 2);
+  break-after: avoid;
+  text-align: center;
+  font-weight: 500;
+}
+.book-opening::first-letter {
+  float: left;
+  padding-right: 8px;
+  font-size: calc(var(--book-line) * 1.9);
+  line-height: calc(var(--book-line) * 1.75);
+  color: var(--accent);
+}
+.book-fold {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .book-page {
+    --pad: 56px;
+    max-width: calc(66em + 4 * var(--pad));
+    margin-inline: max(64px, calc((100vw - 66em - 4 * var(--pad)) / 2));
+  }
+  .book-columns {
+    inset-block: 64px;
+    column-count: 2;
+  }
+  .book-paragraph {
+    text-align: justify;
+  }
+  /* The shadow where the two pages meet. */
+  .book-fold {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - 32px);
+    width: 64px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--edge) 50%, transparent);
+  }
+}
+
+/* The slider that moves through a book. */
+.page-slider {
+  appearance: none;
+  background: transparent;
+}
+.page-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat var(--line);
+  background-size: var(--done) 100%;
+}
+.page-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat var(--line);
+  background-size: var(--done) 100%;
+}
+.page-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.page-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Panels slide in from the bottom on phones and the right on wide screens. */
+.sheet {
+  --away: translateY(100%);
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 80dvh;
+  border-top-width: 1px;
+  border-radius: 16px 16px 0 0;
+  transform: var(--away);
+  transition:
+    transform var(--slow) var(--glide),
+    overlay var(--slow) allow-discrete,
+    display var(--slow) allow-discrete;
+}
+.sheet[open] {
+  transform: none;
+}
+.sheet::backdrop {
+  background: rgba(43, 33, 24, 0.3);
+  opacity: 0;
+  transition:
+    opacity var(--slow) var(--glide),
+    overlay var(--slow) allow-discrete,
+    display var(--slow) allow-discrete;
+}
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .sheet[open] {
+    transform: var(--away);
+  }
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .sheet {
+    --away: translateX(100%);
+    inset: 0 0 0 auto;
+    width: 400px;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-width: 0 0 0 1px;
+    border-radius: 16px 0 0 16px;
+  }
+}
+
+/* Dock icons move once, when you point at a tab or arrive on it. */
+.dock-tab [class^="icon-"] {
+  transform-box: fill-box;
+}
+.icon-lean {
+  transform-origin: 85% 100%;
+}
+.icon-open {
+  transform-origin: center;
+}
+.dock-tab:is([data-active], :hover) .icon-lean {
+  animation: icon-lean var(--slow) var(--glide);
+}
+.dock-tab:is([data-active], :hover) .icon-open {
+  animation: icon-open var(--slow) var(--glide);
+}
+.dock-tab:is([data-active], :hover) .icon-sword-left {
+  animation: icon-sword-left var(--slow) var(--glide);
+}
+.dock-tab:is([data-active], :hover) .icon-sword-right {
+  animation: icon-sword-right var(--slow) var(--glide);
+}
+.dock-tab:is([data-active], :hover) .icon-greet {
+  animation: icon-greet var(--slow) var(--glide);
+}
+
+@keyframes icon-lean {
+  from {
+    transform: rotate(20deg);
+  }
+}
+@keyframes icon-open {
+  from {
+    transform: scaleX(0.2);
+  }
+}
+@keyframes icon-sword-left {
+  from {
+    opacity: 0;
+    transform: translate(-6px, -6px);
+  }
+}
+@keyframes icon-sword-right {
+  from {
+    opacity: 0;
+    transform: translate(6px, -6px);
+  }
+}
+@keyframes icon-greet {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes fill-up {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 @keyframes rise {

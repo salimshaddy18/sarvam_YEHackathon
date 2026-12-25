@@ -2,7 +2,7 @@ import { callSarvam, fail, sarvamKey } from "../sarvam";
 
 /** Text to voice with Sarvam's Bulbul model. */
 export async function POST(request: Request) {
-  const key = sarvamKey(request);
+  const key = await sarvamKey(request);
   if (typeof key !== "string") return key;
 
   const { text } = await request.json().catch(() => ({}));

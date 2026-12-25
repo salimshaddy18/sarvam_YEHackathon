@@ -46,13 +46,15 @@ See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
    git push -u origin HEAD
    ```
 
-3. Start the app, then open http://localhost:3000:
+3. Connect the database. Copy `.env.example` to `.env.local` and fill in the two values. Ask a teammate for them privately. Without them the app still runs, but only the test account can log in.
+
+4. Start the app, then open http://localhost:3000:
 
    ```bash
    npm run dev
    ```
 
-4. Choose **Log in** and use the test account: username `test` or email `test@test.com`, password `password`. It works only on your own computer, never on the live site.
+5. Create an account, or choose **Log in** and use the test account: email `test@test.com`, password `password`. The test account is not in the database. It works only on your own computer, never on the live site.
 
 Before building a screen, read [DESIGN.md](DESIGN.md). If you use Claude Code, it picks up the project rules from [CLAUDE.md](CLAUDE.md) by itself.
 
@@ -63,8 +65,25 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 **Done**
 - Project setup and shared theme
 - Landing page
-- Log in and log out with the test account
+- Accounts, guest access and log in with Supabase
+- Your place in each book, saved to your account
+- Library with 24 free books, genres and search
+- Book pages with an opening-cover animation and a download button
+- The full text of every book, split into chapters, pages and numbered paragraphs
+- A full-screen reader: turn pages by tapping, swiping or with the arrow keys, jump between chapters, change the text size, and read on old paper, a plain page or at night. It remembers your place in every book.
+- Reading tab with the books you have open
+- Dock with the 4 tabs, and smooth changes between pages
+- English, Hindi, Marathi and Tamil throughout
 
 **Still missing from the shared setup**
-- Supabase, which is needed for real accounts, guest access, saved comments and game rooms
-- Navigation for the 4 tabs: Profile, Library, Reading Space and Battle
+- Tables for comments, reviews, friends and game rooms. Each owner adds their own in `supabase/migrations/`.
+- Highlights, comments and voice notes in the reader
+- Battle and Profile, which are placeholders for now
+
+## Books and pictures
+
+Every book is out of copyright, and its text comes from [Project Gutenberg](https://www.gutenberg.org). The original EPUB files are in `public/downloads/`. Keep their licence page if you share them.
+
+`python3 scripts/build_texts.py` turns those files into the texts in `content/books/` and counts the pages and words. Read them with `getBookText` and `getPage` from [lib/books/text.ts](lib/books/text.ts). Comments and highlights should be saved with the paragraph number.
+
+The covers are scans of real early editions, from Project Gutenberg, Wikimedia Commons and the Internet Archive. Some first editions had blank covers, so those show their title page. The paintings inside the covers are public domain or CC0, from Wikimedia Commons. Each book in [lib/books/data.ts](lib/books/data.ts) links to its sources.

@@ -1,21 +1,16 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { Anchor, Comment } from "./sample-book";
 
-/** What one reader has done with one book. Kept in the browser for now. */
-export type Reading = {
-  page: number;
-  highlights: string[];
-  comments: Comment[];
-  showComments: boolean;
-  plain: boolean;
-  notes: Note[];
-  liked: boolean;
-  review: Review | null;
-  voiceNotes: VoiceNote[];
-};
+/**
+ * A line in a book: the paragraph's number (as in `data-n`) and the sentence
+ * inside it, both counting from 0. Screen sizes do not change these.
+ */
+export type Anchor = { paragraph: number; sentence: number };
 
+export const anchorKey = (a: Anchor) => `${a.paragraph}.${a.sentence}`;
+
+export type Comment = Anchor & { id: string; text: string };
 /** The recording itself is kept in `audio.ts`, under the same id. */
 export type VoiceNote = Anchor & {
   id: string;
@@ -23,21 +18,26 @@ export type VoiceNote = Anchor & {
   /** What was said, or empty until it has been written out. */
   transcript: string;
 };
-
-export type Note = { id: string; page: number; text: string };
-
+export type Note = { id: string; paragraph: number; text: string };
 export type Review = { rating: number; text: string };
 
-const emptyReading: Reading = {
-  page: 1,
+/** What one reader has done with one book. */
+export type Marks = {
+  highlights: string[];
+  comments: Comment[];
+  voiceNotes: VoiceNote[];
+  notes: Note[];
+  liked: boolean;
+  review: Review | null;
+};
+
+export const noMarks: Marks = {
   highlights: [],
   comments: [],
-  showComments: true,
-  plain: false,
+  voiceNotes: [],
   notes: [],
   liked: false,
   review: null,
-  voiceNotes: [],
 };
 
 const listeners = new Set<() => void>();
@@ -68,9 +68,9 @@ function parse<T extends object>(raw: string, empty: T): T {
 }
 
 /**
- * A small object kept in the browser. The value is null while it loads, and
- * `save` returns false if the browser would not store the change.
- * `empty` must be the same object on every render.
+ * A small object kept in the browser until Supabase has tables for it. The
+ * value is null while it loads, and `save` returns false if the browser would
+ * not store the change. `empty` must be the same object on every render.
  */
 export function useStored<T extends object>(key: string, empty: T) {
   const raw = useSyncExternalStore(
@@ -103,5 +103,9 @@ export function useStored<T extends object>(key: string, empty: T) {
   return [value, save] as const;
 }
 
-export const useReading = (bookId: string) =>
-  useStored(`bookedin:reading:${bookId}`, emptyReading);
+type Shelf = { books: Record<string, Marks>; authors: string[] };
+const emptyShelf: Shelf = { books: {}, authors: [] };
+
+/** Everything one person has marked, across all their books. */
+export const useShelf = (username: string) =>
+  useStored(`bookedin:shelf:${username}`, emptyShelf);

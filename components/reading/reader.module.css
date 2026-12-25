@@ -1,74 +1,22 @@
-.fromRight {
-  animation: from-right var(--base) var(--glide) both;
-}
-
-.fromLeft {
-  animation: from-left var(--base) var(--glide) both;
+.highlight {
+  background: linear-gradient(var(--highlight), var(--highlight)) left / 100% 100%
+    no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* The highlight colour sweeps along the line once. */
 .sweep {
-  transform-origin: left;
   animation: sweep var(--slow) var(--glide) both;
 }
 
-@keyframes from-right {
-  from {
-    opacity: 0;
-    transform: translateX(32px);
-  }
-}
-
-@keyframes from-left {
-  from {
-    opacity: 0;
-    transform: translateX(-32px);
-  }
+.commented {
+  text-decoration: underline dotted var(--accent) 2px;
+  text-underline-offset: 4px;
 }
 
 @keyframes sweep {
   from {
-    transform: scaleX(0);
-  }
-}
-
-/* Sheets rise from the bottom and leave faster than they arrive. */
-.sheet[open] {
-  animation: sheet-in var(--slow) var(--glide) both;
-}
-
-.sheet[open]::backdrop {
-  animation: fade-in var(--slow) var(--glide) both;
-}
-
-.sheet[open].leaving {
-  animation: sheet-out calc(var(--slow) * 2 / 3) var(--glide) both;
-}
-
-.sheet[open].leaving::backdrop {
-  animation: fade-out calc(var(--slow) * 2 / 3) var(--glide) both;
-}
-
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes sheet-out {
-  to {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
+    background-size: 0 100%;
   }
 }

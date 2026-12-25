@@ -1,0 +1,98 @@
+{
+  "alice-in-wonderland": {
+    "words": 26309,
+    "pages": 114
+  },
+  "anne-of-green-gables": {
+    "words": 101965,
+    "pages": 442
+  },
+  "christmas-carol": {
+    "words": 28398,
+    "pages": 121
+  },
+  "dorian-gray": {
+    "words": 78884,
+    "pages": 340
+  },
+  "dracula": {
+    "words": 160038,
+    "pages": 699
+  },
+  "frankenstein": {
+    "words": 74919,
+    "pages": 353
+  },
+  "gitanjali": {
+    "words": 12034,
+    "pages": 107
+  },
+  "home-and-the-world": {
+    "words": 67225,
+    "pages": 285
+  },
+  "hungry-stones": {
+    "words": 48202,
+    "pages": 210
+  },
+  "jane-eyre": {
+    "words": 184227,
+    "pages": 810
+  },
+  "jungle-book": {
+    "words": 50746,
+    "pages": 220
+  },
+  "moby-dick": {
+    "words": 207781,
+    "pages": 954
+  },
+  "pride-and-prejudice": {
+    "words": 121547,
+    "pages": 533
+  },
+  "ramayana": {
+    "words": 334368,
+    "pages": 1505
+  },
+  "secret-garden": {
+    "words": 80310,
+    "pages": 344
+  },
+  "shakuntala": {
+    "words": 24538,
+    "pages": 98
+  },
+  "sherlock-holmes": {
+    "words": 104351,
+    "pages": 460
+  },
+  "the-prophet": {
+    "words": 12282,
+    "pages": 56
+  },
+  "time-machine": {
+    "words": 32310,
+    "pages": 161
+  },
+  "treasure-island": {
+    "words": 67655,
+    "pages": 302
+  },
+  "twenty-thousand-leagues": {
+    "words": 103985,
+    "pages": 449
+  },
+  "war-of-the-worlds": {
+    "words": 59738,
+    "pages": 273
+  },
+  "wizard-of-oz": {
+    "words": 39109,
+    "pages": 170
+  },
+  "wuthering-heights": {
+    "words": 115815,
+    "pages": 510
+  }
+}
