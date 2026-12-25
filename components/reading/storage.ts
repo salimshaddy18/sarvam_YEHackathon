@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { Comment } from "./sample-book";
+import type { Anchor, Comment } from "./sample-book";
 
 /** What one reader has done with one book. Kept in the browser for now. */
 export type Reading = {
@@ -13,6 +13,15 @@ export type Reading = {
   notes: Note[];
   liked: boolean;
   review: Review | null;
+  voiceNotes: VoiceNote[];
+};
+
+/** The recording itself is kept in `audio.ts`, under the same id. */
+export type VoiceNote = Anchor & {
+  id: string;
+  seconds: number;
+  /** What was said, or empty until it has been written out. */
+  transcript: string;
 };
 
 export type Note = { id: string; page: number; text: string };
@@ -28,6 +37,7 @@ const emptyReading: Reading = {
   notes: [],
   liked: false,
   review: null,
+  voiceNotes: [],
 };
 
 const listeners = new Set<() => void>();

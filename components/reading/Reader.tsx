@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { deleteAudio } from "./audio";
 import { Button } from "@/components/ui/Button";
 import { BookSheet } from "./BookSheet";
 import { LineSheet } from "./LineSheet";
@@ -11,6 +12,7 @@ import { Sheet } from "./Sheet";
 import styles from "./reader.module.css";
 import { anchorKey, sampleComments, type Anchor, type Book } from "./sample-book";
 import { useReading } from "./storage";
+import { VoiceNotes } from "./VoiceNotes";
 
 /** How far a finger has to travel to turn the page. */
 const swipeDistance = 64;
@@ -40,7 +42,7 @@ export function Reader({ book }: { book: Book }) {
   const all = [...sampleComments, ...reading.comments];
   const visible = reading.showComments ? all : reading.comments;
   const counts: Record<string, number> = {};
-  for (const comment of visible) {
+  for (const comment of [...visible, ...reading.voiceNotes]) {
     const key = anchorKey(comment);
     counts[key] = (counts[key] ?? 0) + 1;
   }
@@ -275,7 +277,32 @@ export function Reader({ book }: { book: Book }) {
             }))
           }
           onClose={() => setSelected(null)}
-        />
+        >
+          <VoiceNotes
+            notes={reading.voiceNotes.filter((note) => anchorKey(note) === key)}
+            onAdd={(note) =>
+              update((now) => ({
+                voiceNotes: [
+                  ...now.voiceNotes,
+                  { ...selected.anchor, ...note },
+                ],
+              }))
+            }
+            onTranscript={(id, transcript) =>
+              update((now) => ({
+                voiceNotes: now.voiceNotes.map((note) =>
+                  note.id === id ? { ...note, transcript } : note,
+                ),
+              }))
+            }
+            onDelete={(id) => {
+              update((now) => ({
+                voiceNotes: now.voiceNotes.filter((note) => note.id !== id),
+              }));
+              deleteAudio(id).catch(() => {});
+            }}
+          />
+        </LineSheet>
       )}
     </div>
   );
