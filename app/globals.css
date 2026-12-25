@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/* Theme from DESIGN.md. Change it there first, then here. */
+:root {
+  color-scheme: light;
+  --paper: #F3EAD7;
+  --surface: #FBF5E8;
+  --ink: #2B2118;
+  --muted: #655643;
+  --line: #DDCFB4;
+  --accent: #1F4D3A;
+  --on-accent: #FFFFFF;
+  --highlight: #F0D98A;
+  --danger: #98291F;
+  --edge: rgba(110, 74, 28, 0.16);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.24 0 0 0 0 0.1 0.55 0 0 0 -0.23'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.24 0 0 0 0 0.1 0.15 0 0 0 -0.06'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  --fast: 120ms;
+  --base: 220ms;
+  --slow: 360ms;
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1A1612;
+  --surface: #241F19;
+  --ink: #EDE3D0;
+  --muted: #B0A28C;
+  --line: #3A3228;
+  --accent: #8CC5A8;
+  --on-accent: #10241A;
+  --highlight: #574818;
+  --danger: #F0958D;
+  --edge: rgba(0, 0, 0, 0.35);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.2 0 0 0 -0.08'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.05 0 0 0 -0.02'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.paper {
+  background-color: var(--paper);
+  background-image: var(--grain);
+  background-size: 320px 320px;
+}
+
+.paper.page {
+  background-image:
+    radial-gradient(ellipse at center, transparent 62%, var(--edge) 100%),
+    var(--grain);
+  background-size: 100% 100%, 320px 320px;
+}
+
+.paper.plain {
+  background-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-highlight: var(--highlight);
+  --color-danger: var(--danger);
+
+  --font-serif: var(--font-literata), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --text-display: 48px;
+  --text-display--line-height: 56px;
+  --text-title: 32px;
+  --text-title--line-height: 40px;
+  --text-section: 22px;
+  --text-section--line-height: 30px;
+  --text-book: 19px;
+  --text-book--line-height: 32px;
+
+  --radius-cover: 6px;
+  --radius-control: 10px;
+  --radius-sheet: 16px;
+
+  --ease-glide: var(--glide);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* New content fades in and rises 8px. */
+.rise {
+  animation: rise var(--slow) var(--glide) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
