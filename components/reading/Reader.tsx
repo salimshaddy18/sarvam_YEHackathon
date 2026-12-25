@@ -42,18 +42,22 @@ import {
 } from "@/lib/reader-settings";
 import { savePlace } from "./actions";
 import { deleteAudio } from "./audio";
+import { newId } from "./db";
 import { BookSheet } from "./BookSheet";
 import { ChapterPane } from "./ChapterPane";
 import { LineSheet } from "./LineSheet";
 import { ListenButton } from "./ListenButton";
 import { NotesSheet } from "./NotesSheet";
-import { anchorKey, noMarks, useShelf, type Marks } from "./storage";
+import { useShelf } from "./shelf";
+import { anchorKey, noMarks, useStored } from "./storage";
 import { VoiceNotes } from "./VoiceNotes";
 
 const wordsPerMinute = 230;
 
 /** How long a finger rests on a line before it opens. */
 const holdTime = 450;
+
+const showingOthers = { on: true };
 
 /**
  * Where we are. Chapters lie side by side on one long strip, measured in
@@ -147,24 +151,27 @@ export function Reader({
 
   /* What they have marked */
 
-  const [shelf, saveShelf] = useShelf(username);
+  const { shelf, act, refresh, problem } = useShelf(username, onDevice, slug);
   const marks = shelf?.books[slug] ?? noMarks;
-  const mark = (change: (now: Marks) => Partial<Marks>) =>
-    saveShelf((now) => {
-      const before = { ...noMarks, ...now.books[slug] };
-      return {
-        books: { ...now.books, [slug]: { ...before, ...change(before) } },
-      };
-    });
+  const [others, saveOthers] = useStored("bookedin:others", showingOthers);
+  const showOthers = others?.on ?? true;
+  const comments = useMemo(
+    () => marks.comments.filter((comment) => showOthers || !comment.by),
+    [marks.comments, showOthers],
+  );
+  const voiceNotes = useMemo(
+    () => marks.voiceNotes.filter((note) => showOthers || !note.by),
+    [marks.voiceNotes, showOthers],
+  );
   const lineMarks = useMemo(
     () => ({
       highlights: new Set(marks.highlights),
       commented: new Set(
-        [...marks.comments, ...marks.voiceNotes].map(anchorKey),
+        [...comments, ...voiceNotes].map(anchorKey),
       ),
       fresh,
     }),
-    [marks.highlights, marks.comments, marks.voiceNotes, fresh],
+    [marks.highlights, comments, voiceNotes, fresh],
   );
 
   function openLine(element: HTMLElement) {
@@ -174,6 +181,7 @@ export function Reader({
     });
     setControls(false);
     setSheet("line");
+    refresh();
   }
 
   const root = useRef<HTMLDivElement>(null);
@@ -669,6 +677,15 @@ export function Reader({
         </p>
       )}
 
+      {problem && !sheet && (
+        <p
+          role="alert"
+          className="absolute inset-x-6 top-20 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-danger shadow-float"
+        >
+          {messages.marks[problem]}
+        </p>
+      )}
+
       {failed && (
         <p
           role="alert"
@@ -917,6 +934,14 @@ export function Reader({
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          aria-pressed={showOthers}
+          onClick={() => saveOthers(() => ({ on: !showOthers }))}
+          className={`mt-6 w-full ${buttonStyle("quiet")}`}
+        >
+          {showOthers ? messages.marks.othersShown : messages.marks.othersHidden}
+        </button>
         <p id="page-look" className="mt-6 text-sm text-muted">
           {t.page}
         </p>
@@ -957,59 +982,53 @@ export function Reader({
             key={line.key}
             quote={line.quote}
             highlighted={marks.highlights.includes(line.key)}
-            comments={marks.comments.filter(
+            comments={comments.filter(
               (comment) => anchorKey(comment) === line.key,
             )}
             onHighlight={() => {
-              const adding = !marks.highlights.includes(line.key);
-              setFresh(adding ? line.key : null);
-              mark((now) => ({
-                highlights: adding
-                  ? [...now.highlights, line.key]
-                  : now.highlights.filter((other) => other !== line.key),
-              }));
+              const on = !marks.highlights.includes(line.key);
+              setFresh(on ? line.key : null);
+              act({
+                type: "highlight",
+                book: slug,
+                anchor: anchorOf(line.key),
+                on,
+              });
             }}
             onComment={(text) =>
-              mark((now) => ({
-                comments: [
-                  ...now.comments,
-                  { ...anchorOf(line.key), id: `${Date.now()}`, text },
-                ],
-              }))
+              act({
+                type: "addComment",
+                book: slug,
+                comment: { ...anchorOf(line.key), id: newId(), text },
+              })
             }
-            onDelete={(id) =>
-              mark((now) => ({
-                comments: now.comments.filter((comment) => comment.id !== id),
-              }))
-            }
+            onDelete={(id) => act({ type: "deleteComment", book: slug, id })}
           >
             <VoiceNotes
-              notes={marks.voiceNotes.filter(
+              notes={voiceNotes.filter(
                 (note) => anchorKey(note) === line.key,
               )}
               onAdd={(note) =>
-                mark((now) => ({
-                  voiceNotes: [
-                    ...now.voiceNotes,
-                    { ...anchorOf(line.key), ...note },
-                  ],
-                }))
+                act({
+                  type: "addVoice",
+                  book: slug,
+                  note: { ...anchorOf(line.key), ...note },
+                })
               }
-              onTranscript={(id, transcript) =>
-                mark((now) => ({
-                  voiceNotes: now.voiceNotes.map((note) =>
-                    note.id === id ? { ...note, transcript } : note,
-                  ),
-                }))
+              onTranscript={(id, text) =>
+                act({ type: "transcript", book: slug, id, text })
               }
               onDelete={(id) => {
-                mark((now) => ({
-                  voiceNotes: now.voiceNotes.filter((note) => note.id !== id),
-                }));
+                act({ type: "deleteVoice", book: slug, id });
                 deleteAudio(id).catch(() => {});
               }}
             />
           </LineSheet>
+        )}
+        {problem && (
+          <p role="alert" className="mt-2 text-sm text-danger">
+            {messages.marks[problem]}
+          </p>
         )}
       </Sheet>
 
@@ -1026,18 +1045,13 @@ export function Reader({
           }
           notes={marks.notes}
           onAdd={(text) =>
-            mark((now) => ({
-              notes: [
-                ...now.notes,
-                { id: `${Date.now()}`, paragraph, text },
-              ],
-            }))
+            act({
+              type: "addNote",
+              book: slug,
+              note: { id: newId(), paragraph, text },
+            })
           }
-          onDelete={(id) =>
-            mark((now) => ({
-              notes: now.notes.filter((note) => note.id !== id),
-            }))
-          }
+          onDelete={(id) => act({ type: "deleteNote", book: slug, id })}
           onOpen={(target) => {
             setSheet(null);
             goTo(target);
@@ -1055,8 +1069,8 @@ export function Reader({
           <BookSheet
             liked={marks.liked}
             review={marks.review}
-            onLike={() => mark((now) => ({ liked: !now.liked }))}
-            onReview={(review) => mark(() => ({ review }))}
+            onLike={() => act({ type: "like", book: slug, on: !marks.liked })}
+            onReview={(review) => act({ type: "review", book: slug, review })}
           />
         )}
       </Sheet>

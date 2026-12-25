@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useShelf } from "@/components/reading/storage";
+import { useShelf } from "@/components/reading/shelf";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import type { ShelfBook } from "./authors";
@@ -33,19 +33,21 @@ function Section({
 /** The books you liked, the authors you follow and the reviews you gave. */
 export function Activity({
   username,
+  onDevice,
   books,
 }: {
   username: string;
+  onDevice: boolean;
   books: ShelfBook[];
 }) {
-  const t = useI18n().messages.profile;
-  const [shelf] = useShelf(username);
+  const { profile: t, marks } = useI18n().messages;
+  const { shelf, problem } = useShelf(username, onDevice);
   if (!shelf)
     return <div aria-hidden className="mt-8 h-24 rounded-control bg-line" />;
 
   const marked = books.flatMap((book) => {
-    const marks = shelf.books[book.slug];
-    return marks ? [{ book, marks }] : [];
+    const mine = shelf.books[book.slug];
+    return mine ? [{ book, mine }] : [];
   });
   const authors = shelf.authors.flatMap(
     (slug) => books.find((book) => book.authorSlug === slug) ?? [],
@@ -53,9 +55,14 @@ export function Activity({
 
   return (
     <>
+      {problem && (
+        <p role="alert" className="mt-8 text-danger">
+          {marks[problem]}
+        </p>
+      )}
       <Section title={t.likedBooks} empty={t.noLiked}>
         {marked
-          .filter(({ marks }) => marks.liked)
+          .filter(({ mine }) => mine.liked)
           .map(({ book }) => (
             <li key={book.slug}>
               <Link href={`/book/${book.slug}`} className={link}>
@@ -74,16 +81,16 @@ export function Activity({
         ))}
       </Section>
       <Section title={t.yourReviews} empty={t.noReviews}>
-        {marked.flatMap(({ book, marks }) =>
-          marks.review ? (
+        {marked.flatMap(({ book, mine }) =>
+          mine.review ? (
             <li key={book.slug} className="py-4">
               <p className="text-sm font-medium">
                 <Link href={`/book/${book.slug}`} className="text-accent">
                   {book.title}
                 </Link>{" "}
-                · {fill(t.ratingOf, { rating: marks.review.rating })}
+                · {fill(t.ratingOf, { rating: mine.review.rating })}
               </p>
-              <p className="break-words">{marks.review.text}</p>
+              <p className="break-words">{mine.review.text}</p>
             </li>
           ) : (
             []

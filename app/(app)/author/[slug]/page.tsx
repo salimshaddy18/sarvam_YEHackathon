@@ -22,7 +22,11 @@ export default async function AuthorPage({
     <PageTransition>
       <main className="mx-auto max-w-[720px] px-6 pt-8 lg:pt-12">
         <h1 className="font-serif text-title font-medium">{books[0].author}</h1>
-        <FavouriteButton username={user.username} author={slug} />
+        <FavouriteButton
+          username={user.username}
+          onDevice={user.id === null}
+          author={slug}
+        />
         <h2 className="mt-8 font-serif text-section font-medium">
           {messages.profile.books}
         </h2>

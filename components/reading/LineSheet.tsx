@@ -100,7 +100,9 @@ export function LineSheet({
           {comments.map((comment) => (
             <li key={comment.id} className="rise flex items-start gap-4 py-2">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{t.you}</p>
+                <p className="text-sm font-medium">
+                  {comment.by?.name ?? t.you}
+                </p>
                 <p className="break-words">{comment.text}</p>
                 {translation.done[comment.text] && (
                   <p lang={language} className="rise mt-1 break-words text-muted">
@@ -108,13 +110,15 @@ export function LineSheet({
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => onDelete(comment.id)}
-                className="min-h-12 min-w-12 cursor-pointer text-sm font-medium text-danger"
-              >
-                {t.delete}
-              </button>
+              {!comment.by && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(comment.id)}
+                  className="min-h-12 min-w-12 cursor-pointer text-sm font-medium text-danger"
+                >
+                  {t.delete}
+                </button>
+              )}
             </li>
           ))}
         </ul>

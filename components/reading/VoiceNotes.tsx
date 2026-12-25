@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
-import { loadAudio, saveAudio } from "./audio";
+import { getAudio, saveAudio } from "./audio";
+import { newId } from "./db";
 import type { VoiceNote } from "./storage";
 
 /** Sarvam's quick transcription takes recordings of up to 30 seconds. */
@@ -96,7 +97,7 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
         if (gone.current) return;
         setRecording(false);
         const audio = new Blob(chunks, { type: media.mimeType });
-        const id = `${began}`;
+        const id = newId();
         const length = Math.max(1, Math.round((Date.now() - began) / 1000));
         try {
           await saveAudio(id, audio);
@@ -140,17 +141,20 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
       <ul className="divide-y divide-line">
         {notes.map((note) => (
           <li key={note.id} className="rise py-2">
-            <Player id={note.id} />
+            <Player id={note.id} writer={note.by?.id} />
+            {note.by && (
+              <p className="text-sm font-medium">{note.by.name}</p>
+            )}
             {note.transcript ? (
               <p className="mt-1 break-words">{note.transcript}</p>
             ) : writing === note.id ? (
               <p className="mt-1 text-muted">{t.writing}</p>
-            ) : (
+            ) : note.by ? null : (
               <button
                 type="button"
                 disabled={writing !== null}
                 onClick={async () => {
-                  const audio = await loadAudio(note.id).catch(() => undefined);
+                  const audio = await getAudio(note.id).catch(() => undefined);
                   if (audio) await writeOut(note.id, audio);
                   else say(t.recordingGone, true);
                 }}
@@ -161,15 +165,19 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
             )}
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm text-muted">
-                {fill(t.voiceNote, { seconds: note.seconds })}
+                {fill(note.by ? t.theirVoiceNote : t.voiceNote, {
+                  seconds: note.seconds,
+                })}
               </span>
-              <button
-                type="button"
-                onClick={() => onDelete(note.id)}
-                className="min-h-12 min-w-12 cursor-pointer text-sm font-medium text-danger"
-              >
-                {t.delete}
-              </button>
+              {!note.by && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(note.id)}
+                  className="min-h-12 min-w-12 cursor-pointer text-sm font-medium text-danger"
+                >
+                  {t.delete}
+                </button>
+              )}
             </div>
           </li>
         ))}
@@ -178,13 +186,13 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
   );
 }
 
-function Player({ id }: { id: string }) {
+function Player({ id, writer }: { id: string; writer?: string }) {
   const [url, setUrl] = useState("");
 
   useEffect(() => {
     let made = "";
     let left = false;
-    loadAudio(id)
+    getAudio(id, writer)
       .then((audio) => {
         if (!audio || left) return;
         made = URL.createObjectURL(audio);
@@ -195,7 +203,7 @@ function Player({ id }: { id: string }) {
       left = true;
       if (made) URL.revokeObjectURL(made);
     };
-  }, [id]);
+  }, [id, writer]);
 
   return <audio controls src={url || undefined} className="h-12 w-full" />;
 }

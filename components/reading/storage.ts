@@ -10,13 +10,17 @@ export type Anchor = { paragraph: number; sentence: number };
 
 export const anchorKey = (a: Anchor) => `${a.paragraph}.${a.sentence}`;
 
-export type Comment = Anchor & { id: string; text: string };
+/** Who wrote it. Missing on your own. */
+export type Writer = { id: string; name: string };
+
+export type Comment = Anchor & { id: string; text: string; by?: Writer };
 /** The recording itself is kept in `audio.ts`, under the same id. */
 export type VoiceNote = Anchor & {
   id: string;
   seconds: number;
   /** What was said, or empty until it has been written out. */
   transcript: string;
+  by?: Writer;
 };
 export type Note = { id: string; paragraph: number; text: string };
 export type Review = { rating: number; text: string };
@@ -102,10 +106,3 @@ export function useStored<T extends object>(key: string, empty: T) {
 
   return [value, save] as const;
 }
-
-type Shelf = { books: Record<string, Marks>; authors: string[] };
-const emptyShelf: Shelf = { books: {}, authors: [] };
-
-/** Everything one person has marked, across all their books. */
-export const useShelf = (username: string) =>
-  useStored(`bookedin:shelf:${username}`, emptyShelf);
