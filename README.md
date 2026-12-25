@@ -23,15 +23,48 @@ See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
 - Supabase for login, data and audio
 - Sarvam AI for speech to text, game questions and scoring, translation and voices
 
+## Get started
+
+1. Get the code and install it:
+
+   ```bash
+   git clone https://github.com/salimshaddy18/sarvam_YEHackathon.git
+   cd sarvam_YEHackathon
+   npm install
+   ```
+
+2. Create your own branch. Use the name for your part:
+
+   | Person | Part | Branch |
+   |---|---|---|
+   | 1: Lokesh | Battle | `person-1-battle` |
+   | 2 | Setup, landing, login, Library | `person-2-library` |
+   | 3 | Reading Space, Profile | `person-3-reading` |
+
+   ```bash
+   git switch -c person-1-battle
+   git push -u origin HEAD
+   ```
+
+3. Start the app, then open http://localhost:3000:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Choose **Log in** and use the test account: username `test` or email `test@test.com`, password `password`. It works only on your own computer, never on the live site.
+
+Before building a screen, read [DESIGN.md](DESIGN.md). If you use Claude Code, it picks up the project rules from [CLAUDE.md](CLAUDE.md) by itself.
+
+Never put API keys in this repo. It is public. Keep them in `.env.local`, which Git ignores.
+
 ## Status
 
-The landing page is built. Registration and guest access are not connected yet.
+**Done**
+- Project setup and shared theme
+- Landing page
+- Log in and log out with the test account
 
-## Run it
-
-```bash
-npm install
-npm run dev
-```
-
-Then open http://localhost:3000. To log in, use the test account: username `test` or email `test@test.com`, password `password`. It works only on your own computer, never on the live site.
+**Still missing from the shared setup**
+- Supabase, which is needed for real accounts, guest access, saved comments and game rooms
+- Navigation for the 4 tabs: Profile, Library, Reading Space and Battle
