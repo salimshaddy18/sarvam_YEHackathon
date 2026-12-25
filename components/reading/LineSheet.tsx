@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Comment } from "./sample-book";
+import { Sheet } from "./Sheet";
 
 type Props = {
   quote: string;
@@ -24,26 +25,13 @@ export function LineSheet({
   onDelete,
   onClose,
 }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
-
   return (
-    <dialog
-      ref={dialog}
-      aria-label="This line"
-      onClose={onClose}
-      onClick={(event) => {
-        // A tap on the dimmed area outside the sheet closes it.
-        if (event.target === dialog.current) dialog.current.close();
-      }}
-      className="rise mx-auto mt-auto mb-0 max-h-[80dvh] w-full max-w-[640px] rounded-t-sheet bg-surface text-ink shadow-lg backdrop:bg-ink/30"
-    >
-      <div className="p-6">
+    <Sheet label="This line" onClose={onClose}>
+      {(close) => (
+      <>
         <blockquote className="border-l-2 border-line pl-4 font-serif text-muted">
           {quote}
         </blockquote>
@@ -52,11 +40,7 @@ export function LineSheet({
           <Button variant="quiet" type="button" onClick={onHighlight}>
             {highlighted ? "Remove highlight" : "Highlight"}
           </Button>
-          <Button
-            variant="quiet"
-            type="button"
-            onClick={() => dialog.current?.close()}
-          >
+          <Button variant="quiet" type="button" onClick={close}>
             Close
           </Button>
         </div>
@@ -66,7 +50,7 @@ export function LineSheet({
         ) : (
           <ul className="mt-6 divide-y divide-line">
             {comments.map((comment) => (
-              <li key={comment.id} className="flex items-start gap-4 py-2">
+              <li key={comment.id} className="rise flex items-start gap-4 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{comment.name}</p>
                   <p className="break-words">{comment.text}</p>
@@ -116,7 +100,8 @@ export function LineSheet({
           </p>
           <Button className="mt-2 w-full">Add comment</Button>
         </form>
-      </div>
-    </dialog>
+      </>
+      )}
+    </Sheet>
   );
 }

@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { BookSheet } from "./BookSheet";
 import { LineSheet } from "./LineSheet";
+import { NotesSheet } from "./NotesSheet";
 import { PageText } from "./PageText";
+import { Sheet } from "./Sheet";
 import styles from "./reader.module.css";
 import { anchorKey, sampleComments, type Anchor, type Book } from "./sample-book";
 import { useReading } from "./storage";
@@ -22,6 +25,9 @@ export function Reader({ book }: { book: Book }) {
   const [turn, setTurn] = useState("");
   const [failed, setFailed] = useState(false);
   const [drag, setDrag] = useState(0);
+  // Glide back into place only when a drag did not turn the page.
+  const [settling, setSettling] = useState(false);
+  const [panel, setPanel] = useState<"notes" | "book" | "view" | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
@@ -53,7 +59,8 @@ export function Reader({ book }: { book: Book }) {
     window.scrollTo({ top: 0 });
   };
 
-  const endDrag = () => {
+  const endDrag = (turned = false) => {
+    setSettling(!turned);
     start.current = null;
     setDrag(0);
   };
@@ -71,18 +78,11 @@ export function Reader({ book }: { book: Book }) {
         >
           Library
         </Link>
-        <Toggle
-          label="Comments"
-          on={reading.showComments}
-          onClick={() =>
-            update((now) => ({ showComments: !now.showComments }))
-          }
-        />
-        <Toggle
-          label="Plain page"
-          on={reading.plain}
-          onClick={() => update((now) => ({ plain: !now.plain }))}
-        />
+        <HeaderButton onClick={() => setPanel("notes")}>Notes</HeaderButton>
+        <HeaderButton onClick={() => setPanel("book")}>
+          {reading.liked ? "Liked" : "Review"}
+        </HeaderButton>
+        <HeaderButton onClick={() => setPanel("view")}>View</HeaderButton>
       </header>
 
       <main
@@ -98,25 +98,37 @@ export function Reader({ book }: { book: Book }) {
           const y = event.clientY - start.current.y;
           if (Math.abs(x) > 8 && Math.abs(x) > Math.abs(y)) {
             swiped.current = true;
-            setDrag(x);
+            // Resist when there is no page to turn to.
+            const edge =
+              (x > 0 && number === 1) || (x < 0 && number === total);
+            setSettling(false);
+            setDrag(edge ? x / 4 : x);
           }
         }}
         onPointerUp={(event) => {
+          let turned = false;
           if (start.current && swiped.current) {
             const x = event.clientX - start.current.x;
-            if (x <= -swipeDistance) goTo(number + 1);
-            if (x >= swipeDistance) goTo(number - 1);
+            const next =
+              number + (x <= -swipeDistance ? 1 : x >= swipeDistance ? -1 : 0);
+            turned = next !== number && next >= 1 && next <= total;
+            if (turned) goTo(next);
           }
-          endDrag();
+          endDrag(turned);
         }}
-        onPointerCancel={endDrag}
+        onPointerCancel={() => endDrag()}
         onClickCapture={(event) => {
           // A swipe must not also open the line under the finger.
           if (swiped.current) event.stopPropagation();
           swiped.current = false;
         }}
       >
-        <div style={{ transform: `translateX(${drag}px)` }}>
+        <div
+          className={
+            settling ? "transition-transform duration-(--base) ease-glide" : ""
+          }
+          style={{ transform: `translateX(${drag}px)` }}
+        >
           <div key={number} className={turn}>
             {number === 1 && (
               <div className="mb-8 text-center">
@@ -171,6 +183,63 @@ export function Reader({ book }: { book: Book }) {
           Next
         </Button>
       </nav>
+
+      {panel === "notes" && (
+        <NotesSheet
+          page={number}
+          notes={reading.notes}
+          onAdd={(text) =>
+            update((now) => ({
+              notes: [
+                ...now.notes,
+                { id: `${Date.now()}`, page: number, text },
+              ],
+            }))
+          }
+          onDelete={(id) =>
+            update((now) => ({
+              notes: now.notes.filter((note) => note.id !== id),
+            }))
+          }
+          onOpen={goTo}
+          onClose={() => setPanel(null)}
+        />
+      )}
+
+      {panel === "book" && (
+        <BookSheet
+          title={book.title}
+          liked={reading.liked}
+          review={reading.review}
+          onLike={() => update((now) => ({ liked: !now.liked }))}
+          onReview={(review) => update(() => ({ review }))}
+          onClose={() => setPanel(null)}
+        />
+      )}
+
+      {panel === "view" && (
+        <Sheet label="View" onClose={() => setPanel(null)}>
+          {(close) => (
+            <div className="grid gap-2">
+              <Toggle
+                label="Comments"
+                on={reading.showComments}
+                onClick={() =>
+                  update((now) => ({ showComments: !now.showComments }))
+                }
+              />
+              <Toggle
+                label="Plain page"
+                on={reading.plain}
+                onClick={() => update((now) => ({ plain: !now.plain }))}
+              />
+              <Button type="button" onClick={close}>
+                Done
+              </Button>
+            </div>
+          )}
+        </Sheet>
+      )}
 
       {selected && (
         <LineSheet
@@ -227,9 +296,28 @@ function Toggle({
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className="!px-2 text-sm"
     >
       {label}: {on ? "on" : "off"}
+    </Button>
+  );
+}
+
+function HeaderButton({
+  children,
+  onClick,
+}: {
+  children: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      variant="quiet"
+      type="button"
+      aria-haspopup="dialog"
+      onClick={onClick}
+      className="!px-4 text-sm"
+    >
+      {children}
     </Button>
   );
 }

@@ -10,7 +10,14 @@ export type Reading = {
   comments: Comment[];
   showComments: boolean;
   plain: boolean;
+  notes: Note[];
+  liked: boolean;
+  review: Review | null;
 };
+
+export type Note = { id: string; page: number; text: string };
+
+export type Review = { rating: number; text: string };
 
 const emptyReading: Reading = {
   page: 1,
@@ -18,6 +25,9 @@ const emptyReading: Reading = {
   comments: [],
   showComments: true,
   plain: false,
+  notes: [],
+  liked: false,
+  review: null,
 };
 
 const listeners = new Set<() => void>();

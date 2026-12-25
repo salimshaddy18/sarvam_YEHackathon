@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookActivity } from "@/components/profile/BookActivity";
 import { Friends } from "@/components/profile/Friends";
 import { authors, sampleProfile } from "@/components/profile/sample-profile";
 import { Section } from "@/components/profile/Section";
@@ -6,8 +7,7 @@ import { Section } from "@/components/profile/Section";
 const row = "flex min-h-12 items-center text-accent";
 
 export default function ProfilePage() {
-  const { name, role, likedBooks, favouriteAuthors, reviews, games } =
-    sampleProfile;
+  const { name, role, favouriteAuthors, games } = sampleProfile;
 
   return (
     <main className="rise mx-auto max-w-[640px] px-6 py-12">
@@ -24,15 +24,7 @@ export default function ProfilePage() {
 
       <Friends />
 
-      <Section title="Liked books">
-        {likedBooks.map((book) => (
-          <li key={book.id}>
-            <Link href={`/read/${book.id}`} className={row}>
-              {book.title}
-            </Link>
-          </li>
-        ))}
-      </Section>
+      <BookActivity />
 
       <Section title="Favourite authors">
         {authors
@@ -44,15 +36,6 @@ export default function ProfilePage() {
               </Link>
             </li>
           ))}
-      </Section>
-
-      <Section title="Your reviews">
-        {reviews.map((review) => (
-          <li key={review.id} className="py-4">
-            <p className="text-sm font-medium">{review.book}</p>
-            <p>{review.text}</p>
-          </li>
-        ))}
       </Section>
 
       <Section title="Games played">
