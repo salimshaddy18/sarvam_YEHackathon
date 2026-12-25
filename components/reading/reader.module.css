@@ -1,0 +1,33 @@
+.fromRight {
+  animation: from-right var(--base) var(--glide) both;
+}
+
+.fromLeft {
+  animation: from-left var(--base) var(--glide) both;
+}
+
+/* The highlight colour sweeps along the line once. */
+.sweep {
+  transform-origin: left;
+  animation: sweep var(--slow) var(--glide) both;
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
