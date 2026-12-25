@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Comment } from "./sample-book";
 import { Sheet } from "./Sheet";
@@ -13,6 +13,8 @@ type Props = {
   onComment: (text: string) => boolean;
   onDelete: (id: string) => void;
   onClose: () => void;
+  /** Voice notes for this line. */
+  children: ReactNode;
 };
 
 /** The sheet that opens when a line is tapped. */
@@ -24,6 +26,7 @@ export function LineSheet({
   onComment,
   onDelete,
   onClose,
+  children,
 }: Props) {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -44,6 +47,8 @@ export function LineSheet({
             Close
           </Button>
         </div>
+
+        {children}
 
         {comments.length === 0 ? (
           <p className="mt-6 text-muted">No comments on this line yet.</p>
