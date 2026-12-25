@@ -182,7 +182,7 @@ Only the owner changes a table. If you need a change, ask them.
 
 ## Rules
 
-- Every screen follows [DESIGN.md](DESIGN.md): classic, minimal, premium and smooth.
+- Every screen follows [DESIGN.md](DESIGN.md): classic, minimal and smooth, with an old-paper look.
 - Work on your own branch and in your own folders. Merge into `main` every night, once it runs without errors.
 - Commit every day. Daily commits count towards the hackathon leaderboard.
 - Never put API keys in the repo. It is public. Keep them in `.env.local` and in Vercel's settings.

@@ -2,7 +2,7 @@
 
 Every screen follows this file, whoever builds it.
 
-**The feeling:** a beautifully printed book. Classic, quiet and premium. Nothing shouts, and everything glides.
+**The feeling:** a well-kept old book. Warm paper, dark ink, a green cloth cover. Classic, quiet and premium. Nothing shouts, and everything glides.
 
 ## Five principles
 
@@ -14,23 +14,40 @@ Every screen follows this file, whoever builds it.
 
 ## Colours
 
-Bottle green on paper white, like a cloth-bound classic. Use the names, never raw colour codes in a component.
+Bottle green and brown-black ink on aged paper, like a cloth-bound classic. Use the names, never raw colour codes in a component.
 
 | Name | Light | Dark | Use |
 |---|---|---|---|
-| `paper` | `#FAFAF7` | `#121513` | Page background |
-| `surface` | `#FFFFFF` | `#1B1F1C` | Sheets, menus, inputs |
-| `ink` | `#1A1D1B` | `#ECEEEA` | Main text |
-| `muted` | `#5E655F` | `#A0A8A1` | Secondary text |
-| `line` | `#E3E5DF` | `#2C322E` | Thin dividers |
+| `paper` | `#F3EAD7` | `#1A1612` | Page background |
+| `surface` | `#FBF5E8` | `#241F19` | Sheets, menus, inputs |
+| `ink` | `#2B2118` | `#EDE3D0` | Main text |
+| `muted` | `#655643` | `#B0A28C` | Secondary text |
+| `line` | `#DDCFB4` | `#3A3228` | Thin dividers |
 | `accent` | `#1F4D3A` | `#8CC5A8` | Main button, active tab, links |
 | `on-accent` | `#FFFFFF` | `#10241A` | Text on the accent |
-| `highlight` | `#F6E7A8` | `#4A4320` | Highlighted lines in a book |
-| `danger` | `#A6322B` | `#F0958D` | Delete and errors only |
+| `highlight` | `#F0D98A` | `#574818` | Highlighted lines in a book |
+| `danger` | `#98291F` | `#F0958D` | Delete and errors only |
 
-- No gradients, glows, neon or glass effects.
+- No gradients, glows, neon or glass effects. The one exception is the darkened page edge described below.
 - Support light and dark from the start.
 - Never show meaning by colour alone. Add a word or an icon.
+
+## Old paper
+
+The app should feel printed on old paper. You notice it when you look for it, never while you are reading.
+
+| Where | Texture |
+|---|---|
+| App background | Paper grain: class `paper` |
+| Book page in the Reading Space | Paper grain with softly darkened edges: class `paper page` |
+| Sheets, menus, inputs, buttons, dock | None. Plain `surface`, so controls stay crisp |
+| Book covers | None. Show the cover as it is |
+
+- Use only these two classes. Do not add paper photos, torn edges, burns, stains, curled corners or fake leather. They look like a costume, not a good book.
+- Small print details are welcome: a thin double line under a chapter title, a large first letter at the start of a chapter, and page numbers centred at the bottom.
+- The texture never moves by itself. When a page turns, it slides with the page.
+- Dark mode is the same paper by lamplight: deep brown with a faint grain, never pure black.
+- The reader has a "plain page" switch that turns the texture off, for people who find it harder to read on.
 
 ## Type
 
@@ -101,15 +118,17 @@ Person 2 adds this during setup. After that, everyone uses the names.
 
 ```css
 :root {
-  --paper: #FAFAF7;
-  --surface: #FFFFFF;
-  --ink: #1A1D1B;
-  --muted: #5E655F;
-  --line: #E3E5DF;
+  --paper: #F3EAD7;
+  --surface: #FBF5E8;
+  --ink: #2B2118;
+  --muted: #655643;
+  --line: #DDCFB4;
   --accent: #1F4D3A;
   --on-accent: #FFFFFF;
-  --highlight: #F6E7A8;
-  --danger: #A6322B;
+  --highlight: #F0D98A;
+  --danger: #98291F;
+  --edge: rgba(110, 74, 28, 0.16);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.24 0 0 0 0 0.1 0.55 0 0 0 -0.23'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.24 0 0 0 0 0.1 0.15 0 0 0 -0.06'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E");
 
   --fast: 120ms;
   --base: 220ms;
@@ -119,16 +138,40 @@ Person 2 adds this during setup. After that, everyone uses the names.
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #121513;
-    --surface: #1B1F1C;
-    --ink: #ECEEEA;
-    --muted: #A0A8A1;
-    --line: #2C322E;
+    --paper: #1A1612;
+    --surface: #241F19;
+    --ink: #EDE3D0;
+    --muted: #B0A28C;
+    --line: #3A3228;
     --accent: #8CC5A8;
     --on-accent: #10241A;
-    --highlight: #4A4320;
+    --highlight: #574818;
     --danger: #F0958D;
+    --edge: rgba(0, 0, 0, 0.35);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.2 0 0 0 -0.08'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.05 0 0 0 -0.02'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E");
   }
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.paper {
+  background-color: var(--paper);
+  background-image: var(--grain);
+  background-size: 320px 320px;
+}
+
+.paper.page {
+  background-image:
+    radial-gradient(ellipse at center, transparent 62%, var(--edge) 100%),
+    var(--grain);
+  background-size: 100% 100%, 320px 320px;
+}
+
+.paper.plain {
+  background-image: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -145,6 +188,7 @@ Shared buttons, inputs, sheets and the dock live in `components/ui/`. Use those 
 ## Check before you merge
 
 - [ ] Only named colours, fonts, spacing and timings from this file
+- [ ] Paper texture only on the background and book page, and text is easy to read on it
 - [ ] Works at 375 px wide, in light and dark
 - [ ] One main action on the screen
 - [ ] Loading, empty and error states are designed
