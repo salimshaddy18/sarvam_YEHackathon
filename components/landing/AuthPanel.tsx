@@ -4,15 +4,17 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { authenticate, type AuthState } from "@/app/login/actions";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
+import { useI18n } from "@/lib/i18n/client";
 
 type Mode = "signup" | "login";
 
-const modes: { id: Mode; label: string }[] = [
-  { id: "signup", label: "Sign up" },
-  { id: "login", label: "Log in" },
-];
-
 export function AuthPanel() {
+  const { messages } = useI18n();
+  const t = messages.auth;
+  const modes: { id: Mode; label: string }[] = [
+    { id: "signup", label: t.signUp },
+    { id: "login", label: t.logIn },
+  ];
   const [mode, setMode] = useState<Mode>("signup");
   const [showPassword, setShowPassword] = useState(false);
   const [state, action, pending] = useActionState<AuthState, FormData>(
@@ -24,7 +26,9 @@ export function AuthPanel() {
   // Hide messages that belong to the other tab.
   const current =
     state.intent === mode || state.intent === "guest" ? state : {};
-  const { errors, message } = current;
+  const { errors, notOpen } = current;
+  const errorText = (field: keyof NonNullable<typeof errors>) =>
+    errors?.[field] && messages.authErrors[errors[field]];
   const values = state.values;
 
   useEffect(() => {
@@ -38,7 +42,7 @@ export function AuthPanel() {
     <div className="w-full">
       <div
         role="group"
-        aria-label="Sign up or log in"
+        aria-label={t.choose}
         className="relative grid grid-cols-2 border-b border-line"
       >
         {modes.map(({ id, label }) => (
@@ -61,68 +65,68 @@ export function AuthPanel() {
       <form ref={form} action={action} noValidate className="mt-8">
         <div key={mode} className="rise">
           <h2 className="font-serif text-section font-medium">
-            {mode === "signup" ? "Start your first chapter" : "Welcome back"}
+            {mode === "signup" ? t.startTitle : t.welcomeBack}
           </h2>
           <div className="mt-6 grid gap-4">
             {mode === "signup" ? (
               <>
                 <TextField
                   name="username"
-                  label="Username"
+                  label={t.username}
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
                   defaultValue={values?.username}
-                  error={errors?.username}
+                  error={errorText("username")}
                 />
                 <TextField
                   name="email"
                   type="email"
-                  label="Email"
+                  label={t.email}
                   autoComplete="email"
                   defaultValue={values?.email}
-                  error={errors?.email}
+                  error={errorText("email")}
                 />
               </>
             ) : (
               <TextField
                 name="identifier"
-                label="Email or username"
+                label={t.identifier}
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
                 defaultValue={values?.identifier}
-                error={errors?.identifier}
+                error={errorText("identifier")}
               />
             )}
             <TextField
               name="password"
               type={showPassword ? "text" : "password"}
-              label="Password"
+              label={t.password}
               autoComplete={
                 mode === "signup" ? "new-password" : "current-password"
               }
-              hint={mode === "signup" ? "At least 8 characters" : undefined}
-              error={errors?.password}
+              hint={mode === "signup" ? t.passwordHint : undefined}
+              error={errorText("password")}
               action={
                 <button
                   type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t.hidePassword : t.showPassword}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="h-12 min-w-16 cursor-pointer text-sm font-medium text-accent"
+                  className="h-12 min-w-16 cursor-pointer px-2 text-sm font-medium text-accent"
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  {showPassword ? t.hide : t.show}
                 </button>
               }
             />
             {mode === "signup" && (
               <fieldset>
-                <legend className="text-sm font-medium">I am a</legend>
+                <legend className="text-sm font-medium">{t.iAmA}</legend>
                 <div className="mt-1 grid grid-cols-2 gap-2">
-                  {["reader", "author"].map((role) => (
+                  {(["reader", "author"] as const).map((role) => (
                     <label
                       key={role}
-                      className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-line px-4 capitalize has-checked:border-accent"
+                      className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-line px-4 has-checked:border-accent"
                     >
                       <input
                         type="radio"
@@ -131,7 +135,7 @@ export function AuthPanel() {
                         defaultChecked={(values?.role ?? "reader") === role}
                         className="size-4 accent-accent"
                       />
-                      {role}
+                      {t[role]}
                     </label>
                   ))}
                 </div>
@@ -146,7 +150,7 @@ export function AuthPanel() {
           disabled={pending}
           className="mt-6 w-full"
         >
-          {mode === "signup" ? "Create account" : "Log in"}
+          {mode === "signup" ? t.createAccount : t.logIn}
         </Button>
         <Button
           variant="quiet"
@@ -155,10 +159,10 @@ export function AuthPanel() {
           disabled={pending}
           className="mt-2 w-full"
         >
-          Continue as guest
+          {t.guest}
         </Button>
         <p role="status" className="mt-4 min-h-12 text-sm">
-          {pending ? "One moment…" : message}
+          {pending ? t.wait : notOpen && t.notOpen}
         </p>
       </form>
     </div>

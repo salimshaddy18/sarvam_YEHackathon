@@ -176,12 +176,13 @@ Only the owner changes a table. If you need a change, ask them.
 
 | Owner | Folders |
 |---|---|
-| Person 1 | `app/battle/`, `components/battle/`, `lib/battle/`, `lib/sarvam/` |
-| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/library/`, `app/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `scripts/` |
-| Person 3 | `app/read/`, `app/profile/`, `app/author/`, `components/reading/`, `components/profile/` |
+| Person 1 | `app/(app)/battle/`, `components/battle/`, `lib/battle/`, `lib/sarvam/` |
+| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/(app)/layout.tsx`, `app/(app)/library/`, `app/(app)/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `lib/books/`, `lib/i18n/`, `public/covers/`, `scripts/` |
+| Person 3 | `app/(app)/read/`, `app/(app)/profile/`, `app/(app)/author/`, `lib/progress.ts`, `components/reading/`, `components/profile/` |
 
 ## Rules
 
+- Every word on screen must work in English, Hindi, Marathi and Tamil. The steps are in [CLAUDE.md](CLAUDE.md). Anyone may add messages to `lib/i18n/messages/`.
 - Every screen follows [DESIGN.md](DESIGN.md): classic, minimal and smooth, with an old-paper look.
 - Work on your own branch and in your own folders. Merge into `main` every night, once it runs without errors.
 - Commit every day. Daily commits count towards the hackathon leaderboard.

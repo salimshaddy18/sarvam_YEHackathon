@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export type User = {
   username: string;
@@ -40,4 +41,9 @@ export async function logOut() {
 export async function getUser(): Promise<User | null> {
   const cookieStore = await cookies();
   return testUserAllowed && cookieStore.has(testCookie) ? testUser : null;
+}
+
+/** The person who is logged in. Sends everyone else to the landing page. */
+export async function requireUser(): Promise<User> {
+  return (await getUser()) ?? redirect("/");
 }

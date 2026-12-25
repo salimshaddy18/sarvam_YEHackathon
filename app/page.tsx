@@ -1,14 +1,14 @@
 import { AuthPanel } from "@/components/landing/AuthPanel";
-
-const contents = [
-  { name: "Library", text: "Find your next book" },
-  { name: "Reading Space", text: "Read, highlight and comment on a line" },
-  { name: "Battle", text: "Play book games, scored by AI" },
-  { name: "Profile", text: "Your books, reviews and friends" },
-];
+import { LanguagePicker } from "@/components/ui/LanguagePicker";
+import { getMessages } from "@/lib/i18n/server";
 
 /** The left side is laid out like a book's title page. */
-export default function LandingPage() {
+export default async function LandingPage() {
+  const { dock, landing } = await getMessages();
+  const contents = (["library", "reading", "battle", "profile"] as const).map(
+    (id) => ({ name: dock[id], text: landing[id] }),
+  );
+
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[3fr_2fr] lg:grid-rows-[1fr_auto_auto_1fr]">
       <div
@@ -23,17 +23,18 @@ export default function LandingPage() {
           BookedIn
         </p>
         <h1 className="mx-auto mt-6 max-w-[12em] font-serif text-title font-medium text-balance lg:text-display">
-          Good books are better with company.
+          {landing.headline}
         </h1>
         <p className="mx-auto mt-6 max-w-[30em] text-pretty text-muted">
-          BookedIn is a place to read with friends. Pick a book, leave comments
-          on the lines you love, and play quick games to see who remembers the
-          most.
+          {landing.intro}
         </p>
       </header>
 
       <main className="mt-12 border-y border-line bg-surface lg:col-start-2 lg:row-span-full lg:mt-0 lg:border-y-0 lg:border-l">
-        <div className="mx-auto max-w-[448px] px-6 py-12 lg:py-16">
+        <div className="mx-auto max-w-[448px] px-6 py-6 lg:py-8">
+          <div className="mb-4 flex justify-end">
+            <LanguagePicker />
+          </div>
           <AuthPanel />
         </div>
       </main>
@@ -50,7 +51,7 @@ export default function LandingPage() {
           id="contents"
           className="mt-6 text-center font-serif text-section font-medium"
         >
-          Contents
+          {landing.contents}
         </h2>
         <dl className="mx-auto mt-6 grid max-w-[560px] gap-4">
           {contents.map((item) => (

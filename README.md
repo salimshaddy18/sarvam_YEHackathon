@@ -64,7 +64,15 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 - Project setup and shared theme
 - Landing page
 - Log in and log out with the test account
+- Library with 24 free books, genres and search
+- Book pages with an opening-cover animation
+- Dock with the 4 tabs
+- English, Hindi, Marathi and Tamil throughout
 
 **Still missing from the shared setup**
-- Supabase, which is needed for real accounts, guest access, saved comments and game rooms
-- Navigation for the 4 tabs: Profile, Library, Reading Space and Battle
+- Supabase, which is needed for real accounts, guest access, reading progress, saved comments and game rooms. Until then, the test account shows sample reading progress.
+- Reading Space, Battle and Profile, which are placeholders for now
+
+## Books and pictures
+
+Every book is out of copyright, and its text comes from [Project Gutenberg](https://www.gutenberg.org). Page counts and reading times are worked out from the number of words in that text. The cover paintings are public domain or CC0, from Wikimedia Commons. Each book in [lib/books/data.ts](lib/books/data.ts) links to its sources.

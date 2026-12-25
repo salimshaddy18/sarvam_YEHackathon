@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import type { Messages } from "@/lib/i18n/messages/en";
 import { logIn, logOut } from "@/lib/session";
 
 export type AuthIntent = "login" | "signup" | "guest";
@@ -8,8 +9,10 @@ type Field = "identifier" | "username" | "email" | "password";
 
 export type AuthState = {
   intent?: AuthIntent;
-  message?: string;
-  errors?: Partial<Record<Field, string>>;
+  /** True when the form was fine but accounts are not open yet. */
+  notOpen?: boolean;
+  /** Names of messages, so the text can be shown in any language. */
+  errors?: Partial<Record<Field, keyof Messages["authErrors"]>>;
   /** Sent back so the form keeps what was typed. Never includes the password. */
   values?: { identifier: string; username: string; email: string; role: string };
 };
@@ -36,16 +39,15 @@ export async function authenticate(
 
   const errors: AuthState["errors"] = {};
   if (intent === "login") {
-    if (!values.identifier) errors.identifier = "Enter your email or username.";
-    if (!password) errors.password = "Enter your password.";
+    if (!values.identifier) errors.identifier = "identifierMissing";
+    if (!password) errors.password = "passwordMissing";
   }
   if (intent === "signup") {
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(values.username))
-      errors.username =
-        "Use 3 to 20 letters, numbers or underscores, with no spaces.";
+      errors.username = "usernameShape";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
-      errors.email = "Enter a full email address, like meera@example.com.";
-    if (password.length < 8) errors.password = "Use at least 8 characters.";
+      errors.email = "emailShape";
+    if (password.length < 8) errors.password = "passwordShort";
   }
   if (Object.keys(errors).length > 0) return { intent, errors, values };
 
@@ -54,17 +56,12 @@ export async function authenticate(
     return {
       intent,
       values,
-      errors: { password: "That login and password do not match." },
+      errors: { password: "noMatch" },
     };
   }
 
   // TODO: connect Supabase here. Until then nobody can register, so say so.
-  return {
-    intent,
-    values,
-    message:
-      "Accounts are not open yet. Nothing was saved, so please come back soon.",
-  };
+  return { intent, values, notOpen: true };
 }
 
 export async function endSession() {
