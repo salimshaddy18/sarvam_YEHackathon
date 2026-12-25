@@ -12,7 +12,7 @@ export type Reading = {
   plain: boolean;
 };
 
-const empty: Reading = {
+const emptyReading: Reading = {
   page: 1,
   highlights: [],
   comments: [],
@@ -39,7 +39,7 @@ function read(key: string) {
   }
 }
 
-function parse(raw: string): Reading {
+function parse<T extends object>(raw: string, empty: T): T {
   try {
     return { ...empty, ...JSON.parse(raw || "{}") };
   } catch {
@@ -48,21 +48,24 @@ function parse(raw: string): Reading {
 }
 
 /**
- * The saved reading, or null while it loads. `save` returns false if the
- * browser would not store the change.
+ * A small object kept in the browser. The value is null while it loads, and
+ * `save` returns false if the browser would not store the change.
+ * `empty` must be the same object on every render.
  */
-export function useReading(bookId: string) {
-  const key = `bookedin:reading:${bookId}`;
+export function useStored<T extends object>(key: string, empty: T) {
   const raw = useSyncExternalStore(
     subscribe,
     () => read(key),
     () => null,
   );
-  const reading = useMemo(() => (raw === null ? null : parse(raw)), [raw]);
+  const value = useMemo(
+    () => (raw === null ? null : parse(raw, empty)),
+    [raw, empty],
+  );
 
   const save = useCallback(
-    (change: (current: Reading) => Partial<Reading>) => {
-      const current = parse(read(key));
+    (change: (current: T) => Partial<T>) => {
+      const current = parse(read(key), empty);
       try {
         window.localStorage.setItem(
           key,
@@ -74,8 +77,11 @@ export function useReading(bookId: string) {
       listeners.forEach((listener) => listener());
       return true;
     },
-    [key],
+    [key, empty],
   );
 
-  return [reading, save] as const;
+  return [value, save] as const;
 }
+
+export const useReading = (bookId: string) =>
+  useStored(`bookedin:reading:${bookId}`, emptyReading);
