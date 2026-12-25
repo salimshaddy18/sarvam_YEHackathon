@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* Theme from DESIGN.md. Change it there first, then here. */
-:root {
+:root,
+[data-theme="light"] {
   color-scheme: light;
   --paper: #f3ead7;
   --surface: #fbf5e8;
@@ -142,6 +143,16 @@ body {
 ::view-transition-old(dock) {
   display: none;
 }
+/* The reader has no header or dock, so there they fade instead. */
+::view-transition-old(header):only-child,
+::view-transition-old(dock):only-child {
+  display: block;
+  animation: page-out var(--fast) ease-out both;
+}
+::view-transition-new(header):only-child,
+::view-transition-new(dock):only-child {
+  animation: page-in var(--slow) var(--glide) both;
+}
 ::view-transition-group(dock) {
   z-index: 2;
 }
@@ -186,6 +197,164 @@ body {
   from {
     opacity: 0;
     transform: translateX(var(--from, 0));
+  }
+}
+
+/* The reader. One screen is one page on phones, and a spread when it is wide. */
+.book-page {
+  --pad: 24px;
+  max-width: calc(34em * 1.1 + 2 * var(--pad));
+  font-size: var(--book-size);
+}
+.book-columns {
+  position: absolute;
+  inset: 56px var(--pad);
+  column-count: 1;
+  column-gap: calc(2 * var(--pad));
+  column-fill: auto;
+  font-family: var(--font-serif);
+  font-size: var(--book-size);
+  line-height: var(--book-line);
+  widows: 2;
+  orphans: 2;
+  overflow-wrap: break-word;
+}
+.book-paragraph + .book-paragraph {
+  text-indent: 1.5em;
+}
+.book-paragraph {
+  hyphens: auto;
+}
+.book-verse {
+  margin-block: calc(var(--book-line) / 2);
+}
+/* A line too long for the page hangs in, so you can tell it is one line. */
+.book-verse > span {
+  display: block;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+.book-heading {
+  margin-block: var(--book-line) calc(var(--book-line) / 2);
+  break-after: avoid;
+  text-align: center;
+  font-weight: 500;
+}
+.book-opening::first-letter {
+  float: left;
+  padding-right: 8px;
+  font-size: calc(var(--book-line) * 1.9);
+  line-height: calc(var(--book-line) * 1.75);
+  color: var(--accent);
+}
+.book-fold {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .book-page {
+    --pad: 56px;
+    max-width: calc(66em + 4 * var(--pad));
+    margin-inline: max(64px, calc((100vw - 66em - 4 * var(--pad)) / 2));
+  }
+  .book-columns {
+    inset-block: 64px;
+    column-count: 2;
+  }
+  .book-paragraph {
+    text-align: justify;
+  }
+  /* The shadow where the two pages meet. */
+  .book-fold {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - 32px);
+    width: 64px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--edge) 50%, transparent);
+  }
+}
+
+/* The slider that moves through a book. */
+.page-slider {
+  appearance: none;
+  background: transparent;
+}
+.page-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat var(--line);
+  background-size: var(--done) 100%;
+}
+.page-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat var(--line);
+  background-size: var(--done) 100%;
+}
+.page-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.page-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Panels slide in from the bottom on phones and the right on wide screens. */
+.sheet {
+  --away: translateY(100%);
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 80dvh;
+  border-top-width: 1px;
+  border-radius: 16px 16px 0 0;
+  transform: var(--away);
+  transition:
+    transform var(--slow) var(--glide),
+    overlay var(--slow) allow-discrete,
+    display var(--slow) allow-discrete;
+}
+.sheet[open] {
+  transform: none;
+}
+.sheet::backdrop {
+  background: rgba(43, 33, 24, 0.3);
+  opacity: 0;
+  transition:
+    opacity var(--slow) var(--glide),
+    overlay var(--slow) allow-discrete,
+    display var(--slow) allow-discrete;
+}
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .sheet[open] {
+    transform: var(--away);
+  }
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .sheet {
+    --away: translateX(100%);
+    inset: 0 0 0 auto;
+    width: 400px;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-width: 0 0 0 1px;
+    border-radius: 16px 0 0 16px;
   }
 }
 

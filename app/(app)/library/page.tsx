@@ -18,7 +18,7 @@ export default async function LibraryPage({
       <main className="px-6">
         <LibraryBrowser
           books={getBooks(await getLanguage(), messages)}
-          progress={getProgress(user)}
+          progress={await getProgress(user)}
           username={user.username}
           initial={{
             search: typeof q === "string" ? q : "",

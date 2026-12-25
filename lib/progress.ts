@@ -1,12 +1,17 @@
+import { cookies } from "next/headers";
+import { parsePlaces, placesCookie, type Places } from "./progress-cookie";
 import type { User } from "./session";
 
-/**
- * The last page read in each book, by slug.
- * TODO: read this from Supabase. Until then only the local test user has any,
- * so the screens have something to show.
- */
-export function getProgress(user: User): Record<string, number> {
-  if (process.env.NODE_ENV !== "development" || user.username !== "test")
-    return {};
-  return { "sherlock-holmes": 96, "jungle-book": 41, gitanjali: 53 };
+/** Every book this person has opened, the most recent first. */
+export async function getPlaces(user: User): Promise<Places> {
+  const cookie = (await cookies()).get(placesCookie(user.username));
+  return parsePlaces(cookie?.value);
+}
+
+/** The last page read in each book, by slug. */
+export async function getProgress(user: User): Promise<Record<string, number>> {
+  const places = await getPlaces(user);
+  return Object.fromEntries(
+    Object.entries(places).map(([slug, { page }]) => [slug, page]),
+  );
 }
