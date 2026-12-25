@@ -1,6 +1,8 @@
+import { db, myId } from "./db";
+
 /**
- * Recordings are too big for localStorage, so they live in IndexedDB until
- * Supabase can keep them.
+ * Recordings are too big for localStorage, so this device keeps them in
+ * IndexedDB. Real accounts also upload them to Supabase Storage.
  */
 const store = "recordings";
 
@@ -40,3 +42,14 @@ export const loadAudio = (id: string) =>
 
 export const deleteAudio = (id: string) =>
   run("readwrite", (recordings) => recordings.delete(id));
+
+/** A recording from this device, or downloaded from whoever made it. */
+export async function getAudio(id: string, writer?: string) {
+  const here = await loadAudio(id).catch(() => undefined);
+  if (here) return here;
+  const owner = writer ?? (await myId());
+  const file = owner
+    ? await db()?.storage.from("voice-notes").download(`${owner}/${id}`)
+    : null;
+  return file?.data ?? undefined;
+}

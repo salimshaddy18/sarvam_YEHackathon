@@ -23,8 +23,12 @@ export default async function ProfilePage() {
           {user.role === "author" ? auth.author : auth.reader}
         </p>
 
-        <Friends username={user.username} />
-        <Activity username={user.username} books={books} />
+        <Friends username={user.username} onDevice={user.id === null} />
+        <Activity
+          username={user.username}
+          onDevice={user.id === null}
+          books={books}
+        />
 
         <section className="mt-8">
           <h2 className="font-serif text-section font-medium">
