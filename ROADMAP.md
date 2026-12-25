@@ -1,4 +1,4 @@
-# Aadha-Aadha roadmap
+# BookedIn roadmap
 
 Sarvam Year-End Hackathon, Dec 25–30, 2026. Track: Read More Books.
 
@@ -177,7 +177,7 @@ Only the owner changes a table. If you need a change, ask them.
 | Owner | Folders |
 |---|---|
 | Person 1 | `app/battle/`, `components/battle/`, `lib/battle/`, `lib/sarvam/` |
-| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/library/`, `app/book/`, `components/library/`, `components/ui/`, `scripts/` |
+| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/library/`, `app/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `scripts/` |
 | Person 3 | `app/read/`, `app/profile/`, `app/author/`, `components/reading/`, `components/profile/` |
 
 ## Rules

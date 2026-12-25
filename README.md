@@ -1,4 +1,4 @@
-# Aadha-Aadha
+# BookedIn
 
 A social reading app: find a book, read it, comment on the exact line, and play book games with friends.
 
@@ -25,4 +25,13 @@ See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
 
 ## Status
 
-Just started. No features are built yet.
+The landing page is built. Registration and guest access are not connected yet.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000. To log in, use the test account: username `test` or email `test@test.com`, password `password`. It works only on your own computer, never on the live site.

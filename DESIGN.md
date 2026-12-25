@@ -29,7 +29,8 @@ Bottle green and brown-black ink on aged paper, like a cloth-bound classic. Use 
 | `danger` | `#98291F` | `#F0958D` | Delete and errors only |
 
 - No gradients, glows, neon or glass effects. The one exception is the darkened page edge described below.
-- Support light and dark from the start.
+- Light is the default for everyone, even when their device is in dark mode. Old paper is our look.
+- Dark is a choice people make in Profile. It sets `data-theme="dark"` on `<html>`. Named colours switch by themselves, so support both.
 - Never show meaning by colour alone. Add a word or an icon.
 
 ## Old paper
@@ -53,6 +54,7 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 
 | Use | Font | Size / line height |
 |---|---|---|
+| Landing headline (landing page only) | Literata, 500 | 48 / 56, or 32 / 40 on phones |
 | Page title | Literata, 500 | 32 / 40 |
 | Section title | Literata, 500 | 22 / 30 |
 | Book text | Literata, 400 | 19 / 32, at most 65 characters wide |
@@ -118,6 +120,7 @@ Person 2 adds this during setup. After that, everyone uses the names.
 
 ```css
 :root {
+  color-scheme: light;
   --paper: #F3EAD7;
   --surface: #FBF5E8;
   --ink: #2B2118;
@@ -136,20 +139,19 @@ Person 2 adds this during setup. After that, everyone uses the names.
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1A1612;
-    --surface: #241F19;
-    --ink: #EDE3D0;
-    --muted: #B0A28C;
-    --line: #3A3228;
-    --accent: #8CC5A8;
-    --on-accent: #10241A;
-    --highlight: #574818;
-    --danger: #F0958D;
-    --edge: rgba(0, 0, 0, 0.35);
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.2 0 0 0 -0.08'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.05 0 0 0 -0.02'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E");
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1A1612;
+  --surface: #241F19;
+  --ink: #EDE3D0;
+  --muted: #B0A28C;
+  --line: #3A3228;
+  --accent: #8CC5A8;
+  --on-accent: #10241A;
+  --highlight: #574818;
+  --danger: #F0958D;
+  --edge: rgba(0, 0, 0, 0.35);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.2 0 0 0 -0.08'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.82 0 0 0 0 0.62 0.05 0 0 0 -0.02'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 body {
