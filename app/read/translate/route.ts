@@ -1,15 +1,15 @@
-import { languages } from "@/components/reading/languages";
+import { sarvamLanguages } from "@/components/reading/speech";
 import { callSarvam, fail, sarvamKey } from "../sarvam";
 
 /** Translation with Sarvam's Mayura model, which works out the source itself. */
 export async function POST(request: Request) {
-  const key = sarvamKey(request);
+  const key = await sarvamKey(request);
   if (typeof key !== "string") return key;
 
   const { text, language } = await request.json().catch(() => ({}));
   if (typeof text !== "string" || !text.trim() || text.length > 1000)
     return fail("bad-text", 400);
-  if (!languages.some(({ code }) => code === language))
+  if (!Object.values<string>(sarvamLanguages).includes(language))
     return fail("bad-language", 400);
 
   const result = await callSarvam<{ translated_text?: string }>(

@@ -1,0 +1,27 @@
+import { cookies, headers } from "next/headers";
+import { defaultLanguage, isLanguage, type Language } from "./languages";
+import { en, type Messages } from "./messages/en";
+import { hi } from "./messages/hi";
+import { mr } from "./messages/mr";
+import { ta } from "./messages/ta";
+
+const messages: Record<Language, Messages> = { en, hi, mr, ta };
+
+/** The language the person picked, or the first one their browser asks for. */
+export async function getLanguage(): Promise<Language> {
+  const picked = (await cookies()).get("language")?.value;
+  if (isLanguage(picked)) return picked;
+
+  const wanted = (await headers()).get("accept-language") ?? "";
+  return (
+    wanted
+      .split(",")
+      .map((part) => part.trim().slice(0, 2).toLowerCase())
+      .find(isLanguage) ?? defaultLanguage
+  );
+}
+
+/** All text for the current language. Use this in server components. */
+export async function getMessages(): Promise<Messages> {
+  return messages[await getLanguage()];
+}

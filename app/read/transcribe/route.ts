@@ -6,7 +6,7 @@ import { callSarvam, fail, sarvamKey } from "../sarvam";
 const maxBytes = 2 * 1024 * 1024; // Far more than 30 seconds of speech.
 
 export async function POST(request: Request) {
-  const key = sarvamKey(request);
+  const key = await sarvamKey(request);
   if (typeof key !== "string") return key;
 
   if (Number(request.headers.get("content-length")) > maxBytes)

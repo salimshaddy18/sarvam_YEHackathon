@@ -1,3 +1,5 @@
+import { getUser } from "@/lib/session";
+
 /**
  * What every Sarvam call from the Reading Space shares. The key stays on the
  * server. TODO: use lib/sarvam/ once it exists.
@@ -6,11 +8,13 @@ export const fail = (problem: string, status: number) =>
   Response.json({ problem }, { status });
 
 /** Returns the key, or the response to send instead. */
-export function sarvamKey(request: Request): string | Response {
+export async function sarvamKey(request: Request): Promise<string | Response> {
   // Only our own pages may spend our credits from a browser.
   const origin = request.headers.get("origin");
   if (!origin || new URL(origin).host !== request.headers.get("host"))
     return fail("forbidden", 403);
+  // And only for someone who is logged in.
+  if (!(await getUser())) return fail("forbidden", 401);
   return process.env.SARVAM_API_KEY || fail("no-key", 503);
 }
 

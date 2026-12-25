@@ -1,0 +1,27 @@
+import Link from "next/link";
+import { Dock } from "@/components/ui/Dock";
+import { LanguagePicker } from "@/components/ui/LanguagePicker";
+import { requireUser } from "@/lib/session";
+
+/** Every screen behind login: a small header, the page, and the dock. */
+export default async function AppLayout({ children }: LayoutProps<"/">) {
+  await requireUser();
+  return (
+    <>
+      <header
+        style={{ viewTransitionName: "header" }}
+        className="mx-auto flex max-w-[1120px] items-center justify-between px-6 pt-4"
+      >
+        <Link
+          href="/library"
+          className="py-2 font-serif text-section font-medium text-accent"
+        >
+          BookedIn
+        </Link>
+        <LanguagePicker />
+      </header>
+      <div className="mx-auto max-w-[1120px] pb-32">{children}</div>
+      <Dock />
+    </>
+  );
+}

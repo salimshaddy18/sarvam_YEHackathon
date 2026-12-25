@@ -42,7 +42,7 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | App background | Paper grain: class `paper` |
 | Book page in the Reading Space | Paper grain with softly darkened edges: class `paper page` |
 | Sheets, menus, inputs, buttons, dock | None. Plain `surface`, so controls stay crisp |
-| Book covers | None. Show the cover as it is |
+| Book covers | None. A scan of a real early edition, in its true proportions. Never add our own text to it |
 
 - Use only these two classes. Do not add paper photos, torn edges, burns, stains, curled corners or fake leather. They look like a costume, not a good book.
 - Small print details are welcome: a thin double line under a chapter title, a large first letter at the start of a chapter, and page numbers centred at the bottom.
@@ -80,15 +80,16 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 |---|---|---|
 | `fast` | 120 ms | Press, hover, toggle |
 | `base` | 220 ms | Tabs, menus, page changes |
-| `slow` | 360 ms | Sheets, cover opening into the book page |
+| `slow` | 360 ms | Sheets, a cover gliding from its shelf to the book page |
+| `open` | 720 ms | A book cover swinging open. Nothing else |
 
 Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. Things that leave the screen take about two thirds of the time they took to enter.
 
 ### The moments that matter
-- **Dock:** the marker glides to the tab you tap.
-- **Page change:** new content fades in and rises 8 px.
-- **Opening a book:** the cover moves from the Library into its place on the book page.
-- **Turning a page:** the text slides sideways and follows your finger.
+- **Dock:** the marker glides to the tab you tap. Each icon has one small movement of its own, played once when you point at it or arrive. Nothing zooms.
+- **Page change:** the old page fades out and the new one fades in. Between tabs, it also slides 32 px in the direction you are going. Wrap every page in `PageTransition`, and give links `transitionTypes={["forward"]}` or `{["back"]}`.
+- **Opening a book:** the cover glides from its shelf to the book page, then swings open to show the painting and the first words.
+- **Turning a page:** the text slides sideways and follows your finger. The controls slide away while you read and come back when you tap the middle.
 - **Highlighting:** the colour sweeps along the line once.
 - **Pressing a button:** it shrinks to 98%.
 - **Scores in Battle:** the number counts up once. Battle can be livelier, but uses the same colours and timing.
@@ -136,6 +137,7 @@ Person 2 adds this during setup. After that, everyone uses the names.
   --fast: 120ms;
   --base: 220ms;
   --slow: 360ms;
+  --open: 720ms;
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -177,7 +179,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *, *::before, *::after,
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -192,6 +195,7 @@ Shared buttons, inputs, sheets and the dock live in `components/ui/`. Use those 
 - [ ] Only named colours, fonts, spacing and timings from this file
 - [ ] Paper texture only on the background and book page, and text is easy to read on it
 - [ ] Works at 375 px wide, in light and dark
+- [ ] All text comes from `lib/i18n`, in every language
 - [ ] One main action on the screen
 - [ ] Loading, empty and error states are designed
 - [ ] Smooth on a real phone, and fine with reduced motion
