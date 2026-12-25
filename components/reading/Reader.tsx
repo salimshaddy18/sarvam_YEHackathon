@@ -39,6 +39,8 @@ import {
 } from "@/lib/reader-settings";
 import { savePlace } from "./actions";
 import { ChapterPane } from "./ChapterPane";
+import { PageSlider } from "./PageSlider";
+import { startPageTurn, type PageTurn } from "./pageTurn";
 
 const wordsPerMinute = 230;
 
@@ -120,7 +122,6 @@ export function Reader({
   const [failed, setFailed] = useState(false);
   const [moved, setMoved] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
-  const [scrub, setScrub] = useState<number | null>(null);
 
   const root = useRef<HTMLDivElement>(null);
   const book = useRef<HTMLDivElement>(null);
@@ -128,6 +129,9 @@ export function Reader({
   /** The paragraph to keep in view when the text is laid out again. */
   const anchor = useRef(firstParagraph);
   const relayout = useRef(true);
+  /** An empty box over the book, where the turning page is drawn. */
+  const layer = useRef<HTMLDivElement>(null);
+  const turning = useRef<PageTurn | null>(null);
   const glide = useRef(false);
   const loading = useRef(new Map<number, Promise<ChapterText>>());
   const drag = useRef<{
@@ -135,6 +139,8 @@ export function Reader({
     y: number;
     at: number;
     moved: boolean;
+    /** Which way the page is being turned, if there is a page to turn to. */
+    by: 1 | -1 | null;
   } | null>(null);
   const place = useRef<Place | null>(null);
 
@@ -206,6 +212,7 @@ export function Reader({
 
     if (!relayout.current) return;
     relayout.current = false;
+    turning.current?.stop();
     setPosition((now) => ({
       ...now,
       screen:
@@ -224,10 +231,13 @@ export function Reader({
     const observer = new ResizeObserver(again);
     if (book.current) observer.observe(book.current);
     document.fonts.ready.then(again);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      turning.current?.stop();
+    };
   }, [measure]);
 
-  // Slide the strip to where we are.
+  // Put the strip where we are. It glides only when a page is let go.
   useLayoutEffect(() => {
     if (!strip.current) return;
     strip.current.style.transition = glide.current
@@ -299,44 +309,71 @@ export function Reader({
 
   /* Moving */
 
-  function turn(by: 1 | -1) {
-    setControls(false);
-    setMoved(true);
-    if (count === undefined) return;
+  /** The next or previous screen, or null if it is not there or not loaded. */
+  function beside(by: 1 | -1): Position | null {
+    if (count === undefined) return null;
     const next = screen + by;
-    glide.current = true;
-    if (next >= 0 && next < count) {
-      setPosition({ ...position, screen: next });
-      return;
-    }
-    const beside = chapter + by;
-    if (beside < 0) return snapBack();
-    if (beside > last) {
-      snapBack();
-      setSheet("end");
-      return;
-    }
-    const screens = measured.counts[beside];
-    if (screens === undefined) {
-      snapBack();
-      load(beside).catch(() => setFailed(true));
-      return;
-    }
-    setPosition(
-      by === 1
-        ? { chapter: beside, screen: 0, left: position.left + count }
-        : {
-            chapter: beside,
-            screen: screens - 1,
-            left: position.left - screens,
-          },
-    );
+    if (next >= 0 && next < count) return { ...position, screen: next };
+    const screens = measured.counts[chapter + by];
+    if (screens === undefined) return null;
+    return by === 1
+      ? { chapter: chapter + 1, screen: 0, left: position.left + count }
+      : {
+          chapter: chapter - 1,
+          screen: screens - 1,
+          left: position.left - screens,
+        };
   }
 
-  /** Lets go of a page that was dragged but not turned. */
+  /** Lifts the page. The text underneath must move to `to` right after. */
+  function lift(by: 1 | -1, to: Position) {
+    turning.current?.stop();
+    turning.current = null;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const paneOf = (index: number) =>
+      strip.current?.querySelector<HTMLElement>(`[data-pane="${index}"]`);
+    const [here, there] = [paneOf(chapter), paneOf(to.chapter)];
+    if (!here || !there || !layer.current) return;
+    turning.current = startPageTurn({
+      layer: layer.current,
+      from: { pane: here, screen },
+      to: { pane: there, screen: to.screen },
+      by,
+      plain: settings.look === "plain",
+    });
+  }
+
+  function turn(by: 1 | -1, lifted = false) {
+    setControls(false);
+    setMoved(true);
+    const to = beside(by);
+    if (to) {
+      if (!lifted) lift(by, to);
+      turning.current?.settle(true);
+      setPosition(to);
+      return;
+    }
+    snapBack();
+    if (by === 1 && chapter === last) setSheet("end");
+    else if (chapter + by >= 0) load(chapter + by).catch(() => setFailed(true));
+  }
+
+  function moveStrip(to: Position, pixels = 0) {
+    if (!strip.current) return;
+    strip.current.style.transition = "none";
+    strip.current.style.transform = `translate3d(calc(${-(to.left + to.screen) * 100}% + ${pixels}px), 0, 0)`;
+  }
+
   function snapBack() {
     glide.current = true;
     setPosition({ ...position });
+  }
+
+  /** Lays down a page that was lifted but not turned. */
+  function letGo(lifted: boolean) {
+    if (lifted && turning.current)
+      turning.current.settle(false, () => moveStrip(position));
+    else snapBack();
   }
 
   async function goTo(target: number) {
@@ -373,6 +410,7 @@ export function Reader({
       y: event.clientY,
       at: event.timeStamp,
       moved: false,
+      by: null,
     };
   }
 
@@ -385,15 +423,22 @@ export function Reader({
       !book.current
     )
       return;
-    let x = event.clientX - drag.current.x;
-    if (!drag.current.moved && Math.abs(x) < 8) return;
-    if (getSelection()?.toString()) return;
-    drag.current.moved = true;
-    const nowhere =
-      (x > 0 && chapter === 0 && screen === 0) || (x < 0 && atEnd);
-    if (nowhere) x /= 4;
-    strip.current.style.transition = "none";
-    strip.current.style.transform = `translate3d(calc(${-(position.left + screen) * 100}% + ${x}px), 0, 0)`;
+    const x = event.clientX - drag.current.x;
+    if (!drag.current.moved) {
+      if (Math.abs(x) < 8 || getSelection()?.toString()) return;
+      drag.current.moved = true;
+      const by = x < 0 ? 1 : -1;
+      const to = beside(by);
+      if (to) {
+        drag.current.by = by;
+        lift(by, to);
+        if (turning.current) moveStrip(to);
+      }
+    }
+    const { by } = drag.current;
+    if (by) turning.current?.drag(-x * by);
+    // There is no page that way, so it only gives a little.
+    else moveStrip(position, x / 4);
   }
 
   function pointerUp(event: PointerEvent) {
@@ -402,10 +447,11 @@ export function Reader({
     if (!start || !book.current) return;
     const x = event.clientX - start.x;
     if (start.moved) {
-      const quick = event.timeStamp - start.at < 300 && Math.abs(x) > 24;
-      if (quick || Math.abs(x) > book.current.clientWidth / 5)
-        turn(x < 0 ? 1 : -1);
-      else snapBack();
+      const by = start.by ?? (x < 0 ? 1 : -1);
+      const quick = event.timeStamp - start.at < 300;
+      const far = -x * by > (quick ? 24 : book.current.clientWidth / 5);
+      if (far) turn(by, start.by !== null);
+      else letGo(start.by !== null);
       return;
     }
     // A tap, unless they were selecting words.
@@ -505,10 +551,6 @@ export function Reader({
         ? position.left + (count ?? 0)
         : position.left - (measured.counts[index] ?? 0);
 
-  const scrubbed = scrub ?? page;
-  const scrubbedChapter = chapters.findLast(
-    ({ start }) => start <= pages[scrubbed - 1],
-  );
   const [fontSize, lineHeight] = sizes[settings.size];
   const bar = `absolute inset-x-0 z-10 border-line bg-surface transition duration-(--base) ease-glide focus-within:translate-y-0 focus-within:opacity-100 focus-within:pointer-events-auto`;
   const iconButton =
@@ -533,7 +575,7 @@ export function Reader({
         onPointerMove={pointerMove}
         onPointerUp={pointerUp}
         onPointerCancel={() => {
-          if (drag.current?.moved) snapBack();
+          if (drag.current?.moved) letGo(drag.current.by !== null);
           drag.current = null;
         }}
         className="absolute inset-0 touch-pinch-zoom"
@@ -567,6 +609,7 @@ export function Reader({
               </div>
             </div>
             <div aria-hidden className="book-fold" />
+            <div ref={layer} aria-hidden inert className="page-turn" />
           </div>
         </CoverMorph>
       </main>
@@ -683,48 +726,14 @@ export function Reader({
         data-bar
         className={`${bar} bottom-0 border-t ${controls ? "" : "pointer-events-none translate-y-full opacity-0"}`}
       >
-        <div className="mx-auto max-w-[720px] px-6 pt-3 pb-4 text-center text-sm text-muted">
-          <p className="truncate font-medium text-ink">
-            {scrubbedChapter?.title}
-          </p>
-          <input
-            type="range"
-            aria-label={t.goToPage}
-            aria-valuetext={fill(messages.book.progress, {
-              page: scrubbed,
-              pages: pages.length,
-            })}
-            min={1}
-            max={pages.length}
-            value={scrubbed}
-            onChange={(event) => setScrub(Number(event.target.value))}
-            onPointerUp={() => {
-              if (scrub !== null) goTo(pages[scrub - 1]);
-              setScrub(null);
-            }}
-            onKeyUp={() => {
-              if (scrub !== null) goTo(pages[scrub - 1]);
-              setScrub(null);
-            }}
-            style={
-              {
-                "--done": `${((scrubbed - 1) / Math.max(1, pages.length - 1)) * 100}%`,
-              } as React.CSSProperties
-            }
-            className="page-slider my-1 h-11 w-full cursor-pointer"
-          />
-          <p className="flex flex-wrap justify-between gap-x-4">
-            <span>
-              {fill(messages.book.progress, {
-                page: scrubbed,
-                pages: pages.length,
-              })}
-            </span>
-            <span>
-              {left > 1 ? fill(t.timeLeft, { minutes: left }) : t.almostDone}
-            </span>
-          </p>
-        </div>
+        <PageSlider
+          chapters={chapters}
+          pages={pages}
+          page={page}
+          onPick={(picked) => goTo(pages[picked - 1])}
+        >
+          {left > 1 ? fill(t.timeLeft, { minutes: left }) : t.almostDone}
+        </PageSlider>
       </div>
 
       <Sheet

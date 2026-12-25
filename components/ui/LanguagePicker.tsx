@@ -1,40 +1,136 @@
 "use client";
 
-import { Languages } from "lucide-react";
-import { useTransition } from "react";
+import { Check, ChevronDown, Languages } from "lucide-react";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type KeyboardEvent,
+} from "react";
 import { setLanguage } from "@/lib/i18n/actions";
 import { useI18n } from "@/lib/i18n/client";
-import { languages } from "@/lib/i18n/languages";
+import { languages, type Language } from "@/lib/i18n/languages";
+
+const codes = Object.keys(languages) as Language[];
 
 export function LanguagePicker() {
   const { language, messages } = useI18n();
-  const [pending, startTransition] = useTransition();
+  const [picked, setPicked] = useOptimistic(language);
+  const [, startTransition] = useTransition();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const items = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+
+  // Once the menu can take focus, start on the language in use.
+  useEffect(() => {
+    if (open) items.current[codes.indexOf(picked)]?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening
+  }, [open]);
+
+  function choose(code: Language) {
+    setOpen(false);
+    button.current?.focus();
+    if (code === picked) return;
+    startTransition(async () => {
+      setPicked(code);
+      await setLanguage(code);
+    });
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (!open) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setOpen(true);
+      }
+      return;
+    }
+    const at = items.current.indexOf(
+      document.activeElement as HTMLButtonElement,
+    );
+    const to = {
+      ArrowDown: (at + 1) % codes.length,
+      ArrowUp: (at - 1 + codes.length) % codes.length,
+      Home: 0,
+      End: codes.length - 1,
+    }[event.key];
+    if (to !== undefined) {
+      event.preventDefault();
+      items.current[to]?.focus();
+    } else if (event.key === "Escape") {
+      setOpen(false);
+      button.current?.focus();
+    } else if (event.key === "Tab") setOpen(false);
+  }
 
   return (
-    <label className="relative inline-flex items-center text-sm font-medium">
-      <Languages
-        aria-hidden
-        size={20}
-        strokeWidth={1.5}
-        className="pointer-events-none absolute left-3 text-muted"
-      />
-      <span className="sr-only">{messages.common.language}</span>
-      <select
-        key={language}
-        defaultValue={language}
-        disabled={pending}
-        onChange={(event) => {
-          const picked = event.target.value;
-          startTransition(() => setLanguage(picked));
-        }}
-        className="h-11 cursor-pointer rounded-control border border-line bg-surface pr-2 pl-10 text-ink disabled:opacity-60"
+    <div
+      ref={box}
+      onKeyDown={onKeyDown}
+      className="relative z-20 text-sm font-medium"
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex h-11 cursor-pointer items-center gap-2 rounded-control border border-line bg-surface px-3 transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
       >
-        {Object.entries(languages).map(([code, name]) => (
-          <option key={code} value={code}>
-            {name}
-          </option>
+        <Languages
+          aria-hidden
+          size={20}
+          strokeWidth={1.5}
+          className="text-muted"
+        />
+        <span className="sr-only">{messages.common.language}: </span>
+        <span lang={picked}>{languages[picked]}</span>
+        <ChevronDown
+          aria-hidden
+          size={16}
+          strokeWidth={1.5}
+          className={`text-muted transition-transform duration-(--base) ease-glide ${open ? "-scale-y-100" : ""}`}
+        />
+      </button>
+      <div
+        role="menu"
+        aria-label={messages.common.language}
+        inert={!open}
+        className={`absolute top-full right-0 mt-2 min-w-44 rounded-control border border-line bg-surface p-1 shadow-float transition duration-(--base) ease-glide ${open ? "" : "pointer-events-none -translate-y-2 opacity-0"}`}
+      >
+        {codes.map((code, index) => (
+          <button
+            key={code}
+            ref={(element) => {
+              items.current[index] = element;
+            }}
+            type="button"
+            role="menuitemradio"
+            aria-checked={code === picked}
+            lang={code}
+            tabIndex={-1}
+            onClick={() => choose(code)}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-[6px] px-3 text-left hover:bg-paper focus-visible:bg-paper aria-checked:text-accent"
+          >
+            {languages[code]}
+            {code === picked && (
+              <Check aria-hidden size={16} strokeWidth={1.5} />
+            )}
+          </button>
         ))}
-      </select>
-    </label>
+      </div>
+    </div>
   );
 }

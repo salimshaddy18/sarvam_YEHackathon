@@ -46,7 +46,7 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 
 - Use only these two classes. Do not add paper photos, torn edges, burns, stains, curled corners or fake leather. They look like a costume, not a good book.
 - Small print details are welcome: a thin double line under a chapter title, a large first letter at the start of a chapter, and page numbers centred at the bottom.
-- The texture never moves by itself. When a page turns, it slides with the page.
+- The texture never moves by itself. When a page turns, it moves with the page.
 - Dark mode is the same paper by lamplight: deep brown with a faint grain, never pure black.
 - The reader has a "plain page" switch that turns the texture off, for people who find it harder to read on.
 
@@ -81,7 +81,7 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | `fast` | 120 ms | Press, hover, toggle |
 | `base` | 220 ms | Tabs, menus, page changes |
 | `slow` | 360 ms | Sheets, a cover gliding from its shelf to the book page |
-| `open` | 720 ms | A book cover swinging open. Nothing else |
+| `open` | 720 ms | A book cover swinging open, or a page turning. Nothing else |
 
 Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. Things that leave the screen take about two thirds of the time they took to enter.
 
@@ -89,7 +89,7 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. 
 - **Dock:** the marker glides to the tab you tap. Each icon has one small movement of its own, played once when you point at it or arrive. Nothing zooms.
 - **Page change:** the old page fades out and the new one fades in. Between tabs, it also slides 32 px in the direction you are going. Wrap every page in `PageTransition`, and give links `transitionTypes={["forward"]}` or `{["back"]}`.
 - **Opening a book:** the cover glides from its shelf to the book page, then swings open to show the painting and the first words.
-- **Turning a page:** the text slides sideways and follows your finger. The controls slide away while you read and come back when you tap the middle.
+- **Turning a page:** the sheet lifts, bends and turns over at the spine, like paper, and follows your finger. It takes the `open` time, but the next tap never waits for it. The controls slide away while you read and come back when you tap the middle.
 - **Highlighting:** the colour sweeps along the line once.
 - **Pressing a button:** it shrinks to 98%.
 - **Scores in Battle:** the number counts up once. Battle can be livelier, but uses the same colours and timing.

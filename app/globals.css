@@ -271,7 +271,12 @@ body {
     left: calc(50% - 32px);
     width: 64px;
     pointer-events: none;
-    background: linear-gradient(to right, transparent, var(--edge) 50%, transparent);
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--edge) 50%,
+      transparent
+    );
   }
 }
 
@@ -280,32 +285,53 @@ body {
   appearance: none;
   background: transparent;
 }
-.page-slider::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(var(--accent), var(--accent)) no-repeat var(--line);
-  background-size: var(--done) 100%;
-}
-.page-slider::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(var(--accent), var(--accent)) no-repeat var(--line);
-  background-size: var(--done) 100%;
-}
 .page-slider::-webkit-slider-thumb {
   appearance: none;
-  width: 20px;
-  height: 20px;
-  margin-top: -8px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--accent);
 }
 .page-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
   border: 0;
   border-radius: 50%;
   background: var(--accent);
+}
+
+/* The turning page. components/reading/pageTurn.ts moves it. */
+.page-turn {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 3000px;
+}
+.page-strip {
+  position: absolute;
+  inset-block: 0;
+  transform-origin: left;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.page-face {
+  position: absolute;
+  inset-block: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.page-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(43, 33, 24), transparent);
+}
+[data-theme="dark"] .page-shade {
+  background: linear-gradient(to right, black, transparent);
+}
+.page-shadow {
+  position: absolute;
+  inset-block: 0;
+  background: linear-gradient(to right, var(--edge), transparent 60%);
 }
 
 /* Panels slide in from the bottom on phones and the right on wide screens. */

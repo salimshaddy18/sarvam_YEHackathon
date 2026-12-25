@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <header
         style={{ viewTransitionName: "header" }}
-        className="mx-auto flex max-w-[1120px] items-center justify-between px-6 pt-4"
+        className="relative z-20 mx-auto flex max-w-[1120px] items-center justify-between px-6 pt-4"
       >
         <Link
           href="/library"
