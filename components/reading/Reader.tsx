@@ -6,6 +6,7 @@ import { deleteAudio } from "./audio";
 import { Button } from "@/components/ui/Button";
 import { BookSheet } from "./BookSheet";
 import { LineSheet } from "./LineSheet";
+import { ListenButton } from "./ListenButton";
 import { NotesSheet } from "./NotesSheet";
 import { PageText } from "./PageText";
 import { Sheet } from "./Sheet";
@@ -162,6 +163,10 @@ export function Reader({ book }: { book: Book }) {
         {failed &&
           "Your change could not be saved. Check your browser storage and try again."}
       </p>
+
+      <div className="px-6">
+        <ListenButton key={number} paragraphs={page.paragraphs} />
+      </div>
 
       <nav
         aria-label="Pages"

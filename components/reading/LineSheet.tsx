@@ -2,8 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { languages } from "./languages";
 import type { Comment } from "./sample-book";
 import { Sheet } from "./Sheet";
+import { useTranslation } from "./useTranslation";
 
 type Props = {
   quote: string;
@@ -30,6 +32,8 @@ export function LineSheet({
 }: Props) {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
+  const [language, setLanguage] = useState<string>(languages[0].code);
+  const translation = useTranslation();
 
   return (
     <Sheet label="This line" onClose={onClose}>
@@ -38,6 +42,42 @@ export function LineSheet({
         <blockquote className="border-l-2 border-line pl-4 font-serif text-muted">
           {quote}
         </blockquote>
+        {translation.done[quote] && (
+          <p lang={language} className="rise mt-2 pl-4">
+            {translation.done[quote]}
+          </p>
+        )}
+
+        <div className="mt-4 flex gap-2">
+          <select
+            aria-label="Translate into"
+            value={language}
+            onChange={(event) => setLanguage(event.target.value)}
+            className="min-h-12 flex-1 cursor-pointer rounded-control border border-muted bg-surface px-4"
+          >
+            {languages.map(({ code, name }) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="quiet"
+            type="button"
+            disabled={translation.busy}
+            onClick={() =>
+              translation.translate(
+                [quote, ...comments.map((comment) => comment.text)],
+                language,
+              )
+            }
+          >
+            {translation.busy ? "Translating…" : "Translate"}
+          </Button>
+        </div>
+        <p role="status" className="text-sm text-danger">
+          {translation.problem}
+        </p>
 
         <div className="mt-4 flex gap-2">
           <Button variant="quiet" type="button" onClick={onHighlight}>
@@ -59,6 +99,14 @@ export function LineSheet({
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{comment.name}</p>
                   <p className="break-words">{comment.text}</p>
+                  {translation.done[comment.text] && (
+                    <p
+                      lang={language}
+                      className="rise mt-1 break-words text-muted"
+                    >
+                      {translation.done[comment.text]}
+                    </p>
+                  )}
                 </div>
                 {comment.name === "You" && (
                   <button
