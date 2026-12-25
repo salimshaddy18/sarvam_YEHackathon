@@ -18,6 +18,7 @@
   --fast: 120ms;
   --base: 220ms;
   --slow: 360ms;
+  --open: 720ms;
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -59,7 +60,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *, *::before, *::after,
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -77,8 +79,10 @@ body {
   --color-highlight: var(--highlight);
   --color-danger: var(--danger);
 
-  --font-serif: var(--font-literata), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-literata), var(--font-serif-devanagari),
+    var(--font-serif-tamil), Georgia, serif;
+  --font-sans: var(--font-inter), var(--font-sans-devanagari),
+    var(--font-sans-tamil), system-ui, sans-serif;
 
   --text-display: 48px;
   --text-display--line-height: 56px;
@@ -93,6 +97,8 @@ body {
   --radius-control: 10px;
   --radius-sheet: 16px;
 
+  --shadow-float: 0 8px 24px var(--edge);
+
   --ease-glide: var(--glide);
 }
 
@@ -104,6 +110,23 @@ body {
 /* New content fades in and rises 8px. */
 .rise {
   animation: rise var(--slow) var(--glide) both;
+}
+
+/* A progress bar fills once, from empty. */
+.fill-up {
+  animation: fill-up var(--slow) var(--glide) both;
+}
+
+/* A cover travels between its shelf and the book page. */
+::view-transition-group(.morph) {
+  animation-duration: var(--slow);
+  animation-timing-function: var(--glide);
+}
+
+@keyframes fill-up {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 @keyframes rise {

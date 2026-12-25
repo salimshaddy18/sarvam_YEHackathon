@@ -1,0 +1,199 @@
+"use client";
+
+import { Search, X } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import type { Book } from "@/lib/books";
+import { genres, searchable, type Genre } from "@/lib/books/shared";
+import { useI18n } from "@/lib/i18n/client";
+import { fill } from "@/lib/i18n/languages";
+import { BookLink } from "./BookLink";
+import { Cover } from "./Cover";
+import { Shelf } from "./Shelf";
+
+type Filter = { search: string; genre: Genre | null };
+
+const toQuery = ({ search, genre }: Filter) => {
+  const params = new URLSearchParams();
+  if (search) params.set("q", search);
+  if (genre) params.set("genre", genre);
+  return params.size ? `?${params}` : "";
+};
+
+export function LibraryBrowser({
+  books,
+  progress,
+  username,
+  initial,
+}: {
+  books: Book[];
+  progress: Record<string, number>;
+  username: string;
+  initial: Filter;
+}) {
+  const { messages } = useI18n();
+  const t = messages.library;
+  const [filter, setFilter] = useState(initial);
+
+  // Keep the address in step, so going back to the library restores it.
+  function change(next: Partial<Filter>) {
+    const updated = { ...filter, ...next };
+    setFilter(updated);
+    window.history.replaceState(null, "", `/library${toQuery(updated)}`);
+  }
+
+  const query = toQuery(filter);
+  const words = searchable(filter.search).split(/\s+/).filter(Boolean);
+  const found = books.filter(
+    (book) =>
+      (!filter.genre || book.genres.includes(filter.genre)) &&
+      words.every((word) => book.searchText.includes(word)),
+  );
+  const reading = books.filter(
+    (book) => progress[book.slug] && progress[book.slug] < book.pages,
+  );
+
+  return (
+    <>
+      <div className="rise pt-8 text-center lg:pt-12">
+        <p className="text-muted">{fill(t.welcome, { name: username })}</p>
+        <h1 className="mt-2 font-serif text-title font-medium text-balance">
+          {t.title}
+        </h1>
+        <div className="relative mx-auto mt-6 max-w-[560px]">
+          <Search
+            aria-hidden
+            size={20}
+            strokeWidth={1.5}
+            className="absolute top-4 left-4 text-muted"
+          />
+          <input
+            type="search"
+            aria-label={t.search}
+            placeholder={t.search}
+            value={filter.search}
+            onChange={(event) => change({ search: event.target.value })}
+            className="h-[52px] w-full rounded-control border border-muted bg-surface pr-12 pl-12 text-ellipsis placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          />
+          {filter.search && (
+            <button
+              type="button"
+              aria-label={t.clear}
+              onClick={() => change({ search: "" })}
+              className="absolute top-1 right-1 grid size-11 cursor-pointer place-items-center text-muted"
+            >
+              <X aria-hidden size={20} strokeWidth={1.5} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div
+        role="group"
+        aria-label={t.genres}
+        className="-mx-6 mt-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible"
+      >
+        {[null, ...genres].map((genre) => (
+          <button
+            key={genre ?? "all"}
+            type="button"
+            aria-pressed={filter.genre === genre}
+            onClick={() => change({ genre })}
+            className={`min-h-11 shrink-0 cursor-pointer rounded-control border px-4 text-sm font-medium transition-transform duration-(--fast) ease-glide active:scale-[0.98] ${filter.genre === genre ? "border-accent bg-surface text-accent" : "border-line text-muted hover:border-muted"}`}
+          >
+            {genre ? messages.genres[genre] : t.all}
+          </button>
+        ))}
+      </div>
+
+      {query ? (
+        <section key={filter.genre} className="rise mt-12">
+          <p role="status" className="text-muted">
+            {fill(t.results, { count: found.length })}
+          </p>
+          {found.length > 0 ? (
+            <ul className="mt-6 grid grid-cols-[repeat(auto-fill,128px)] justify-center gap-x-8 gap-y-12 lg:grid-cols-[repeat(auto-fill,144px)] lg:justify-start">
+              {found.map((book) => (
+                <li key={book.slug}>
+                  <BookLink book={book} query={query} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="py-12 text-center">
+              <h2 className="font-serif text-section font-medium">
+                {t.emptyTitle}
+              </h2>
+              <p className="mt-2 text-muted">{t.emptyText}</p>
+              <Button
+                variant="quiet"
+                className="mt-6"
+                onClick={() => change({ search: "", genre: null })}
+              >
+                {t.emptyAction}
+              </Button>
+            </div>
+          )}
+        </section>
+      ) : (
+        <div className="rise">
+          {reading.length > 0 && (
+            <section aria-labelledby="continue" className="mt-12">
+              <h2
+                id="continue"
+                className="font-serif text-section font-medium"
+              >
+                {t.continueReading}
+              </h2>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                {reading.map((book) => {
+                  const place = fill(messages.book.progress, {
+                    page: progress[book.slug],
+                    pages: book.pages,
+                  });
+                  return (
+                    <li key={book.slug}>
+                      <Link
+                        href={`/book/${book.slug}`}
+                        className="flex items-center gap-4 rounded-control border border-line p-4 transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
+                      >
+                        <div className="w-16 shrink-0">
+                          <Cover book={book} sizes="64px" label={false} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-serif font-medium">{book.title}</p>
+                          <p className="mt-1 mb-4 text-sm text-muted">
+                            {place}
+                          </p>
+                          <ProgressBar
+                            value={progress[book.slug] / book.pages}
+                            label={place}
+                          />
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+          <div className="mt-12 grid gap-12 lg:grid-cols-2">
+            {genres.map((genre) => (
+              <div
+                key={genre}
+                className="min-w-0 first:lg:col-span-2"
+              >
+                <Shelf
+                  title={messages.genres[genre]}
+                  books={books.filter((book) => book.genres[0] === genre)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
