@@ -83,6 +83,7 @@ Put every Sarvam call in `lib/sarvam/`, so the key stays on the server and all t
 - Next.js project, Supabase project, shared database tables, Vercel site.
 - Login, register and guest.
 - The app layout with the 4 tabs, with an empty page in each.
+- The colours, fonts and timings from [DESIGN.md](DESIGN.md), and shared buttons, inputs, sheets and dock in `components/ui/`.
 
 ### Library
 - Looks like the Play Store: one long page showing as many books as we have, from every genre.
@@ -176,11 +177,12 @@ Only the owner changes a table. If you need a change, ask them.
 | Owner | Folders |
 |---|---|
 | Person 1 | `app/battle/`, `components/battle/`, `lib/battle/`, `lib/sarvam/` |
-| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/login/`, `app/library/`, `app/book/`, `components/library/`, `components/ui/`, `scripts/` |
+| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/library/`, `app/book/`, `components/library/`, `components/ui/`, `scripts/` |
 | Person 3 | `app/read/`, `app/profile/`, `app/author/`, `components/reading/`, `components/profile/` |
 
 ## Rules
 
+- Every screen follows [DESIGN.md](DESIGN.md): classic, minimal, premium and smooth.
 - Work on your own branch and in your own folders. Merge into `main` every night, once it runs without errors.
 - Commit every day. Daily commits count towards the hackathon leaderboard.
 - Never put API keys in the repo. It is public. Keep them in `.env.local` and in Vercel's settings.
