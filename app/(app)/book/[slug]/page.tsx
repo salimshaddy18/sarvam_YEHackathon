@@ -8,6 +8,7 @@ import { buttonStyle } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { formatMinutes, getBooks } from "@/lib/books";
+import { getCard, getName } from "@/lib/card-store";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
@@ -39,10 +40,7 @@ export default async function BookPage({
   const { book, books, language, messages } = await findBook(slug);
   const t = messages.book;
 
-  const page = Math.min(
-    (await getProgress(user))[slug] ?? 0,
-    book.pages,
-  );
+  const page = Math.min((await getProgress(user))[slug] ?? 0, book.pages);
   const finished = page === book.pages;
   const place = finished
     ? t.finished
@@ -86,7 +84,12 @@ export default async function BookPage({
 
         <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-[560px_1fr] lg:gap-12">
           <div>
-            <OpeningBook key={slug} book={book} owner={user.guest ? messages.auth.guestName : user.username} />
+            <OpeningBook
+              key={slug}
+              book={book}
+              owner={await getName(user)}
+              card={await getCard(user)}
+            />
             <p className="mt-4 text-center text-sm text-muted">
               <a
                 href={book.cover.url}

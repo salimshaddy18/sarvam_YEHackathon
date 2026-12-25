@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { EmblemArt, inkClass } from "@/components/card/CoverArt";
 import type { Book } from "@/lib/books";
+import type { Card } from "@/lib/card";
 import { useI18n } from "@/lib/i18n/client";
 import { Cover } from "./Cover";
 import { CoverMorph } from "./CoverMorph";
@@ -11,7 +13,16 @@ import { CoverMorph } from "./CoverMorph";
  * The book itself. The cover swings open to show the painting on the left and
  * the first words on the right. On wide screens it opens by itself.
  */
-export function OpeningBook({ book, owner }: { book: Book; owner: string }) {
+export function OpeningBook({
+  book,
+  owner,
+  card,
+}: {
+  book: Book;
+  owner: string;
+  /** The picture from their own book goes inside the cover. */
+  card: Card;
+}) {
   const { messages } = useI18n();
   const t = messages.book;
   const [open, setOpen] = useState(false);
@@ -70,10 +81,16 @@ export function OpeningBook({ book, owner }: { book: Book; owner: string }) {
                   className="object-cover"
                 />
                 <span className="absolute inset-x-6 bottom-6 bg-surface px-4 py-3 text-center">
+                  {card.made && (
+                    <EmblemArt
+                      emblem={card.emblem}
+                      className={`mx-auto mb-2 w-14 ${inkClass[card.ink]}`}
+                    />
+                  )}
                   <span className="block text-sm text-muted">
                     {t.belongsTo}
                   </span>
-                  <span className="mt-1 block font-serif text-book font-medium">
+                  <span className="mt-1 block font-serif text-book font-medium break-words">
                     {owner}
                   </span>
                 </span>

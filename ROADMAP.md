@@ -172,7 +172,7 @@ Put every Sarvam call in `lib/sarvam/`, so the key stays on the server and all t
 
 Only the owner changes a table. If you need a change, ask them.
 
-`profiles` and `reading_progress` exist. Books stay as files in the app, so save a book by its slug and a line by its paragraph number. Save every change to the database as a file in `supabase/migrations/`, turn on row level security for each new table, and give access only to the people who need it.
+`profiles`, `reading_habits` (private) and `reading_progress` exist. The reader's answers and the book made from them are in `components/card/`, `lib/card.ts` and `lib/card-store.ts`; use `getName(user)` whenever you show someone their own name. Books stay as files in the app, so save a book by its slug and a line by its paragraph number. Save every change to the database as a file in `supabase/migrations/`, turn on row level security for each new table, and give access only to the people who need it.
 
 ### Folders
 

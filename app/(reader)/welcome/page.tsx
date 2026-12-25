@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { CardMaker } from "@/components/card/CardMaker";
+import { PageTransition } from "@/components/ui/PageTransition";
+import { getBooks } from "@/lib/books";
+import { readCard } from "@/lib/card-store";
+import { getLanguage, getMessages } from "@/lib/i18n/server";
+import { requireUser } from "@/lib/session";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getMessages()).card.title} · BookedIn` };
+}
+
+/** Where new readers make their card, and others change it. */
+export default async function WelcomePage() {
+  const user = await requireUser();
+  const card = await readCard(user);
+  if (!card) throw new Error("The card could not be read.");
+  const messages = await getMessages();
+  const books = getBooks(await getLanguage(), messages);
+  return (
+    <PageTransition>
+      <CardMaker
+        first={card}
+        fallbackName={user.guest ? messages.auth.guestName : user.username}
+        books={books.map(({ slug, title, author, opening, cover, genres, minutes }) => ({
+          slug,
+          title,
+          author,
+          opening,
+          cover,
+          genres,
+          minutes,
+        }))}
+      />
+    </PageTransition>
+  );
+}

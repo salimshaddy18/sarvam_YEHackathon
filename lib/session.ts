@@ -10,6 +10,8 @@ export type User = {
   username: string;
   role: "reader" | "author";
   guest: boolean;
+  /** When they joined. Null for the local test account. */
+  since: string | null;
 };
 
 /** What went wrong: the name of a message under authErrors. */
@@ -25,6 +27,7 @@ const testUser: User = {
   username: "test",
   role: "reader",
   guest: false,
+  since: null,
 };
 const testEmail = "test@test.com";
 const testPassword = "password";
@@ -118,7 +121,7 @@ export const getUser = cache(async (): Promise<User | null> => {
   if (!supabase || !claims) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select("username, role")
+    .select("username, role, created_at")
     .eq("id", claims.sub)
     .maybeSingle();
   return (
@@ -127,6 +130,7 @@ export const getUser = cache(async (): Promise<User | null> => {
       username: profile.username,
       role: profile.role === "author" ? "author" : "reader",
       guest: claims.is_anonymous === true,
+      since: profile.created_at,
     }
   );
 });

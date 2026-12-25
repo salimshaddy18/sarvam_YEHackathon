@@ -87,7 +87,7 @@ export async function authenticate(
         ? await enterAsGuest()
         : await logIn(values.identifier, password);
   }
-  if (!error) redirect("/library");
+  if (!error) redirect(intent === "signup" ? "/welcome" : "/library");
 
   const field = intent === "guest" ? undefined : fields[error];
   return field

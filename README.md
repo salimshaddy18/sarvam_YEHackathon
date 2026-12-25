@@ -13,7 +13,7 @@ People start books, don't finish them, and forget what they read.
 - **Library:** browse books from every genre and read other people's reviews.
 - **Reading Space:** read, highlight, comment on a line, and add notes or voice notes.
 - **Battle:** play book games with friends, scored by AI.
-- **Profile:** your books, favourite authors, reviews, games and friends.
+- **Profile:** you as a book, with a title made from your answers and a cover you design, your books, favourite authors, reviews, games and friends.
 
 See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
 
@@ -78,7 +78,8 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 **Still missing from the shared setup**
 - Tables for comments, reviews, friends and game rooms. Each owner adds their own in `supabase/migrations/`.
 - Highlights, comments and voice notes in the reader
-- Battle and Profile, which are placeholders for now
+- The Profile, which turns each reader into a book from seven quick questions. Favourite genres come first in the Library
+- Battle, which is a placeholder for now
 
 ## Books and pictures
 

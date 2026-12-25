@@ -7,7 +7,7 @@ import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
-import { genres, searchable, type Genre } from "@/lib/books/shared";
+import { searchable, type Genre } from "@/lib/books/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { BookLink } from "./BookLink";
@@ -27,12 +27,15 @@ const toQuery = ({ search, genre }: Filter) => {
 export function LibraryBrowser({
   books,
   progress,
-  username,
+  name,
+  genres,
   initial,
 }: {
   books: Book[];
   progress: Record<string, number>;
-  username: string;
+  name: string;
+  /** Every genre, with the reader's favourites first. */
+  genres: Genre[];
   initial: Filter;
 }) {
   const { messages } = useI18n();
@@ -70,7 +73,7 @@ export function LibraryBrowser({
   return (
     <>
       <div className="pt-8 text-center lg:pt-12">
-        <p className="text-muted">{fill(t.welcome, { name: username })}</p>
+        <p className="text-muted">{fill(t.welcome, { name })}</p>
         <h1 className="mt-2 font-serif text-title font-medium text-balance">
           {t.title}
         </h1>
