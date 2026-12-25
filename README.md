@@ -46,13 +46,15 @@ See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
    git push -u origin HEAD
    ```
 
-3. Start the app, then open http://localhost:3000:
+3. Connect the database. Copy `.env.example` to `.env.local` and fill in the two values. Ask a teammate for them privately. Without them the app still runs, but only the test account can log in.
+
+4. Start the app, then open http://localhost:3000:
 
    ```bash
    npm run dev
    ```
 
-4. Choose **Log in** and use the test account: username `test` or email `test@test.com`, password `password`. It works only on your own computer, never on the live site.
+5. Create an account, or choose **Log in** and use the test account: email `test@test.com`, password `password`. The test account is not in the database. It works only on your own computer, never on the live site.
 
 Before building a screen, read [DESIGN.md](DESIGN.md). If you use Claude Code, it picks up the project rules from [CLAUDE.md](CLAUDE.md) by itself.
 
@@ -63,7 +65,8 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 **Done**
 - Project setup and shared theme
 - Landing page
-- Log in and log out with the test account
+- Accounts, guest access and log in with Supabase
+- Your place in each book, saved to your account
 - Library with 24 free books, genres and search
 - Book pages with an opening-cover animation and a download button
 - The full text of every book, split into chapters, pages and numbered paragraphs
@@ -73,7 +76,7 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 - English, Hindi, Marathi and Tamil throughout
 
 **Still missing from the shared setup**
-- Supabase, which is needed for real accounts, guest access, saved comments and game rooms. Until then, your place in each book is saved only on the device you read on.
+- Tables for comments, reviews, friends and game rooms. Each owner adds their own in `supabase/migrations/`.
 - Highlights, comments and voice notes in the reader
 - Battle and Profile, which are placeholders for now
 

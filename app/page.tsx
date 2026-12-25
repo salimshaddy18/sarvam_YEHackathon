@@ -1,9 +1,12 @@
+import { redirect } from "next/navigation";
 import { AuthPanel } from "@/components/landing/AuthPanel";
 import { LanguagePicker } from "@/components/ui/LanguagePicker";
 import { getMessages } from "@/lib/i18n/server";
+import { getUser } from "@/lib/session";
 
 /** The left side is laid out like a book's title page. */
 export default async function LandingPage() {
+  if (await getUser()) redirect("/library");
   const { dock, landing } = await getMessages();
   const contents = (["library", "reading", "battle", "profile"] as const).map(
     (id) => ({ name: dock[id], text: landing[id] }),
