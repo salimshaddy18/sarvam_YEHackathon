@@ -80,6 +80,8 @@ export const ta: Messages = {
     open: "புத்தகத்தைத் திற",
     close: "புத்தகத்தை மூடு",
     belongsTo: "பெயர்",
+    originalCover: "{year} பதிப்பின் அசல் அட்டை",
+    titlePage: "{year} பதிப்பின் முதல் பக்கம்",
     painting: "ஓவியம்: {title}, {artist}",
     start: "படிக்கத் தொடங்குங்கள்",
     continue: "தொடர்ந்து படியுங்கள்",

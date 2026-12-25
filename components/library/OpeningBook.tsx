@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, ViewTransition } from "react";
+import { useEffect, useState } from "react";
 import type { Book } from "@/lib/books";
 import { useI18n } from "@/lib/i18n/client";
 import { Cover } from "./Cover";
+import { CoverMorph } from "./CoverMorph";
 
 /**
  * The book itself. The cover swings open to show the painting on the left and
@@ -24,61 +25,63 @@ export function OpeningBook({ book, owner }: { book: Book; owner: string }) {
 
   return (
     <div className="-mx-6 overflow-x-clip lg:mx-0 lg:w-[560px]">
-      <div className="relative mx-auto aspect-[2/3] w-60 perspective-[1800px] lg:mr-0 lg:w-[280px]">
-        <div className="paper page absolute inset-0 rounded-r-cover border border-line px-6 py-8 text-center">
-          <p
-            lang="en"
-            className="font-serif text-base font-medium text-balance"
-          >
-            {book.cover.title}
-          </p>
-          <div
-            aria-hidden
-            className="mx-auto mt-2 w-12 border-t-[3px] border-double border-muted"
-          />
-          <p
-            lang="en"
-            className="mt-4 text-left font-serif text-base first-letter:float-left first-letter:pr-2 first-letter:text-[48px] first-letter:leading-[44px] first-letter:text-accent lg:mt-6 lg:text-[18px] lg:leading-[28px]"
-          >
-            {book.opening}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={open ? t.close : t.open}
-          onClick={() => setOpen(!open)}
-          className={`absolute inset-0 origin-left cursor-pointer transition-transform duration-(--open) ease-glide transform-3d ${open ? "-rotate-y-180" : ""}`}
+      {/* The whole book glides, so it can also leave while it is open. */}
+      <CoverMorph slug={book.slug}>
+        <div
+          style={{ aspectRatio: `${book.cover.width} / ${book.cover.height}` }}
+          className="relative mx-auto w-60 perspective-[1800px] lg:mr-0 lg:w-[280px]"
         >
-          <ViewTransition
-            name={`cover-${book.slug}`}
-            share="morph"
-            default="none"
+          <div className="paper page absolute inset-0 rounded-r-cover border border-line px-6 py-8 text-center">
+            <p
+              lang="en"
+              className="font-serif text-base font-medium text-balance"
+            >
+              {book.originalTitle}
+            </p>
+            <div
+              aria-hidden
+              className="mx-auto mt-2 w-12 border-t-[3px] border-double border-muted"
+            />
+            <p
+              lang="en"
+              className="mt-4 text-left font-serif text-base first-letter:float-left first-letter:pr-2 first-letter:text-[48px] first-letter:leading-[44px] first-letter:text-accent lg:mt-6 lg:text-[18px] lg:leading-[28px]"
+            >
+              {book.opening}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={open ? t.close : t.open}
+            onClick={() => setOpen(!open)}
+            className={`absolute inset-0 origin-left cursor-pointer transition-transform duration-(--open) ease-glide transform-3d ${open ? "-rotate-y-180" : ""}`}
           >
             <span className="block backface-hidden">
-              <Cover book={book} sizes="280px" />
+              <Cover book={book} large />
             </span>
-          </ViewTransition>
-          <span className="absolute inset-0 block rotate-y-180 overflow-hidden rounded-l-cover border border-line bg-surface p-3 backface-hidden">
-            <span className="relative block h-full">
-              <Image
-                src={`/covers/${book.slug}.jpg`}
-                alt=""
-                fill
-                sizes="280px"
-                className="object-cover"
-              />
-              <span className="absolute inset-x-6 bottom-6 bg-surface px-4 py-3 text-center">
-                <span className="block text-sm text-muted">{t.belongsTo}</span>
-                <span className="mt-1 block font-serif text-book font-medium">
-                  {owner}
+            <span className="absolute inset-0 block rotate-y-180 overflow-hidden rounded-l-cover border border-line bg-surface p-3 backface-hidden">
+              <span className="relative block h-full">
+                <Image
+                  src={`/paintings/${book.slug}.jpg`}
+                  alt=""
+                  fill
+                  sizes="280px"
+                  className="object-cover"
+                />
+                <span className="absolute inset-x-6 bottom-6 bg-surface px-4 py-3 text-center">
+                  <span className="block text-sm text-muted">
+                    {t.belongsTo}
+                  </span>
+                  <span className="mt-1 block font-serif text-book font-medium">
+                    {owner}
+                  </span>
                 </span>
               </span>
             </span>
-          </span>
-        </button>
-      </div>
+          </button>
+        </div>
+      </CoverMorph>
     </div>
   );
 }

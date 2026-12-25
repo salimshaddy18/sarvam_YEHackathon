@@ -66,7 +66,7 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 - Log in and log out with the test account
 - Library with 24 free books, genres and search
 - Book pages with an opening-cover animation
-- Dock with the 4 tabs
+- Dock with the 4 tabs, and smooth changes between pages
 - English, Hindi, Marathi and Tamil throughout
 
 **Still missing from the shared setup**
@@ -75,4 +75,4 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 
 ## Books and pictures
 
-Every book is out of copyright, and its text comes from [Project Gutenberg](https://www.gutenberg.org). Page counts and reading times are worked out from the number of words in that text. The cover paintings are public domain or CC0, from Wikimedia Commons. Each book in [lib/books/data.ts](lib/books/data.ts) links to its sources.
+Every book is out of copyright, and its text comes from [Project Gutenberg](https://www.gutenberg.org). Page counts and reading times are worked out from the number of words in that text. The covers are scans of real early editions, from Project Gutenberg, Wikimedia Commons and the Internet Archive. Some first editions had blank covers, so those show their title page. The paintings inside the covers are public domain or CC0, from Wikimedia Commons. Each book in [lib/books/data.ts](lib/books/data.ts) links to its sources.

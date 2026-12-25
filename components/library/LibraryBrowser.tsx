@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
@@ -11,6 +12,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { BookLink } from "./BookLink";
 import { Cover } from "./Cover";
+import { CoverMorph } from "./CoverMorph";
 import { Shelf } from "./Shelf";
 
 type Filter = { search: string; genre: Genre | null };
@@ -36,6 +38,16 @@ export function LibraryBrowser({
   const { messages } = useI18n();
   const t = messages.library;
   const [filter, setFilter] = useState(initial);
+  // A book you are reading shows up twice. The copy you tap is the one that
+  // glides to the book page.
+  const [lifted, setLifted] = useState<string | null>(null);
+  const [gliding, setGliding] = useState<string | null>(null);
+
+  function lift(slug: string) {
+    // The shelf copy must let go of the name before this copy takes it.
+    flushSync(() => setLifted(slug));
+    setGliding(slug);
+  }
 
   // Keep the address in step, so going back to the library restores it.
   function change(next: Partial<Filter>) {
@@ -57,17 +69,17 @@ export function LibraryBrowser({
 
   return (
     <>
-      <div className="rise pt-8 text-center lg:pt-12">
+      <div className="pt-8 text-center lg:pt-12">
         <p className="text-muted">{fill(t.welcome, { name: username })}</p>
         <h1 className="mt-2 font-serif text-title font-medium text-balance">
           {t.title}
         </h1>
-        <div className="relative mx-auto mt-6 max-w-[560px]">
+        <div className="group relative mx-auto mt-6 max-w-[560px]">
           <Search
             aria-hidden
             size={20}
             strokeWidth={1.5}
-            className="absolute top-4 left-4 text-muted"
+            className="absolute top-4 left-4 text-muted transition-transform duration-(--base) ease-glide group-focus-within:-rotate-12"
           />
           <input
             type="search"
@@ -93,7 +105,7 @@ export function LibraryBrowser({
       <div
         role="group"
         aria-label={t.genres}
-        className="-mx-6 mt-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible"
+        className="-mx-6 mt-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:flex-wrap lg:px-0 lg:justify-center lg:overflow-visible"
       >
         {[null, ...genres].map((genre) => (
           <button
@@ -114,7 +126,7 @@ export function LibraryBrowser({
             {fill(t.results, { count: found.length })}
           </p>
           {found.length > 0 ? (
-            <ul className="mt-6 grid grid-cols-[repeat(auto-fill,128px)] justify-center gap-x-8 gap-y-12 lg:grid-cols-[repeat(auto-fill,144px)] lg:justify-start">
+            <ul className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-12 lg:justify-start">
               {found.map((book) => (
                 <li key={book.slug}>
                   <BookLink book={book} query={query} />
@@ -138,13 +150,10 @@ export function LibraryBrowser({
           )}
         </section>
       ) : (
-        <div className="rise">
+        <div>
           {reading.length > 0 && (
             <section aria-labelledby="continue" className="mt-12">
-              <h2
-                id="continue"
-                className="font-serif text-section font-medium"
-              >
+              <h2 id="continue" className="font-serif text-section font-medium">
                 {t.continueReading}
               </h2>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -157,10 +166,19 @@ export function LibraryBrowser({
                     <li key={book.slug}>
                       <Link
                         href={`/book/${book.slug}`}
+                        prefetch
+                        onNavigate={() => lift(book.slug)}
                         className="flex items-center gap-4 rounded-control border border-line p-4 transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
                       >
                         <div className="w-16 shrink-0">
-                          <Cover book={book} sizes="64px" label={false} />
+                          <CoverMorph
+                            slug={book.slug}
+                            active={gliding === book.slug}
+                          >
+                            <div>
+                              <Cover book={book} />
+                            </div>
+                          </CoverMorph>
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-serif font-medium">{book.title}</p>
@@ -181,13 +199,11 @@ export function LibraryBrowser({
           )}
           <div className="mt-12 grid gap-12 lg:grid-cols-2">
             {genres.map((genre) => (
-              <div
-                key={genre}
-                className="min-w-0 first:lg:col-span-2"
-              >
+              <div key={genre} className="min-w-0 first:lg:col-span-2">
                 <Shelf
                   title={messages.genres[genre]}
                   books={books.filter((book) => book.genres[0] === genre)}
+                  lifted={lifted}
                 />
               </div>
             ))}

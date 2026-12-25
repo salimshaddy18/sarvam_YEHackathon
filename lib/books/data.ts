@@ -12,11 +12,20 @@ export type BookData = {
   year: number | null;
   /** The first genre decides which shelf the book stands on. */
   genres: [Genre, ...Genre[]];
-  /** Where the title label sits, so it does not hide the best of the painting. */
-  label: "top" | "bottom";
+  /**
+   * A scan of a real early edition. Some first editions had blank covers, so
+   * those show their printed title page. The size is that of the image file.
+   */
+  cover: {
+    kind: "cover" | "titlePage";
+    year: number;
+    width: number;
+    height: number;
+    url: string;
+  };
   /** The first words of the book, exactly as printed. */
   opening: string;
-  /** The cover painting. All are public domain or CC0. */
+  /** The painting inside the cover. All are public domain or CC0. */
   art: { title: string; artist: string; url: string };
   text: Record<Language, Text>;
   /** Other spellings people may search for. */
@@ -32,7 +41,13 @@ export const books: BookData[] = [
     "genres": [
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1894,
+      "width": 616,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/1342"
+    },
     "opening": "It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.",
     "art": {
       "title": "Mr and Mrs Andrews",
@@ -70,7 +85,13 @@ export const books: BookData[] = [
     "genres": [
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1897,
+      "width": 606,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/1260"
+    },
     "opening": "There was no possibility of taking a walk that day.",
     "art": {
       "title": "Interior with a woman seen from behind",
@@ -108,7 +129,13 @@ export const books: BookData[] = [
     "genres": [
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "titlePage",
+      "year": 1847,
+      "width": 558,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Houghton_Lowell_1238.5_(A)_-_Wuthering_Heights,_1847.jpg"
+    },
     "opening": "1801—I have just returned from a visit to my landlord—the solitary neighbour that I shall be troubled with.",
     "art": {
       "title": "View of Toledo",
@@ -147,7 +174,13 @@ export const books: BookData[] = [
       "classics",
       "mystery"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1890,
+      "width": 630,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Lippincott_doriangray.jpg"
+    },
     "opening": "The studio was filled with the rich odour of roses",
     "art": {
       "title": "Dr. Pozzi at Home",
@@ -186,7 +219,13 @@ export const books: BookData[] = [
       "classics",
       "children"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1843,
+      "width": 596,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Charles_Dickens-A_Christmas_Carol-Cloth-First_Edition_1843.jpg"
+    },
     "opening": "Marley was dead: to begin with. There is no doubt whatever about that.",
     "art": {
       "title": "The Magpie",
@@ -224,7 +263,13 @@ export const books: BookData[] = [
     "genres": [
       "mystery"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1892,
+      "width": 642,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/1661"
+    },
     "opening": "To Sherlock Holmes she is always the woman.",
     "art": {
       "title": "Reflections on the Thames, Westminster",
@@ -262,7 +307,13 @@ export const books: BookData[] = [
     "genres": [
       "mystery"
     ],
-    "label": "top",
+    "cover": {
+      "kind": "cover",
+      "year": 1897,
+      "width": 644,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Dracula-First-Edition-1897.jpg"
+    },
     "opening": "Left Munich at 8:35 P. M., on 1st May, arriving at Vienna early next morning; should have arrived at 6:46, but train was an hour late.",
     "art": {
       "title": "Abbey in the Oakwood",
@@ -301,7 +352,13 @@ export const books: BookData[] = [
       "mystery",
       "scifi"
     ],
-    "label": "top",
+    "cover": {
+      "kind": "titlePage",
+      "year": 1818,
+      "width": 534,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Frankenstein_1818_edition_title_page.jpg"
+    },
     "opening": "You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings.",
     "art": {
       "title": "Wanderer above the Sea of Fog",
@@ -340,7 +397,13 @@ export const books: BookData[] = [
       "adventure",
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "titlePage",
+      "year": 1851,
+      "width": 582,
+      "height": 960,
+      "url": "https://archive.org/details/mobydickorwhale01melv"
+    },
     "opening": "Call me Ishmael.",
     "art": {
       "title": "The Great Wave off Kanagawa",
@@ -379,7 +442,13 @@ export const books: BookData[] = [
       "adventure",
       "children"
     ],
-    "label": "top",
+    "cover": {
+      "kind": "cover",
+      "year": 1911,
+      "width": 644,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/120"
+    },
     "opening": "Squire Trelawney, Dr. Livesey, and the rest of these gentlemen having asked me to write down the whole particulars about Treasure Island",
     "art": {
       "title": "The Ninth Wave",
@@ -419,7 +488,13 @@ export const books: BookData[] = [
       "children",
       "india"
     ],
-    "label": "top",
+    "cover": {
+      "kind": "cover",
+      "year": 1894,
+      "width": 620,
+      "height": 960,
+      "url": "https://archive.org/details/junglebook00kipl2"
+    },
     "opening": "It was seven o’clock of a very warm evening in the Seeonee hills when Father Wolf woke up from his day’s rest",
     "art": {
       "title": "Tiger in a Tropical Storm (Surprised!)",
@@ -458,7 +533,13 @@ export const books: BookData[] = [
       "scifi",
       "adventure"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "titlePage",
+      "year": 1871,
+      "width": 624,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Houghton_FC8_V5946_869ve_-_Verne,_frontispiece.jpg"
+    },
     "opening": "The year 1866 was signalised by a remarkable incident, a mysterious and puzzling phenomenon, which doubtless no one has yet forgotten.",
     "art": {
       "title": "Discomedusae",
@@ -496,7 +577,13 @@ export const books: BookData[] = [
     "genres": [
       "scifi"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1895,
+      "width": 622,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:The_Time_Machine_(Heinemann_text)_-_front_cover.jpg"
+    },
     "opening": "The Time Traveller (for so it will be convenient to speak of him) was expounding a recondite matter to us.",
     "art": {
       "title": "Starry Night Over the Rhône",
@@ -534,7 +621,13 @@ export const books: BookData[] = [
     "genres": [
       "scifi"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1898,
+      "width": 624,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:The_War_of_the_Worlds_first_edition.jpg"
+    },
     "opening": "No one would have believed in the last years of the nineteenth century that this world was being watched keenly and closely by intelligences greater than man’s",
     "art": {
       "title": "The Great Day of His Wrath",
@@ -573,7 +666,13 @@ export const books: BookData[] = [
       "children",
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1865,
+      "width": 618,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Alice's_Adventures_in_Wonderland_cover_(1865).jpg"
+    },
     "opening": "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do",
     "art": {
       "title": "A Mad Tea-Party",
@@ -612,7 +711,13 @@ export const books: BookData[] = [
       "children",
       "adventure"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1900,
+      "width": 740,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:The_Wonderful_Wizard_of_Oz_first_edition_cover.jpg"
+    },
     "opening": "Dorothy lived in the midst of the great Kansas prairies, with Uncle Henry, who was a farmer, and Aunt Em, who was the farmer’s wife.",
     "art": {
       "title": "Wheat Field with Cypresses",
@@ -651,7 +756,13 @@ export const books: BookData[] = [
       "children",
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1908,
+      "width": 644,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Montgomery_Anne_of_Green_Gables.jpg"
+    },
     "opening": "Mrs. Rachel Lynde lived just where the Avonlea main road dipped down into a little hollow",
     "art": {
       "title": "Poppy Field",
@@ -690,7 +801,13 @@ export const books: BookData[] = [
       "children",
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1911,
+      "width": 646,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Houghton_AC85_B9345_911s_-_Secret_Garden,_1911_-_cover.jpg"
+    },
     "opening": "When Mary Lennox was sent to Misselthwaite Manor to live with her uncle everybody said she was the most disagreeable-looking child ever seen.",
     "art": {
       "title": "Beech Grove I",
@@ -730,7 +847,13 @@ export const books: BookData[] = [
       "poetry",
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "titlePage",
+      "year": 1875,
+      "width": 566,
+      "height": 960,
+      "url": "https://archive.org/details/sacontalaorfatal00kali"
+    },
     "opening": "Your Majesty, I see you hunt the spotted deer With shafts to end his race, As though God Shiva should appear In his immortal chase.",
     "art": {
       "title": "Shakuntala Lost in Thoughts",
@@ -769,7 +892,13 @@ export const books: BookData[] = [
       "india",
       "poetry"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "titlePage",
+      "year": 1895,
+      "width": 570,
+      "height": 960,
+      "url": "https://archive.org/details/ramayanofvlm00valmrich"
+    },
     "opening": "To sainted Nárad, prince of those Whose lore in words of wisdom flows.",
     "art": {
       "title": "Jatayu Vadha",
@@ -811,7 +940,13 @@ export const books: BookData[] = [
       "india",
       "mystery"
     ],
-    "label": "top",
+    "cover": {
+      "kind": "titlePage",
+      "year": 1916,
+      "width": 578,
+      "height": 960,
+      "url": "https://archive.org/details/hungrystonesothe00tagoiala"
+    },
     "opening": "My kinsman and myself were returning to Calcutta from our Puja trip when we met the man in a train.",
     "art": {
       "title": "Indian Prince, Palace of Agra",
@@ -855,7 +990,13 @@ export const books: BookData[] = [
       "india",
       "classics"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "titlePage",
+      "year": 1919,
+      "width": 578,
+      "height": 960,
+      "url": "https://archive.org/details/homeworld00tago"
+    },
     "opening": "Mother, today there comes back to mind the vermilion mark",
     "art": {
       "title": "There Comes Papa",
@@ -899,7 +1040,13 @@ export const books: BookData[] = [
       "poetry",
       "india"
     ],
-    "label": "bottom",
+    "cover": {
+      "kind": "cover",
+      "year": 1915,
+      "width": 588,
+      "height": 960,
+      "url": "https://archive.org/details/gitanjali00unse"
+    },
     "opening": "Thou hast made me endless, such is thy pleasure.",
     "art": {
       "title": "Water Lilies",
@@ -942,7 +1089,13 @@ export const books: BookData[] = [
     "genres": [
       "poetry"
     ],
-    "label": "top",
+    "cover": {
+      "kind": "cover",
+      "year": 1923,
+      "width": 628,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/58585"
+    },
     "opening": "Almustafa, the chosen and the beloved, who was a dawn unto his own day, had waited twelve years in the city of Orphalese for his ship",
     "art": {
       "title": "The Monk by the Sea",

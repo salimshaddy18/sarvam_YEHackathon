@@ -1,4 +1,5 @@
 import { LibraryBrowser } from "@/components/library/LibraryBrowser";
+import { PageTransition } from "@/components/ui/PageTransition";
 import { getBooks } from "@/lib/books";
 import { genres } from "@/lib/books/shared";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
@@ -13,16 +14,18 @@ export default async function LibraryPage({
   const messages = await getMessages();
 
   return (
-    <main className="px-6">
-      <LibraryBrowser
-        books={getBooks(await getLanguage(), messages)}
-        progress={getProgress(user)}
-        username={user.username}
-        initial={{
-          search: typeof q === "string" ? q : "",
-          genre: genres.find((known) => known === genre) ?? null,
-        }}
-      />
-    </main>
+    <PageTransition>
+      <main className="px-6">
+        <LibraryBrowser
+          books={getBooks(await getLanguage(), messages)}
+          progress={getProgress(user)}
+          username={user.username}
+          initial={{
+            search: typeof q === "string" ? q : "",
+            genre: genres.find((known) => known === genre) ?? null,
+          }}
+        />
+      </main>
+    </PageTransition>
   );
 }

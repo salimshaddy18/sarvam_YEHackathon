@@ -177,7 +177,7 @@ Only the owner changes a table. If you need a change, ask them.
 | Owner | Folders |
 |---|---|
 | Person 1 | `app/(app)/battle/`, `components/battle/`, `lib/battle/`, `lib/sarvam/` |
-| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/(app)/layout.tsx`, `app/(app)/library/`, `app/(app)/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `lib/books/`, `lib/i18n/`, `public/covers/`, `scripts/` |
+| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/(app)/layout.tsx`, `app/(app)/library/`, `app/(app)/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `lib/books/`, `lib/i18n/`, `public/editions/`, `public/paintings/`, `scripts/` |
 | Person 3 | `app/(app)/read/`, `app/(app)/profile/`, `app/(app)/author/`, `lib/progress.ts`, `components/reading/`, `components/profile/` |
 
 ## Rules
