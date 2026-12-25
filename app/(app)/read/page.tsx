@@ -15,7 +15,9 @@ export default async function ReadingPage() {
   const user = await requireUser();
   const messages = await getMessages();
   const books = getBooks(await getLanguage(), messages);
-  const open = Object.entries(await getProgress(user)).flatMap(
+  const progress = await getProgress(user);
+  const done = books.filter((book) => (progress[book.slug] ?? 0) >= book.pages);
+  const open = Object.entries(progress).flatMap(
     ([slug, page]) => {
       const book = books.find((known) => known.slug === slug);
       return book && page < book.pages ? [{ book, page }] : [];
@@ -76,6 +78,25 @@ export default async function ReadingPage() {
             })}
           </ul>
         )}
+        <section className="mt-12">
+          <h2 className="font-serif text-section font-medium">{t.finished}</h2>
+          {done.length === 0 ? (
+            <p className="mt-2 text-muted">{t.noFinished}</p>
+          ) : (
+            <ul className="mt-2 divide-y divide-line">
+              {done.map((book) => (
+                <li key={book.slug}>
+                  <Link
+                    href={`/book/${book.slug}`}
+                    className="flex min-h-12 items-center text-accent"
+                  >
+                    {book.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </main>
     </PageTransition>
   );

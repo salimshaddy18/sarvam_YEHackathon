@@ -22,7 +22,7 @@ Landing page → Login / Register / Guest → App with 4 tabs
 |---|---|---|
 | **1: Lokesh** | Battle: all games and rooms, plus the shared Sarvam code | `person-1-battle` |
 | **2** | Project setup, landing, login, navigation, Library, book pages, book data | `person-2-library` |
-| **3** | Reading Space, Profile, friends, author pages | `person-3-reading` |
+| **3: Tushar** | Reading Space, Profile, friends, author pages | `tushar-reading` |
 
 Persons 2 and 3: put your name in this table when you pick.
 

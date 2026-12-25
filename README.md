@@ -39,7 +39,7 @@ See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
    |---|---|---|
    | 1: Lokesh | Battle | `person-1-battle` |
    | 2 | Setup, landing, login, Library | `person-2-library` |
-   | 3 | Reading Space, Profile | `person-3-reading` |
+   | 3: Tushar | Reading Space, Profile | `tushar-reading` |
 
    ```bash
    git switch -c person-1-battle
