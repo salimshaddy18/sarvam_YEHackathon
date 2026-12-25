@@ -7,8 +7,6 @@ export type BookData = {
   slug: string;
   /** Project Gutenberg number. Every text here is out of copyright. */
   gutenberg: number;
-  /** Words in the full text, counted from the Project Gutenberg file. */
-  words: number;
   year: number | null;
   /** The first genre decides which shelf the book stands on. */
   genres: [Genre, ...Genre[]];
@@ -36,7 +34,6 @@ export const books: BookData[] = [
   {
     "slug": "pride-and-prejudice",
     "gutenberg": 1342,
-    "words": 127369,
     "year": 1813,
     "genres": [
       "classics"
@@ -80,7 +77,6 @@ export const books: BookData[] = [
   {
     "slug": "jane-eyre",
     "gutenberg": 1260,
-    "words": 185400,
     "year": 1847,
     "genres": [
       "classics"
@@ -124,7 +120,6 @@ export const books: BookData[] = [
   {
     "slug": "wuthering-heights",
     "gutenberg": 768,
-    "words": 115953,
     "year": 1847,
     "genres": [
       "classics"
@@ -168,7 +163,6 @@ export const books: BookData[] = [
   {
     "slug": "dorian-gray",
     "gutenberg": 174,
-    "words": 78990,
     "year": 1890,
     "genres": [
       "classics",
@@ -213,7 +207,6 @@ export const books: BookData[] = [
   {
     "slug": "christmas-carol",
     "gutenberg": 46,
-    "words": 28558,
     "year": 1843,
     "genres": [
       "classics",
@@ -258,7 +251,6 @@ export const books: BookData[] = [
   {
     "slug": "sherlock-holmes",
     "gutenberg": 1661,
-    "words": 104517,
     "year": 1892,
     "genres": [
       "mystery"
@@ -302,7 +294,6 @@ export const books: BookData[] = [
   {
     "slug": "dracula",
     "gutenberg": 345,
-    "words": 161328,
     "year": 1897,
     "genres": [
       "mystery"
@@ -346,7 +337,6 @@ export const books: BookData[] = [
   {
     "slug": "frankenstein",
     "gutenberg": 84,
-    "words": 75053,
     "year": 1818,
     "genres": [
       "mystery",
@@ -391,7 +381,6 @@ export const books: BookData[] = [
   {
     "slug": "moby-dick",
     "gutenberg": 2701,
-    "words": 212807,
     "year": 1851,
     "genres": [
       "adventure",
@@ -436,7 +425,6 @@ export const books: BookData[] = [
   {
     "slug": "treasure-island",
     "gutenberg": 120,
-    "words": 68645,
     "year": 1883,
     "genres": [
       "adventure",
@@ -481,7 +469,6 @@ export const books: BookData[] = [
   {
     "slug": "jungle-book",
     "gutenberg": 236,
-    "words": 50848,
     "year": 1894,
     "genres": [
       "adventure",
@@ -527,7 +514,6 @@ export const books: BookData[] = [
   {
     "slug": "twenty-thousand-leagues",
     "gutenberg": 164,
-    "words": 104684,
     "year": 1870,
     "genres": [
       "scifi",
@@ -572,7 +558,6 @@ export const books: BookData[] = [
   {
     "slug": "time-machine",
     "gutenberg": 35,
-    "words": 32463,
     "year": 1895,
     "genres": [
       "scifi"
@@ -616,7 +601,6 @@ export const books: BookData[] = [
   {
     "slug": "war-of-the-worlds",
     "gutenberg": 36,
-    "words": 60086,
     "year": 1898,
     "genres": [
       "scifi"
@@ -660,7 +644,6 @@ export const books: BookData[] = [
   {
     "slug": "alice-in-wonderland",
     "gutenberg": 11,
-    "words": 26535,
     "year": 1865,
     "genres": [
       "children",
@@ -705,7 +688,6 @@ export const books: BookData[] = [
   {
     "slug": "wizard-of-oz",
     "gutenberg": 55,
-    "words": 39660,
     "year": 1900,
     "genres": [
       "children",
@@ -750,7 +732,6 @@ export const books: BookData[] = [
   {
     "slug": "anne-of-green-gables",
     "gutenberg": 45,
-    "words": 102511,
     "year": 1908,
     "genres": [
       "children",
@@ -795,7 +776,6 @@ export const books: BookData[] = [
   {
     "slug": "secret-garden",
     "gutenberg": 113,
-    "words": 80641,
     "year": 1911,
     "genres": [
       "children",
@@ -840,7 +820,6 @@ export const books: BookData[] = [
   {
     "slug": "shakuntala",
     "gutenberg": 16659,
-    "words": 65519,
     "year": null,
     "genres": [
       "india",
@@ -886,7 +865,6 @@ export const books: BookData[] = [
   {
     "slug": "ramayana",
     "gutenberg": 24869,
-    "words": 399137,
     "year": 1870,
     "genres": [
       "india",
@@ -934,7 +912,6 @@ export const books: BookData[] = [
   {
     "slug": "hungry-stones",
     "gutenberg": 2518,
-    "words": 48370,
     "year": 1916,
     "genres": [
       "india",
@@ -984,7 +961,6 @@ export const books: BookData[] = [
   {
     "slug": "home-and-the-world",
     "gutenberg": 7166,
-    "words": 68163,
     "year": 1916,
     "genres": [
       "india",
@@ -1034,7 +1010,6 @@ export const books: BookData[] = [
   {
     "slug": "gitanjali",
     "gutenberg": 7164,
-    "words": 14524,
     "year": 1912,
     "genres": [
       "poetry",
@@ -1084,7 +1059,6 @@ export const books: BookData[] = [
   {
     "slug": "the-prophet",
     "gutenberg": 58585,
-    "words": 12611,
     "year": 1923,
     "genres": [
       "poetry"

@@ -65,14 +65,22 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 - Landing page
 - Log in and log out with the test account
 - Library with 24 free books, genres and search
-- Book pages with an opening-cover animation
+- Book pages with an opening-cover animation and a download button
+- The full text of every book, split into chapters, pages and numbered paragraphs
+- A full-screen reader: turn pages by tapping, swiping or with the arrow keys, jump between chapters, change the text size, and read on old paper, a plain page or at night. It remembers your place in every book.
+- Reading tab with the books you have open
 - Dock with the 4 tabs, and smooth changes between pages
 - English, Hindi, Marathi and Tamil throughout
 
 **Still missing from the shared setup**
-- Supabase, which is needed for real accounts, guest access, reading progress, saved comments and game rooms. Until then, the test account shows sample reading progress.
-- Reading Space, Battle and Profile, which are placeholders for now
+- Supabase, which is needed for real accounts, guest access, saved comments and game rooms. Until then, your place in each book is saved only on the device you read on.
+- Highlights, comments and voice notes in the reader
+- Battle and Profile, which are placeholders for now
 
 ## Books and pictures
 
-Every book is out of copyright, and its text comes from [Project Gutenberg](https://www.gutenberg.org). Page counts and reading times are worked out from the number of words in that text. The covers are scans of real early editions, from Project Gutenberg, Wikimedia Commons and the Internet Archive. Some first editions had blank covers, so those show their title page. The paintings inside the covers are public domain or CC0, from Wikimedia Commons. Each book in [lib/books/data.ts](lib/books/data.ts) links to its sources.
+Every book is out of copyright, and its text comes from [Project Gutenberg](https://www.gutenberg.org). The original EPUB files are in `public/downloads/`. Keep their licence page if you share them.
+
+`python3 scripts/build_texts.py` turns those files into the texts in `content/books/` and counts the pages and words. Read them with `getBookText` and `getPage` from [lib/books/text.ts](lib/books/text.ts). Comments and highlights should be saved with the paragraph number.
+
+The covers are scans of real early editions, from Project Gutenberg, Wikimedia Commons and the Internet Archive. Some first editions had blank covers, so those show their title page. The paintings inside the covers are public domain or CC0, from Wikimedia Commons. Each book in [lib/books/data.ts](lib/books/data.ts) links to its sources.

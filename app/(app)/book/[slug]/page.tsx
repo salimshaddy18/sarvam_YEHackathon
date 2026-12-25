@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -39,7 +39,10 @@ export default async function BookPage({
   const { book, books, language, messages } = await findBook(slug);
   const t = messages.book;
 
-  const page = Math.min(getProgress(user)[slug] ?? 0, book.pages);
+  const page = Math.min(
+    (await getProgress(user))[slug] ?? 0,
+    book.pages,
+  );
   const finished = page === book.pages;
   const place = finished
     ? t.finished
@@ -133,14 +136,28 @@ export default async function BookPage({
               <p className="mb-2 text-sm text-muted">{place}</p>
               <ProgressBar value={page / book.pages} label={place} />
             </div>
-            <Link
-              href={`/read?book=${slug}`}
-              prefetch
-              transitionTypes={["forward"]}
-              className={`mt-6 w-full sm:w-auto ${buttonStyle("primary")}`}
-            >
-              {finished ? t.again : page > 0 ? t.continue : t.start}
-            </Link>
+            <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
+              <Link
+                href={`/read/${slug}`}
+                prefetch
+                className={`${buttonStyle("primary")}`}
+              >
+                {finished ? t.again : page > 0 ? t.continue : t.start}
+              </Link>
+              <a
+                href={`/downloads/${slug}.epub`}
+                download={`${book.originalTitle}.epub`}
+                className={`group gap-2 ${buttonStyle("quiet")}`}
+              >
+                <Download
+                  aria-hidden
+                  size={20}
+                  strokeWidth={1.5}
+                  className="transition-transform duration-(--base) ease-glide group-hover:translate-y-0.5"
+                />
+                {t.download}
+              </a>
+            </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-6">
               {facts.map(([name, value]) => (

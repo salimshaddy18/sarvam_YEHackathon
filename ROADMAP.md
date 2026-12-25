@@ -109,7 +109,7 @@ Put every Sarvam call in `lib/sarvam/`, so the key stays on the server and all t
 
 ### Reading Space
 - My books: **reading now** and **finished**.
-- A reader that remembers your page.
+- A reader that remembers your page. **First version done** in `components/reading/`. Every paragraph on the page has its number in `data-n`, so highlights and comments can attach to it.
 - Select a line to highlight it, comment on it or add a voice note.
 - Turn everyone's comments on or off.
 - Notes section: each note shows its page number, and tapping it opens that page.
@@ -177,7 +177,7 @@ Only the owner changes a table. If you need a change, ask them.
 | Owner | Folders |
 |---|---|
 | Person 1 | `app/(app)/battle/`, `components/battle/`, `lib/battle/`, `lib/sarvam/` |
-| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/(app)/layout.tsx`, `app/(app)/library/`, `app/(app)/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `lib/books/`, `lib/i18n/`, `public/editions/`, `public/paintings/`, `scripts/` |
+| Person 2 | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `app/login/`, `app/(app)/layout.tsx`, `app/(app)/library/`, `app/(app)/book/`, `components/landing/`, `components/library/`, `components/ui/`, `lib/session.ts`, `lib/books/`, `lib/i18n/`, `content/books/`, `public/downloads/`, `public/editions/`, `public/paintings/`, `scripts/` |
 | Person 3 | `app/(app)/read/`, `app/(app)/profile/`, `app/(app)/author/`, `lib/progress.ts`, `components/reading/`, `components/profile/` |
 
 ## Rules

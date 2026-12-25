@@ -1,16 +1,13 @@
 import type { Language } from "@/lib/i18n/languages";
 import type { Messages } from "@/lib/i18n/messages/en";
 import { books, type BookData } from "./data";
+import sizes from "./sizes.json";
 import { searchable } from "./shared";
 
-const wordsPerPage = 275;
 const wordsPerMinute = 230;
 
 /** A book in one language, with everything a screen needs to show it. */
-export type Book = Omit<
-  BookData,
-  "text" | "words" | "gutenberg" | "aliases"
-> & {
+export type Book = Omit<BookData, "text" | "gutenberg" | "aliases"> & {
   title: string;
   author: string;
   blurb: string;
@@ -23,13 +20,16 @@ export type Book = Omit<
   searchText: string;
 };
 
+/** Counted from the real text by scripts/build_texts.py. */
+const sizeOf = (slug: string) => sizes[slug as keyof typeof sizes];
+
 export function getBooks(language: Language, messages: Messages): Book[] {
-  return books.map(({ text, words, gutenberg, aliases = [], ...book }) => ({
+  return books.map(({ text, gutenberg, aliases = [], ...book }) => ({
     ...book,
     ...text[language],
     originalTitle: text.en.title,
-    pages: Math.ceil(words / wordsPerPage),
-    minutes: Math.round(words / wordsPerMinute),
+    pages: sizeOf(book.slug).pages,
+    minutes: Math.round(sizeOf(book.slug).words / wordsPerMinute),
     sourceUrl: `https://www.gutenberg.org/ebooks/${gutenberg}`,
     searchText: searchable(
       [

@@ -165,7 +165,7 @@ export function LibraryBrowser({
                   return (
                     <li key={book.slug}>
                       <Link
-                        href={`/book/${book.slug}`}
+                        href={`/read/${book.slug}`}
                         prefetch
                         onNavigate={() => lift(book.slug)}
                         className="flex items-center gap-4 rounded-control border border-line p-4 transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"

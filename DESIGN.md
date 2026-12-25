@@ -89,7 +89,7 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. 
 - **Dock:** the marker glides to the tab you tap. Each icon has one small movement of its own, played once when you point at it or arrive. Nothing zooms.
 - **Page change:** the old page fades out and the new one fades in. Between tabs, it also slides 32 px in the direction you are going. Wrap every page in `PageTransition`, and give links `transitionTypes={["forward"]}` or `{["back"]}`.
 - **Opening a book:** the cover glides from its shelf to the book page, then swings open to show the painting and the first words.
-- **Turning a page:** the text slides sideways and follows your finger.
+- **Turning a page:** the text slides sideways and follows your finger. The controls slide away while you read and come back when you tap the middle.
 - **Highlighting:** the colour sweeps along the line once.
 - **Pressing a button:** it shrinks to 98%.
 - **Scores in Battle:** the number counts up once. Battle can be livelier, but uses the same colours and timing.
