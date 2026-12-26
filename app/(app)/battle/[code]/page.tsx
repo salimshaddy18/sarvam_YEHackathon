@@ -3,10 +3,11 @@ import { notFound, redirect } from "next/navigation";
 import { JoinForm } from "@/components/battle/JoinForm";
 import { RoomView } from "@/components/battle/RoomView";
 import { PageTransition } from "@/components/ui/PageTransition";
-import { getRoom } from "@/lib/battle/rooms";
+import { getMyAwards, getRoom } from "@/lib/battle/rooms";
 import { toCode } from "@/lib/battle/shared";
 import { fill } from "@/lib/i18n/languages";
-import { getMessages } from "@/lib/i18n/server";
+import { books } from "@/lib/books/data";
+import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata({
@@ -27,11 +28,20 @@ export default async function RoomPage({
   if (!code) notFound();
   if (code !== typed) redirect(`/battle/${code}`);
   const { battle: t } = await getMessages();
-  const room = await getRoom(code);
+  const [room, awards] = await Promise.all([getRoom(code), getMyAwards()]);
+  const language = await getLanguage();
+  const library = books.map(({ slug, cover, text }) => ({
+    slug,
+    cover,
+    title: text[language].title,
+    by: text.en.author,
+  }));
 
   return (
     <PageTransition>
-      <main className="mx-auto max-w-[560px] px-6 pt-8 lg:pt-12">
+      <main
+        className={`mx-auto overflow-x-clip max-w-[560px] px-6 pt-8 lg:pt-12 ${typeof room === "string" ? "" : "lg:max-w-[960px]"}`}
+      >
         {room === "failed" ? (
           <p role="alert" className="text-center text-danger">
             {t.errors.failed}
@@ -44,7 +54,7 @@ export default async function RoomPage({
             <JoinForm code={code} />
           </>
         ) : (
-          <RoomView first={room} />
+          <RoomView first={room} library={library} awards={awards} />
         )}
       </main>
     </PageTransition>

@@ -1,9 +1,58 @@
+import type { Language } from "../i18n/languages";
+
 // Safe to use in the browser. lib/battle/rooms.ts talks to the database.
 
+/** "scribble" is Book Hunt. Only its name on screen changed. */
 export const games = ["scribble", "topic", "book"] as const;
 export type Game = (typeof games)[number];
 export const isGame = (value: unknown): value is Game =>
   games.some((game) => game === value);
+
+/** The characters in components/battle/Emote.tsx. */
+export const emotes = ["laugh", "clap", "heart", "wow", "fire", "cry"] as const;
+/** Special ones. Each is unlocked by the achievement with the same name. */
+export const specials = ["ghost", "quill", "boom", "worm", "dragon", "king"] as const;
+export type Special = (typeof specials)[number];
+export type Emote = (typeof emotes)[number] | Special;
+/** How far someone is with one achievement. private.awards() has the rules. */
+export type Award = { emote: Special; have: number; need: number };
+/** What people can say with one tap during a game. */
+export const phrases = ["wellPlayed", "soClose"] as const;
+/** And what they can say in the chat. */
+export const quickPhrases = [
+  "goodLuck",
+  "wellPlayed",
+  "soClose",
+  "tooEasy",
+  "rematch",
+] as const;
+export type ReactionKind = Emote | (typeof phrases)[number];
+export type Sticker = Emote | (typeof quickPhrases)[number];
+
+const isOneOf =
+  <T extends string>(list: readonly T[]) =>
+  (value: unknown): value is T =>
+    list.some((item) => item === value);
+export const isEmote = isOneOf<Emote>([...emotes, ...specials]);
+export const isReaction = isOneOf<ReactionKind>([...emotes, ...specials, ...phrases]);
+const isSticker = isOneOf<Sticker>([...emotes, ...specials, ...quickPhrases]);
+
+/** In the chat a sticker is a message like ":laugh:". Null for plain text. */
+export function stickerOf(text: string) {
+  const kind = /^:(\w+):$/.exec(text)?.[1];
+  return isSticker(kind) ? kind : null;
+}
+
+/** How someone played a whole game. lib/battle/titles.ts turns it into a title. */
+export type Stats = {
+  right: number;
+  wrong: number;
+  /** The usual speed bonus, from 0 to 5. */
+  quick: number;
+  perfect: number;
+  /** Points from the last round. */
+  last: number;
+};
 
 export type Player = {
   id: string;
@@ -14,18 +63,88 @@ export type Player = {
   me: boolean;
   /** False once they have closed the room for a little while. */
   here: boolean;
+  score: number;
+  /** In this round: how many books, and the points they earned. */
+  found: number;
+  gained: number;
+  /** Found all four without a mistake. */
+  perfect: boolean;
+  /** Null until the game is over. */
+  stats: Stats | null;
 };
+
+/** Remembers the room of an invite link while someone logs in. */
+export const inviteCookie = "battle-invite";
+
+/** Seconds to answer in a round. The host picks one. */
+export const roundSeconds = [10, 20, 30] as const;
+
+/** A round of Book Hunt. Times are the server's clock, in milliseconds. */
+export type Round = {
+  number: number;
+  of: number;
+  /** "reveal" shows the answers before the next round starts. */
+  phase: "ready" | "play" | "reveal";
+  endsAt: number;
+  /** When the next phase starts. */
+  changesAt: number;
+  /** Null until the round starts, so nobody sees it early. */
+  author: Record<Language, string> | null;
+  /** Eight books to pick from. Null before the round, or when typing. */
+  choices: string[] | null;
+  mine: { text: string; right: boolean; points: number }[];
+  /** Books that players named, with their ids. Empty until the reveal. */
+  named: { title: string; by: string[] }[];
+  /** A few books that nobody named. */
+  missed: string[];
+};
+
+export type Message = {
+  id: number;
+  text: string;
+  me: boolean;
+  username: string;
+  name: string;
+};
+
+/** The name of a message under battle.verdicts. */
+export type Verdict = "right" | "wrong" | "again" | "late" | "failed";
 
 export type Room = {
   code: string;
   game: Game;
   status: "waiting" | "playing" | "finished";
   seats: number;
+  seconds: number;
+  /** Players type the books instead of picking them. */
+  typing: boolean;
+  /** The server's clock when it sent this, in milliseconds. */
+  now: number;
+  /** Null unless a game is being played. */
+  round: Round | null;
+  /** The English names of the game's authors. Empty until it is over. */
+  authors: string[];
+  /** Your best score this way of playing. Null for guests and during a game. */
+  best: { score: number; fresh: boolean } | null;
+  /** From the last few seconds. */
+  reactions: { id: number; kind: ReactionKind; by: string }[];
   players: Player[];
+  messages: Message[];
 };
 
 export type MyRoom = Pick<Room, "code" | "game" | "seats"> & {
   players: number;
+};
+
+/** What an account keeps from its games. */
+export type Battles = {
+  /** Games with at least one other player. */
+  played: number;
+  won: number;
+  /** Best scores, or null if never played that way. */
+  pick: number | null;
+  type: number | null;
+  friends: { username: string; name: string; mine: number; theirs: number }[];
 };
 
 /** The name of a message under battle.errors. */
@@ -34,6 +153,10 @@ export type RoomError =
   | "noRoom"
   | "roomStarted"
   | "roomFull"
+  | "notHost"
+  | "needFriends"
+  /** The local test account is not in the database, so it cannot play. */
+  | "needAccount"
   | "failed";
 
 /** "k7 qp" becomes "K7QP". Null if it cannot be a room code. */
@@ -43,7 +166,10 @@ export function toCode(text: unknown) {
 }
 
 /** What to call a player. Guests get the end of their id, to tell them apart. */
-export function playerName({ name, username }: Player, guest: string) {
+export function playerName(
+  { name, username }: Pick<Player, "name" | "username">,
+  guest: string,
+) {
   if (name) return name;
   return username.startsWith("guest_")
     ? `${guest} ${username.slice(-4)}`

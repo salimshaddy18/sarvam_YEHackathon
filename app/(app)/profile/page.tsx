@@ -1,4 +1,5 @@
 import { endSession } from "@/app/login/actions";
+import { Record } from "@/components/battle/Record";
 import { CardSection } from "@/components/card/CardSection";
 import { Activity } from "@/components/profile/Activity";
 import { getShelfBooks } from "@/components/profile/authors";
@@ -34,7 +35,7 @@ export default async function ProfilePage() {
               <h2 className="font-serif text-section font-medium">
                 {profile.games}
               </h2>
-              <p className="mt-2 text-muted">{profile.noGames}</p>
+              <Record user={user} />
             </section>
           </div>
         </div>

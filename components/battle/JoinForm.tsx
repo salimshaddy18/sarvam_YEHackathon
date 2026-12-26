@@ -31,7 +31,7 @@ export function JoinForm({ code }: { code?: string }) {
     );
 
   return (
-    <form action={action} noValidate className="mt-12">
+    <form action={action} noValidate className="mt-12 lg:mt-8">
       <h2 className="font-serif text-section font-medium">{t.joinTitle}</h2>
       <div className="mt-4">
         <TextField
