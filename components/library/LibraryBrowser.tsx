@@ -10,10 +10,14 @@ import type { Book } from "@/lib/books";
 import { searchable, type Genre } from "@/lib/books/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
+import { Bookcase } from "./Bookcase";
 import { BookLink } from "./BookLink";
 import { Cover } from "./Cover";
 import { CoverMorph } from "./CoverMorph";
-import { Shelf } from "./Shelf";
+
+/** Which copy of a book was tapped. Kept, so going back leads to that copy. */
+type Taken = { slug: string; place: Genre | "reading" | null };
+let lastTaken: Taken | null = null;
 
 type Filter = { search: string; genre: Genre | null };
 
@@ -41,15 +45,19 @@ export function LibraryBrowser({
   const { messages } = useI18n();
   const t = messages.library;
   const [filter, setFilter] = useState(initial);
-  // A book you are reading shows up twice. The copy you tap is the one that
-  // glides to the book page.
-  const [lifted, setLifted] = useState<string | null>(null);
-  const [gliding, setGliding] = useState<string | null>(null);
+  // A book can be on the page more than once. The copy you tap is the one that
+  // travels to the book page. Until then, it is the one on its own shelf.
+  const [taken, setTaken] = useState(lastTaken);
+  const isNamed = (book: Book, place: Taken["place"]) =>
+    taken?.slug === book.slug
+      ? taken.place === place
+      : place === book.genres[0];
 
-  function lift(slug: string) {
-    // The shelf copy must let go of the name before this copy takes it.
-    flushSync(() => setLifted(slug));
-    setGliding(slug);
+  function take(book: Book, place: Taken["place"]) {
+    // The other copy must let go of the name before this one takes it.
+    flushSync(() => setTaken({ slug: book.slug, place: null }));
+    lastTaken = { slug: book.slug, place };
+    setTaken(lastTaken);
   }
 
   // Keep the address in step, so going back to the library restores it.
@@ -72,12 +80,14 @@ export function LibraryBrowser({
 
   return (
     <>
-      <div className="pt-8 text-center lg:pt-12">
-        <p className="text-muted">{fill(t.welcome, { name })}</p>
-        <h1 className="mt-2 font-serif text-title font-medium text-balance">
-          {t.title}
-        </h1>
-        <div className="group relative mx-auto mt-6 max-w-[560px]">
+      <div className="pt-4 text-center lg:flex lg:items-end lg:justify-between lg:gap-8 lg:text-left">
+        <div>
+          <p className="text-muted">{fill(t.welcome, { name })}</p>
+          <h1 className="font-serif text-title font-medium text-balance">
+            {t.title}
+          </h1>
+        </div>
+        <div className="group relative mx-auto mt-4 max-w-[560px] lg:mx-0 lg:mt-0 lg:w-[400px] lg:shrink-0">
           <Search
             aria-hidden
             size={20}
@@ -108,7 +118,7 @@ export function LibraryBrowser({
       <div
         role="group"
         aria-label={t.genres}
-        className="-mx-6 mt-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:flex-wrap lg:px-0 lg:justify-center lg:overflow-visible"
+        className="-mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:flex-wrap lg:mx-0 lg:px-0 lg:overflow-visible"
       >
         {[null, ...genres].map((genre) => (
           <button
@@ -154,29 +164,41 @@ export function LibraryBrowser({
         </section>
       ) : (
         <div>
+          <div className="-mx-4 mt-6 sm:mx-0">
+            <Bookcase
+              books={books}
+              genres={genres}
+              isNamed={isNamed}
+              onTake={take}
+            />
+          </div>
           {reading.length > 0 && (
             <section aria-labelledby="continue" className="mt-12">
               <h2 id="continue" className="font-serif text-section font-medium">
                 {t.continueReading}
               </h2>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+              <ul className="-mx-6 mt-4 flex gap-4 overflow-x-auto px-6 [scrollbar-width:none]">
                 {reading.map((book) => {
                   const place = fill(messages.book.progress, {
                     page: progress[book.slug],
                     pages: book.pages,
                   });
                   return (
-                    <li key={book.slug}>
+                    <li
+                      key={book.slug}
+                      className="w-[min(320px,80vw)] shrink-0"
+                    >
                       <Link
                         href={`/read/${book.slug}`}
+                        id={isNamed(book, "reading") ? book.slug : undefined}
                         prefetch
-                        onNavigate={() => lift(book.slug)}
+                        onNavigate={() => take(book, "reading")}
                         className="flex items-center gap-4 rounded-control border border-line p-4 transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
                       >
                         <div className="w-16 shrink-0">
                           <CoverMorph
                             slug={book.slug}
-                            active={gliding === book.slug}
+                            active={isNamed(book, "reading")}
                           >
                             <div>
                               <Cover book={book} />
@@ -200,17 +222,6 @@ export function LibraryBrowser({
               </ul>
             </section>
           )}
-          <div className="mt-12 grid gap-12 lg:grid-cols-2">
-            {genres.map((genre) => (
-              <div key={genre} className="min-w-0 first:lg:col-span-2">
-                <Shelf
-                  title={messages.genres[genre]}
-                  books={books.filter((book) => book.genres[0] === genre)}
-                  lifted={lifted}
-                />
-              </div>
-            ))}
-          </div>
         </div>
       )}
     </>

@@ -44,6 +44,7 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | Sheets, menus, inputs, buttons, dock | None. Plain `surface`, so controls stay crisp |
 | Book covers | None. A scan of a real early edition, in its true proportions. Never add our own text to it |
 
+- The bookcase in the Library is the one piece of furniture. It has a shelf for each genre. Its wood is mixed from `ink` and `muted`, and each spine takes its colour from the book's own cover (`scripts/spine_colours.mjs`). As you scroll, each shelf slides its books into place once.
 - Use only these two classes. Do not add paper photos, torn edges, burns, stains, curled corners or fake leather. They look like a costume, not a good book.
 - Small print details are welcome: a thin double line under a chapter title, a large first letter at the start of a chapter, and page numbers at the bottom: centred on a single page, in the outer corners of an open book.
 - The texture never moves by itself. When a page turns, it moves with the page.
@@ -81,13 +82,14 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | `fast` | 120 ms | Press, hover, toggle |
 | `base` | 220 ms | Tabs, menus, page changes |
 | `slow` | 360 ms | Sheets, a cover gliding from its shelf to the book page |
-| `open` | 720 ms | A book cover swinging open, or a page turning. Nothing else |
+| `open` | 720 ms | A book cover swinging open, a page turning, or a book leaving the bookcase. Nothing else |
 
 Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. Things that leave the screen take about two thirds of the time they took to enter.
 
 ### The moments that matter
 - **Dock:** the marker glides to the tab you tap. Each icon has one small movement of its own, played once when you point at it or arrive. Nothing zooms.
 - **Page change:** the old page fades out and the new one fades in. Between tabs, it also slides 32 px in the direction you are going. Wrap every page in `PageTransition`, and give links `transitionTypes={["forward"]}` or `{["back"]}`.
+- **Taking a book from the bookcase:** it slides out as you tap. A cover grows into the book page, and a spine turns round to show its cover on the way. The shelves fade behind it, and the words arrive as it lands.
 - **Opening a book:** the cover glides from its shelf to the book page, then swings open to show the painting and the first words.
 - **Turning a page:** the sheet lifts, bends and turns over at the spine, like paper, and follows your finger. It takes the `open` time, but the next tap never waits for it. The controls slide away while you read and come back when you tap the middle or move the mouse.
 - **Highlighting:** the colour sweeps along the line once.
