@@ -45,6 +45,7 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | Book covers | None. A scan of a real early edition, in its true proportions. Never add our own text to it |
 
 - The bookcase in the Library is the one piece of furniture. It has a shelf for each genre. Its wood is mixed from `ink` and `muted`, and each spine takes its colour from the book's own cover (`scripts/spine_colours.mjs`). As you scroll, each shelf slides its books into place once.
+- Reading days are shown as covers, not flames or badges. In the Library, the last seven stand on a small shelf. In Profile, a month is a page of covers. A missed day is simply empty: never red, and never a telling-off.
 - Use only these two classes. Do not add paper photos, torn edges, burns, stains, curled corners or fake leather. They look like a costume, not a good book.
 - Small print details are welcome: a thin double line under a chapter title, a large first letter at the start of a chapter, and page numbers at the bottom: centred on a single page, in the outer corners of an open book.
 - The texture never moves by itself. When a page turns, it moves with the page.

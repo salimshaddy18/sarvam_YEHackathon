@@ -56,6 +56,7 @@ import { ListenButton } from "./ListenButton";
 import { NotesSheet } from "./NotesSheet";
 import { useShelf } from "./shelf";
 import { anchorKey, noMarks, useStored } from "./storage";
+import { useReadingTime } from "./useReadingTime";
 import { VoiceNotes } from "./VoiceNotes";
 import type { BookMood } from "./voices";
 
@@ -467,12 +468,18 @@ export function Reader({
     };
   }, [ready, paragraph, page, slug, username, onDevice]);
 
+  const sendTime = useReadingTime(slug, ready && !onDevice);
+
   // Tell the server on the way out, so the other screens are up to date.
   useEffect(
     () => () => {
-      if (place.current) savePlace(slug, place.current).catch(() => {});
+      const last = place.current;
+      if (last)
+        sendTime()
+          .then(() => savePlace(slug, last))
+          .catch(() => {});
     },
-    [slug],
+    [slug, sendTime],
   );
 
   /* Moving */

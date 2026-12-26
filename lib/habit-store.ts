@@ -1,0 +1,51 @@
+import "server-only";
+import { leastSeconds, type ReadingDay } from "./habit";
+import type { User } from "./session";
+import { getSupabase } from "./supabase/server";
+
+/**
+ * The days they read, the latest first. Null when there is nothing to show:
+ * the local test account has no row in the database, or it cannot be reached.
+ */
+export async function getReadingDays(user: User): Promise<ReadingDay[] | null> {
+  if (!user.id) return null;
+  const supabase = await getSupabase();
+  const { data } = (await supabase
+    ?.from("reading_days")
+    .select("day, book, seconds")
+    .order("day", { ascending: false })
+    .order("seconds", { ascending: false })
+    // A year of two or three books a day.
+    .limit(1000)) ?? { data: null };
+  if (!data) return null;
+
+  const days = new Map<string, { seconds: number; books: string[] }>();
+  for (const { day, book, seconds } of data) {
+    const known = days.get(day) ?? { seconds: 0, books: [] };
+    known.seconds += seconds;
+    known.books.push(book);
+    days.set(day, known);
+  }
+  return [...days]
+    .filter(([, { seconds }]) => seconds >= leastSeconds)
+    .map(([day, { seconds, books }]) => ({
+      day,
+      minutes: Math.floor(seconds / 60),
+      books,
+    }));
+}
+
+/** Adds to today. Returns whether it was saved. */
+export async function addReadingTime(
+  user: User,
+  book: string,
+  seconds: number,
+) {
+  const supabase = user.id ? await getSupabase() : null;
+  if (!supabase) return false;
+  const { error } = await supabase.rpc("add_reading_time", {
+    p_book: book,
+    p_seconds: seconds,
+  });
+  return !error;
+}

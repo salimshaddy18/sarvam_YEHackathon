@@ -55,7 +55,7 @@ export default async function ReaderPage({
     <PageTransition>
       <main className="mx-auto max-w-[960px] px-6">
         <Link
-          href="/profile#readers"
+          href="/profile?tab=friends#readers"
           className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent"
         >
           <ArrowLeft aria-hidden size={20} strokeWidth={1.5} />

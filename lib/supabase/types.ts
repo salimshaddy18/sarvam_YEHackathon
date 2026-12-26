@@ -70,6 +70,12 @@ export type Database = {
         Update: { moment?: string | null; minutes?: number | null };
         Relationships: [];
       };
+      reading_days: {
+        Row: { user_id: string; day: string; book: string; seconds: number };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       reading_progress: {
         Row: {
           user_id: string;
@@ -207,6 +213,11 @@ export type Database = {
           p_text: string;
         };
         Returns: boolean;
+      };
+      /** Adds to today, for the person who is logged in. */
+      add_reading_time: {
+        Args: { p_book: string; p_seconds: number };
+        Returns: undefined;
       };
       /** Returns the text that is saved. */
       save_chapter_summary: {

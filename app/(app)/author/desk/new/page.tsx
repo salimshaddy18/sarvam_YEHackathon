@@ -21,7 +21,7 @@ export default async function PublishPage() {
     <PageTransition>
       <main className="mx-auto max-w-[960px] px-6">
         <Link
-          href={allowed ? "/author/desk" : "/profile"}
+          href={allowed ? "/author/desk" : "/profile?tab=shelf"}
           className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent"
         >
           <ArrowLeft aria-hidden size={20} strokeWidth={1.5} />

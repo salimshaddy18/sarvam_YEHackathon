@@ -202,7 +202,7 @@ export function Friends({
               onChange={(event) => setName(event.target.value)}
               autoCapitalize="none"
               spellCheck={false}
-              className="h-12 min-w-0 flex-1 rounded-control border border-muted bg-surface px-4"
+              className="h-12 min-w-0 flex-1 basis-60 rounded-control border border-muted bg-surface px-4"
             />
             <button className={buttonStyle("quiet")}>{t.sendRequest}</button>
           </form>

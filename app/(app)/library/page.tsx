@@ -4,6 +4,8 @@ import { getAllBooks } from "@/lib/books/library";
 import { genres } from "@/lib/books/shared";
 import { favouritesFirst } from "@/lib/card";
 import { getCard, getName } from "@/lib/card-store";
+import { today } from "@/lib/habit";
+import { getReadingDays } from "@/lib/habit-store";
 import { getProgress } from "@/lib/progress";
 import { requireUser } from "@/lib/session";
 
@@ -12,10 +14,11 @@ export default async function LibraryPage({
 }: PageProps<"/library">) {
   const { q, genre } = await searchParams;
   const user = await requireUser();
-  const [card, name, progress] = await Promise.all([
+  const [card, name, progress, days] = await Promise.all([
     getCard(user),
     getName(user),
     getProgress(user),
+    getReadingDays(user),
   ]);
 
   return (
@@ -26,6 +29,7 @@ export default async function LibraryPage({
           progress={progress}
           name={name}
           genres={favouritesFirst(card.genres)}
+          habit={days && { days, today: today(), goal: card.minutes }}
           initial={{
             search: typeof q === "string" ? q : "",
             genre: genres.find((known) => known === genre) ?? null,

@@ -4,10 +4,13 @@ import { Search, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { flushSync } from "react-dom";
+import { WeekShelf, type Habit } from "@/components/habit/WeekShelf";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
 import { searchable, type Genre } from "@/lib/books/shared";
+import { formatUnit } from "@/lib/card";
+import { runUntil } from "@/lib/habit";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Bookcase } from "./Bookcase";
@@ -33,6 +36,7 @@ export function LibraryBrowser({
   progress,
   name,
   genres,
+  habit,
   initial,
 }: {
   books: Book[];
@@ -40,9 +44,11 @@ export function LibraryBrowser({
   name: string;
   /** Every genre, with the reader's favourites first. */
   genres: Genre[];
+  /** Null for the local test account, which keeps no reading days. */
+  habit: Habit | null;
   initial: Filter;
 }) {
-  const { messages } = useI18n();
+  const { language, messages } = useI18n();
   const t = messages.library;
   const [filter, setFilter] = useState(initial);
   // A book can be on the page more than once. The copy you tap is the one that
@@ -68,6 +74,9 @@ export function LibraryBrowser({
   }
 
   const query = toQuery(filter);
+  const run = habit
+    ? runUntil(habit.today, new Set(habit.days.map(({ day }) => day)))
+    : 0;
   const words = searchable(filter.search).split(/\s+/).filter(Boolean);
   const found = books.filter(
     (book) =>
@@ -82,7 +91,22 @@ export function LibraryBrowser({
     <>
       <div className="pt-4 text-center lg:flex lg:items-end lg:justify-between lg:gap-8 lg:text-left">
         <div>
-          <p className="text-muted">{fill(t.welcome, { name })}</p>
+          <p className="text-muted">
+            {fill(t.welcome, { name })}
+            {run > 0 && !query && (
+              <>
+                {" · "}
+                <a
+                  href="#week"
+                  className="-my-3 inline-block py-3 font-medium text-accent"
+                >
+                  {fill(messages.habit.run, {
+                    days: formatUnit(run, "day", language),
+                  })}
+                </a>
+              </>
+            )}
+          </p>
           <h1 className="font-serif text-title font-medium text-balance">
             {t.title}
           </h1>
@@ -172,6 +196,11 @@ export function LibraryBrowser({
               onTake={take}
             />
           </div>
+          {habit && (
+            <div className="mt-12">
+              <WeekShelf {...habit} books={books} />
+            </div>
+          )}
           {reading.length > 0 && (
             <section aria-labelledby="continue" className="mt-12">
               <h2 id="continue" className="font-serif text-section font-medium">

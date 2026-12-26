@@ -12,7 +12,6 @@ import { firstLine, formatUnit, pickBooks, titleOf } from "@/lib/card";
 import { getCard, getName } from "@/lib/card-store";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
-import { getProgress } from "@/lib/progress";
 import type { User } from "@/lib/session";
 import { ReaderBook } from "./ReaderBook";
 
@@ -43,14 +42,19 @@ function Row({
   );
 }
 
-/** The top of the profile: the reader as a book, and the books around them. */
-export async function CardSection({ user }: { user: User }) {
-  const [card, name, language, messages, progress] = await Promise.all([
+type Props = {
+  user: User;
+  /** The last page read in each book, by slug. */
+  progress: Record<string, number>;
+};
+
+/** The reader as a book, their numbers, and the opening line they chose. */
+export async function CardSection({ user, progress }: Props) {
+  const [card, name, language, messages] = await Promise.all([
     getCard(user),
     getName(user),
     getLanguage(),
     getMessages(),
-    getProgress(user),
   ]);
   const { auth, card: t } = messages;
   const books = await getAllBooks();
@@ -71,10 +75,6 @@ export async function CardSection({ user }: { user: User }) {
   ] as const;
 
   const caught = books.find((book) => book.slug === card.openingBook);
-  const unopened = books.filter(
-    (book) => !progress[book.slug] && book !== caught,
-  );
-  const picks = pickBooks(unopened, card.genres).slice(0, 6);
 
   const since =
     user.since &&
@@ -170,27 +170,6 @@ export async function CardSection({ user }: { user: User }) {
         </dl>
       )}
 
-      <Row
-        id="reading"
-        title={t.reading}
-        books={reading}
-        note={(book) => {
-          const place = fill(messages.book.progress, {
-            page: progress[book.slug],
-            pages: book.pages,
-          });
-          return (
-            <>
-              <p className="mb-2 text-muted">{place}</p>
-              <ProgressBar
-                value={progress[book.slug] / book.pages}
-                label={place}
-              />
-            </>
-          );
-        }}
-      />
-
       {caught && (
         <section
           aria-labelledby="caught"
@@ -229,6 +208,57 @@ export async function CardSection({ user }: { user: User }) {
           </Link>
         </section>
       )}
+    </>
+  );
+}
+
+/** The books they are reading now, and what to read next. */
+export async function ReadingRows({ user, progress }: Props) {
+  const [card, language, messages, books] = await Promise.all([
+    getCard(user),
+    getLanguage(),
+    getMessages(),
+    getAllBooks(),
+  ]);
+  const { card: t, reading: words } = messages;
+  const reading = books.filter(
+    (book) => progress[book.slug] && progress[book.slug] < book.pages,
+  );
+  const unopened = books.filter(
+    (book) => !progress[book.slug] && book.slug !== card.openingBook,
+  );
+  const picks = pickBooks(unopened, card.genres).slice(0, 6);
+
+  return (
+    <>
+      {reading.length === 0 && (
+        <Section id="reading" title={t.reading}>
+          <p className="mb-4 text-muted">{words.empty}</p>
+          <Link href="/library" className={buttonStyle("quiet")}>
+            {words.emptyAction}
+          </Link>
+        </Section>
+      )}
+      <Row
+        id="reading"
+        title={t.reading}
+        books={reading}
+        note={(book) => {
+          const place = fill(messages.book.progress, {
+            page: progress[book.slug],
+            pages: book.pages,
+          });
+          return (
+            <>
+              <p className="mb-2 text-muted">{place}</p>
+              <ProgressBar
+                value={progress[book.slug] / book.pages}
+                label={place}
+              />
+            </>
+          );
+        }}
+      />
 
       <Row
         id="picks"
