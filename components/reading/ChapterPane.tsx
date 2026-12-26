@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { BookText, ChapterText } from "@/lib/books/text";
+import type { Language } from "@/lib/i18n/languages";
 import styles from "./reader.module.css";
 import { sentences } from "./speech";
 
@@ -41,10 +42,13 @@ function lines(number: number, text: string, marks: LineMarks) {
 export const ChapterPane = memo(function ChapterPane({
   chapter,
   info,
+  language,
   marks,
 }: {
   chapter: ChapterText;
   info: BookText["chapters"][number];
+  /** The language the book is written in. */
+  language: Language;
   marks: LineMarks;
 }) {
   const [label, ...name] = info.title.split(" · ");
@@ -53,7 +57,7 @@ export const ChapterPane = memo(function ChapterPane({
   );
 
   return (
-    <div className="book-columns" lang="en">
+    <div className="book-columns" lang={language}>
       <header className="mb-8 break-inside-avoid pt-8 text-center lg:pt-12">
         {info.part && <p className="mb-4 text-sm text-muted">{info.part}</p>}
         {name.length > 0 && (

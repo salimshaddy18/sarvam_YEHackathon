@@ -44,7 +44,7 @@ export function OpeningBook({
         >
           <div className="paper page absolute inset-0 rounded-r-cover border border-line px-6 py-8 text-center">
             <p
-              lang="en"
+              lang={book.textLanguage}
               className="font-serif text-base font-medium text-balance"
             >
               {book.originalTitle}
@@ -54,7 +54,7 @@ export function OpeningBook({
               className="mx-auto mt-2 w-12 border-t-[3px] border-double border-muted"
             />
             <p
-              lang="en"
+              lang={book.textLanguage}
               className="mt-4 text-left font-serif text-base first-letter:float-left first-letter:pr-2 first-letter:text-[48px] first-letter:leading-[44px] first-letter:text-accent lg:mt-6 lg:text-[18px] lg:leading-[28px]"
             >
               {book.opening}
@@ -73,13 +73,15 @@ export function OpeningBook({
             </span>
             <span className="absolute inset-0 block rotate-y-180 overflow-hidden rounded-l-cover border border-line bg-surface p-3 backface-hidden">
               <span className="relative block h-full">
-                <Image
-                  src={`/paintings/${book.slug}.jpg`}
-                  alt=""
-                  fill
-                  sizes="280px"
-                  className="object-cover"
-                />
+                {book.classic && (
+                  <Image
+                    src={`/paintings/${book.slug}.jpg`}
+                    alt=""
+                    fill
+                    sizes="280px"
+                    className="object-cover"
+                  />
+                )}
                 <span className="absolute inset-x-6 bottom-6 bg-surface px-4 py-3 text-center">
                   {card.made && (
                     <EmblemArt

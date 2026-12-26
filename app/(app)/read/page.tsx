@@ -4,9 +4,9 @@ import { CoverMorph } from "@/components/library/CoverMorph";
 import { buttonStyle } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { getBooks } from "@/lib/books";
+import { getAllBooks } from "@/lib/books/library";
 import { fill } from "@/lib/i18n/languages";
-import { getLanguage, getMessages } from "@/lib/i18n/server";
+import { getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
 import { requireUser } from "@/lib/session";
 
@@ -14,7 +14,7 @@ import { requireUser } from "@/lib/session";
 export default async function ReadingPage() {
   const user = await requireUser();
   const messages = await getMessages();
-  const books = getBooks(await getLanguage(), messages);
+  const books = await getAllBooks();
   const progress = await getProgress(user);
   const done = books.filter((book) => (progress[book.slug] ?? 0) >= book.pages);
   const open = Object.entries(progress).flatMap(

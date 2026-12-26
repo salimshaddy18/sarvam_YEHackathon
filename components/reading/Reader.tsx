@@ -26,7 +26,7 @@ import { buttonStyle } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import type { BookText, ChapterText } from "@/lib/books/text";
 import { useI18n } from "@/lib/i18n/client";
-import { fill } from "@/lib/i18n/languages";
+import { fill, type Language } from "@/lib/i18n/languages";
 import {
   oneYear,
   placesCookie,
@@ -100,6 +100,7 @@ function anchorOf(key: string) {
 export function Reader({
   slug,
   title,
+  language,
   username,
   onDevice,
   chapters,
@@ -111,6 +112,8 @@ export function Reader({
 }: {
   slug: string;
   title: string;
+  /** The language the book is written in. */
+  language: Language;
   username: string;
   /** The test account has no row in the database, so a cookie keeps its place. */
   onDevice: boolean;
@@ -693,6 +696,7 @@ export function Reader({
                     <ChapterPane
                       chapter={texts[index]}
                       info={chapters[index]}
+                      language={language}
                       marks={lineMarks}
                     />
                   </div>
@@ -849,6 +853,7 @@ export function Reader({
       >
         <PageSlider
           chapters={chapters}
+          language={language}
           pages={pages}
           page={page}
           onPick={(picked) => goTo(pages[picked - 1])}
@@ -883,7 +888,7 @@ export function Reader({
         title={t.contents}
         closeLabel={t.closeSheet}
       >
-        <ol lang="en" className="font-serif">
+        <ol lang={language} className="font-serif">
           {chapters.map((entry, index) => (
             <li key={index}>
               {entry.part && entry.part !== chapters[index - 1]?.part && (
@@ -992,6 +997,7 @@ export function Reader({
           <LineSheet
             key={line.key}
             quote={line.quote}
+            bookLanguage={language}
             highlighted={marks.highlights.includes(line.key)}
             comments={comments.filter(
               (comment) => anchorKey(comment) === line.key,

@@ -2,22 +2,33 @@ import { ArrowLeft, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getAuthor } from "@/components/author/AuthorNote";
+import { BookReviews } from "@/components/author/BookReviews";
+import { LineNotes } from "@/components/author/LineNotes";
+import { Rating } from "@/components/author/Rating";
 import { OpeningBook } from "@/components/library/OpeningBook";
 import { Shelf } from "@/components/library/Shelf";
 import { buttonStyle } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { formatMinutes, getBooks } from "@/lib/books";
+import { formatMinutes } from "@/lib/books";
+import { getLineNotes, getReviews } from "@/lib/books/feedback";
+import { getAllBooks } from "@/lib/books/library";
+import { averageOf } from "@/lib/books/shared";
 import { getCard, getName } from "@/lib/card-store";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
 import { requireUser } from "@/lib/session";
 
+/** The two sides of the page on wide screens. */
+const left = "lg:float-left lg:clear-left lg:w-[560px]";
+const right = "lg:float-right lg:clear-right lg:w-[calc(100%-608px)]";
+
 async function findBook(slug: string) {
   const language = await getLanguage();
   const messages = await getMessages();
-  const books = getBooks(language, messages);
+  const books = await getAllBooks();
   const book = books.find((candidate) => candidate.slug === slug);
   if (!book) notFound();
   return { book, books, language, messages };
@@ -39,8 +50,19 @@ export default async function BookPage({
   const user = await requireUser();
   const { book, books, language, messages } = await findBook(slug);
   const t = messages.book;
+  const about = messages.author;
+  const { classic } = book;
 
-  const page = Math.min((await getProgress(user))[slug] ?? 0, book.pages);
+  const [progress, author, reviews, notes] = await Promise.all([
+    getProgress(user),
+    getAuthor(book.authorSlug, language),
+    getReviews([book]),
+    getLineNotes([slug], 20),
+  ]);
+  const average = averageOf(reviews ?? []);
+  const isMine = user.id === book.authorSlug;
+
+  const page = Math.min(progress[slug] ?? 0, book.pages);
   const finished = page === book.pages;
   const place = finished
     ? t.finished
@@ -59,10 +81,21 @@ export default async function BookPage({
     [t.pages, number.format(book.pages)],
     [t.time, formatMinutes(book.minutes, language)],
     ...(book.year ? [[t.published, String(book.year)]] : []),
-    [t.textLanguage, t.english],
+    [
+      t.textLanguage,
+      new Intl.DisplayNames(language, { type: "language" }).of(
+        book.textLanguage,
+      )!,
+    ],
   ];
+  const byAuthor = books.filter(
+    (other) => other.slug !== slug && other.authorSlug === book.authorSlug,
+  );
   const more = books.filter(
-    (other) => other.slug !== slug && other.genres.includes(book.genres[0]),
+    (other) =>
+      other.slug !== slug &&
+      other.authorSlug !== book.authorSlug &&
+      other.genres.includes(book.genres[0]),
   );
 
   return (
@@ -82,43 +115,71 @@ export default async function BookPage({
           {t.back}
         </Link>
 
-        <div className="mt-4 grid gap-8 lg:mt-8 lg:grid-cols-[560px_1fr] lg:gap-12">
-          <div>
+        {/* Floats let each side flow at its own height, so a short one leaves no
+            hole. The order stays right for phones and screen readers. */}
+        <div className="mt-4 flow-root lg:mt-8">
+          <div className={left}>
             <OpeningBook
               key={slug}
               book={book}
               owner={await getName(user)}
               card={await getCard(user)}
             />
-            <p className="mt-4 text-center text-sm text-muted">
-              <a
-                href={book.cover.url}
-                className="underline decoration-line underline-offset-4 hover:decoration-muted"
-              >
-                {fill(
-                  book.cover.kind === "cover" ? t.originalCover : t.titlePage,
-                  { year: book.cover.year },
-                )}
-              </a>
-            </p>
-            <p className="mt-1 text-center text-sm text-muted">
-              <a
-                href={book.art.url}
-                className="underline decoration-line underline-offset-4 hover:decoration-muted"
-              >
-                {fill(t.painting, {
-                  title: book.art.title,
-                  artist: book.art.artist,
-                })}
-              </a>
-            </p>
+            {classic && (
+              <>
+                <p className="mt-4 text-center text-sm text-muted">
+                  <a
+                    href={classic.cover.url}
+                    className="underline decoration-line underline-offset-4 hover:decoration-muted"
+                  >
+                    {fill(
+                      classic.cover.kind === "cover"
+                        ? t.originalCover
+                        : t.titlePage,
+                      { year: classic.cover.year },
+                    )}
+                  </a>
+                </p>
+                <p className="mt-1 text-center text-sm text-muted">
+                  <a
+                    href={classic.art.url}
+                    className="underline decoration-line underline-offset-4 hover:decoration-muted"
+                  >
+                    {fill(t.painting, {
+                      title: classic.art.title,
+                      artist: classic.art.artist,
+                    })}
+                  </a>
+                </p>
+              </>
+            )}
           </div>
 
-          <div>
+          <div className={`mt-8 lg:mt-0 ${right}`}>
             <h1 className="font-serif text-title font-medium text-balance">
               {book.title}
             </h1>
-            <p className="mt-1 text-muted">{book.author}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-6">
+              <Link
+                href={`/author/${book.authorSlug}`}
+                prefetch
+                className="inline-flex min-h-11 min-w-0 items-center text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
+              >
+                {book.author}
+              </Link>
+              {average !== null && (
+                <a
+                  href="#reviews"
+                  className="inline-flex min-h-11 items-center"
+                >
+                  <Rating
+                    value={average}
+                    outOf={about.outOf}
+                    language={language}
+                  />
+                </a>
+              )}
+            </p>
             <ul aria-label={t.genre} className="mt-4 flex flex-wrap gap-2">
               {book.genres.map((name) => (
                 <li key={name}>
@@ -147,19 +208,21 @@ export default async function BookPage({
               >
                 {finished ? t.again : page > 0 ? t.continue : t.start}
               </Link>
-              <a
-                href={`/downloads/${slug}.epub`}
-                download={`${book.originalTitle}.epub`}
-                className={`group gap-2 ${buttonStyle("quiet")}`}
-              >
-                <Download
-                  aria-hidden
-                  size={20}
-                  strokeWidth={1.5}
-                  className="transition-transform duration-(--base) ease-glide group-hover:translate-y-0.5"
-                />
-                {t.download}
-              </a>
+              {classic && (
+                <a
+                  href={`/downloads/${slug}.epub`}
+                  download={`${book.originalTitle}.epub`}
+                  className={`group gap-2 ${buttonStyle("quiet")}`}
+                >
+                  <Download
+                    aria-hidden
+                    size={20}
+                    strokeWidth={1.5}
+                    className="transition-transform duration-(--base) ease-glide group-hover:translate-y-0.5"
+                  />
+                  {t.download}
+                </a>
+              )}
             </div>
 
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-6">
@@ -172,17 +235,101 @@ export default async function BookPage({
                 </div>
               ))}
             </dl>
-            <p className="mt-6 text-sm text-muted">
-              <a
-                href={book.sourceUrl}
-                className="underline decoration-line underline-offset-4 hover:decoration-muted"
-              >
-                {t.source}
-              </a>
-            </p>
+            {classic && (
+              <p className="mt-6 text-sm text-muted">
+                <a
+                  href={classic.sourceUrl}
+                  className="underline decoration-line underline-offset-4 hover:decoration-muted"
+                >
+                  {t.source}
+                </a>
+              </p>
+            )}
           </div>
+
+          <section
+            aria-labelledby="author"
+            className={`mt-12 border-t border-line pt-8 ${left}`}
+          >
+            <h2 id="author" className="font-serif text-section font-medium">
+              {about.about}
+            </h2>
+            <p className="mt-2 font-medium break-words">{book.author}</p>
+            {author?.years && (
+              <p className="text-sm text-muted">{author.years}</p>
+            )}
+            <p className="mt-2 line-clamp-6 font-serif text-book break-words">
+              {author?.about || fill(about.noAbout, { name: book.author })}
+            </p>
+            <Link
+              href={
+                isMine
+                  ? `/author/desk?book=${slug}`
+                  : `/author/${book.authorSlug}`
+              }
+              prefetch
+              className={`mt-4 ${buttonStyle("quiet")}`}
+            >
+              {isMine
+                ? about.openDesk
+                : fill(about.more, { name: book.author })}
+            </Link>
+          </section>
+          <div className={`mt-12 border-t border-line pt-8 ${right}`}>
+            <BookReviews
+              slug={slug}
+              username={user.username}
+              userId={user.id}
+              others={
+                reviews && reviews.filter((review) => review.by.id !== user.id)
+              }
+              mine={isMine}
+            />
+          </div>
+
+          <section
+            aria-labelledby="lines"
+            className={`mt-12 border-t border-line pt-8 ${left}`}
+          >
+            <h2 id="lines" className="font-serif text-section font-medium">
+              {about.lines}
+            </h2>
+            {notes === null ? (
+              <p role="alert" className="mt-2 text-danger">
+                {about.failed}
+              </p>
+            ) : notes.length === 0 ? (
+              <p className="mt-2 text-muted">
+                {isMine ? about.noFeedback : about.noLines}
+              </p>
+            ) : (
+              <>
+                <p className="mt-2 text-muted">{about.linesHint}</p>
+                <details>
+                  <summary className="min-h-11 cursor-pointer content-center font-medium text-accent">
+                    {about.showLines} ({number.format(notes.length)})
+                  </summary>
+                  <LineNotes
+                    notes={notes}
+                    books={{ [slug]: book }}
+                    t={about}
+                    language={language}
+                  />
+                </details>
+              </>
+            )}
+          </section>
         </div>
 
+        {byAuthor.length > 0 && (
+          <div className="mt-16">
+            <Shelf
+              title={fill(about.moreBooks, { name: book.author })}
+              books={byAuthor}
+              still
+            />
+          </div>
+        )}
         {more.length > 0 && (
           <div className="mt-16">
             <Shelf title={t.more} books={more} still />

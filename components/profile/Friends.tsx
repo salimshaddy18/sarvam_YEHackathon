@@ -6,6 +6,7 @@ import { useStored } from "@/components/reading/storage";
 import { buttonStyle } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
+import { Section } from "./Section";
 
 type Visibility = "public" | "friends";
 type Friend = {
@@ -86,16 +87,17 @@ export function Friends({
   }, [t]);
 
   useEffect(() => {
-    if (!onDevice) load().then((result) => {
-      if (result === "missing") setMissing(true);
-      else if (result) setRemote(result);
-      else setStatus({ message: t.friendsFailed, failed: true });
-    });
+    if (!onDevice)
+      load().then((result) => {
+        if (result === "missing") setMissing(true);
+        else if (result) setRemote(result);
+        else setStatus({ message: t.friendsFailed, failed: true });
+      });
   }, [onDevice, t]);
 
   if (!social)
     return (
-      <div aria-hidden={!status.message} className="mt-8">
+      <div aria-hidden={!status.message} className="py-8">
         {status.message ? (
           <p role="alert" className="text-danger">
             {status.message}
@@ -172,7 +174,8 @@ export function Friends({
     const { error } = await supabase
       .from("friendships")
       .insert({ addressee: data.id });
-    if (error) return fail(error.code === "23505" ? t.already : t.friendsFailed);
+    if (error)
+      return fail(error.code === "23505" ? t.already : t.friendsFailed);
     setName("");
     setStatus({ message: t.requestSent, failed: false });
     await refresh();
@@ -183,32 +186,10 @@ export function Friends({
 
   return (
     <>
-      <fieldset className="mt-8">
-        <legend className="text-sm font-medium">{t.visibility}</legend>
-        <div className="mt-1 grid grid-cols-2 gap-2">
-          {(["friends", "public"] as const).map((value) => (
-            <label
-              key={value}
-              className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-line px-4 has-checked:border-accent"
-            >
-              <input
-                type="radio"
-                name="visibility"
-                checked={social.visibility === value}
-                onChange={() => setVisibility(value)}
-                className="size-4 accent-accent"
-              />
-              {value === "friends" ? t.friendsOnly : t.public}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <section className="mt-8">
-        <h2 className="font-serif text-section font-medium">{t.friends}</h2>
+      <Section id="friends" title={t.friends}>
         {!local && (
           <form
-            className="mt-2 flex flex-wrap gap-2"
+            className="mb-2 flex flex-wrap gap-2"
             onSubmit={(event) => {
               event.preventDefault();
               ask();
@@ -228,14 +209,14 @@ export function Friends({
         )}
         <p
           role="status"
-          className={`text-sm ${status.failed ? "text-danger" : "text-muted"}`}
+          className={`text-sm not-empty:mb-4 ${status.failed ? "text-danger" : "text-muted"}`}
         >
           {status.message}
         </p>
         {social.friends.length === 0 ? (
-          <p className="mt-2 text-muted">{t.noFriends}</p>
+          <p className="text-muted">{t.noFriends}</p>
         ) : (
-          <ul className="mt-2 divide-y divide-line">
+          <ul className="-mt-4 divide-y divide-line">
             {social.friends.map((friend) => (
               <li
                 key={friend.id}
@@ -269,7 +250,29 @@ export function Friends({
             ))}
           </ul>
         )}
-      </section>
+      </Section>
+
+      <Section id="visibility" title={t.visibility}>
+        <fieldset aria-labelledby="visibility">
+          <div className="grid grid-cols-2 gap-2">
+            {(["friends", "public"] as const).map((value) => (
+              <label
+                key={value}
+                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-line px-4 has-checked:border-accent"
+              >
+                <input
+                  type="radio"
+                  name="visibility"
+                  checked={social.visibility === value}
+                  onChange={() => setVisibility(value)}
+                  className="size-4 accent-accent"
+                />
+                {value === "friends" ? t.friendsOnly : t.public}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </Section>
     </>
   );
 }

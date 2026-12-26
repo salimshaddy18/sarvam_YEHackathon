@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Reader } from "@/components/reading/Reader";
-import { getBooks } from "@/lib/books";
+import { getAllBooks } from "@/lib/books/library";
 import { getBookText, getChapter } from "@/lib/books/text";
-import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { getPlaces } from "@/lib/progress";
 import { parseSettings, settingsCookie } from "@/lib/reader-settings";
 import { requireUser } from "@/lib/session";
 
 async function findBook(slug: string) {
-  const books = getBooks(await getLanguage(), await getMessages());
+  const books = await getAllBooks();
   return books.find((book) => book.slug === slug) ?? notFound();
 }
 
@@ -45,6 +44,7 @@ export default async function ReaderPage({
     <Reader
       slug={slug}
       title={book.title}
+      language={book.textLanguage}
       username={user.username}
       onDevice={user.id === null}
       chapters={text.chapters}

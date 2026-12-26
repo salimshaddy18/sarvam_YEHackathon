@@ -9,6 +9,7 @@ import { useTranslation } from "./useTranslation";
 
 type Props = {
   quote: string;
+  bookLanguage: Language;
   highlighted: boolean;
   comments: Comment[];
   onHighlight: () => void;
@@ -21,6 +22,7 @@ type Props = {
 /** What you can do with one line of the book. */
 export function LineSheet({
   quote,
+  bookLanguage,
   highlighted,
   comments,
   onHighlight,
@@ -32,16 +34,20 @@ export function LineSheet({
   const t = messages.marks;
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
-  // The books are in English, so someone reading in English most likely wants Hindi.
+  // Never offer the book's own language first. English readers most likely want Hindi.
   const [language, setLanguage] = useState<Language>(
-    appLanguage === "en" ? "hi" : appLanguage,
+    appLanguage !== bookLanguage
+      ? appLanguage
+      : bookLanguage === "en"
+        ? "hi"
+        : "en",
   );
   const translation = useTranslation();
 
   return (
     <>
       <blockquote
-        lang="en"
+        lang={bookLanguage}
         className="border-l-2 border-line pl-4 font-serif text-muted"
       >
         {quote}

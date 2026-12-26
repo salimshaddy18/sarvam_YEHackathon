@@ -11,9 +11,21 @@ export const genres = [
 ] as const;
 export type Genre = (typeof genres)[number];
 
+/** Books that authors publish here. The database checks for the same prefix. */
+export const isOwnBook = (slug: string) => slug.startsWith("own-");
+
+/** The longest book we accept, in characters. */
+export const longestText = 600_000;
+
 /** Makes "Brontë" match "bronte", and फ़ match फ. */
 export const searchable = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[\u0300-\u036f\u093c]/g, "")
     .toLowerCase();
+
+/** Null when nobody has rated it yet. */
+export const averageOf = (reviews: { rating: number }[]) =>
+  reviews.length === 0
+    ? null
+    : reviews.reduce((sum, { rating }) => sum + rating, 0) / reviews.length;

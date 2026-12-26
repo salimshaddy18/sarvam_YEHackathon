@@ -7,6 +7,10 @@
     "words": 101965,
     "pages": 442
   },
+  "around-the-world": {
+    "words": 62185,
+    "pages": 282
+  },
   "christmas-carol": {
     "words": 28398,
     "pages": 121
@@ -19,6 +23,10 @@
     "words": 160038,
     "pages": 699
   },
+  "emma": {
+    "words": 157320,
+    "pages": 681
+  },
   "frankenstein": {
     "words": 74919,
     "pages": 353
@@ -27,21 +35,41 @@
     "words": 12034,
     "pages": 107
   },
+  "great-expectations": {
+    "words": 184218,
+    "pages": 822
+  },
   "home-and-the-world": {
     "words": 67225,
     "pages": 285
+  },
+  "hound-of-the-baskervilles": {
+    "words": 59018,
+    "pages": 247
   },
   "hungry-stones": {
     "words": 48202,
     "pages": 210
   },
+  "invisible-man": {
+    "words": 48162,
+    "pages": 222
+  },
   "jane-eyre": {
     "words": 184227,
     "pages": 810
   },
+  "jekyll-and-hyde": {
+    "words": 25530,
+    "pages": 108
+  },
   "jungle-book": {
     "words": 50746,
     "pages": 220
+  },
+  "looking-glass": {
+    "words": 29077,
+    "pages": 121
   },
   "moby-dick": {
     "words": 207781,
@@ -66,6 +94,10 @@
   "sherlock-holmes": {
     "words": 104351,
     "pages": 460
+  },
+  "tale-of-two-cities": {
+    "words": 135425,
+    "pages": 588
   },
   "the-prophet": {
     "words": 12282,

@@ -75,6 +75,49 @@ export const books: BookData[] = [
     }
   },
   {
+    "slug": "emma",
+    "gutenberg": 158,
+    "year": 1815,
+    "genres": [
+      "classics"
+    ],
+    "cover": {
+      "kind": "titlePage",
+      "year": 1816,
+      "width": 541,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:EmmaTitlePage.jpg"
+    },
+    "opening": "Emma Woodhouse, handsome, clever, and rich, with a comfortable home and happy disposition, seemed to unite some of the best blessings of existence",
+    "art": {
+      "title": "Wivenhoe Park, Essex",
+      "artist": "John Constable",
+      "url": "https://commons.wikimedia.org/wiki/File:John_Constable_-_Wivenhoe_Park,_Essex_-_Google_Art_Project.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Emma",
+        "author": "Jane Austen",
+        "blurb": "Emma Woodhouse is sure she knows who everyone in the village should marry. She is wrong about all of them, and most of all about herself."
+      },
+      "hi": {
+        "title": "एमा",
+        "author": "जेन ऑस्टेन",
+        "blurb": "एमा को पूरा यक़ीन है कि गाँव में किसकी शादी किससे होनी चाहिए, यह उसे पता है। वह सबके बारे में ग़लत निकलती है, और सबसे ज़्यादा अपने बारे में।"
+      },
+      "mr": {
+        "title": "एमा",
+        "author": "जेन ऑस्टेन",
+        "blurb": "गावात कुणाचं लग्न कुणाशी व्हावं हे आपल्याला नक्की कळतं, असं एमाला वाटतं. तिचे सगळेच अंदाज चुकतात, आणि सर्वांत जास्त स्वतःबद्दलचा."
+      },
+      "ta": {
+        "title": "எம்மா",
+        "author": "ஜேன் ஆஸ்டின்",
+        "blurb": "ஊரில் யார் யாரைத் திருமணம் செய்ய வேண்டும் என்று தனக்குத் தெரியும் என எம்மா நம்புகிறாள். எல்லோரைப் பற்றியும் அவள் கணிப்பு தவறுகிறது, தன்னைப் பற்றித்தான் மிக அதிகமாக."
+      }
+    }
+  },
+  {
     "slug": "jane-eyre",
     "gutenberg": 1260,
     "year": 1847,
@@ -249,6 +292,96 @@ export const books: BookData[] = [
     }
   },
   {
+    "slug": "great-expectations",
+    "gutenberg": 1400,
+    "year": 1861,
+    "genres": [
+      "classics"
+    ],
+    "cover": {
+      "kind": "titlePage",
+      "year": 1861,
+      "width": 580,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Greatexpectations_vol1.jpg"
+    },
+    "opening": "My father’s family name being Pirrip, and my Christian name Philip, my infant tongue could make of both names nothing longer or more explicit than Pip.",
+    "art": {
+      "title": "Sunset over the Marshes",
+      "artist": "Martin Johnson Heade",
+      "url": "https://commons.wikimedia.org/wiki/File:MJ_Heade_Sunset_Over_the_Marshes_1890-1904.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Great Expectations",
+        "author": "Charles Dickens",
+        "blurb": "A poor boy helps a runaway convict on the marshes. Years later a stranger’s fortune makes him a gentleman, and he is sure he knows who sent it."
+      },
+      "hi": {
+        "title": "ग्रेट एक्सपेक्टेशंस",
+        "author": "चार्ल्स डिकेंस",
+        "blurb": "एक ग़रीब लड़का दलदल में एक भागे हुए क़ैदी की मदद करता है। बरसों बाद किसी अनजान की दौलत उसे बड़ा आदमी बना देती है, और उसे लगता है कि वह जानता है यह किसने भेजी।"
+      },
+      "mr": {
+        "title": "ग्रेट एक्स्पेक्टेशन्स",
+        "author": "चार्ल्स डिकन्स",
+        "blurb": "एक गरीब मुलगा दलदलीत एका पळालेल्या कैद्याला मदत करतो. अनेक वर्षांनी कुणा अनोळखी माणसाच्या पैशामुळे तो मोठा माणूस होतो, आणि तो पैसा कुणी पाठवला हे आपल्याला माहीत आहे असं त्याला वाटतं."
+      },
+      "ta": {
+        "title": "கிரேட் எக்ஸ்பெக்டேஷன்ஸ்",
+        "author": "சார்லஸ் டிக்கன்ஸ்",
+        "blurb": "சதுப்பு நிலத்தில் தப்பி ஓடிய ஒரு கைதிக்கு ஓர் ஏழைச் சிறுவன் உதவுகிறான். பல ஆண்டுகள் கழித்து யாரோ தந்த செல்வம் அவனைப் பெரிய மனிதனாக்குகிறது. அதை அனுப்பியது யார் என்று தனக்குத் தெரியும் என நினைக்கிறான்."
+      }
+    },
+    "aliases": [
+      "Pip",
+      "Miss Havisham"
+    ]
+  },
+  {
+    "slug": "tale-of-two-cities",
+    "gutenberg": 98,
+    "year": 1859,
+    "genres": [
+      "classics"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1859,
+      "width": 526,
+      "height": 784,
+      "url": "https://www.gutenberg.org/ebooks/98"
+    },
+    "opening": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness",
+    "art": {
+      "title": "The Bastille in the First Days of its Demolition",
+      "artist": "Hubert Robert",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Bastille_in_the_first_days_of_its_demolition,_by_Hubert_Robert_(cropped).jpg"
+    },
+    "text": {
+      "en": {
+        "title": "A Tale of Two Cities",
+        "author": "Charles Dickens",
+        "blurb": "London is quiet and Paris is about to explode. Two men who look alike love the same woman, and the guillotine is waiting for one of them."
+      },
+      "hi": {
+        "title": "अ टेल ऑफ़ टू सिटीज़",
+        "author": "चार्ल्स डिकेंस",
+        "blurb": "लंदन शांत है और पेरिस में क्रांति भड़कने वाली है। एक जैसी शक्ल वाले दो आदमी एक ही औरत से प्यार करते हैं, और गिलोटिन उनमें से एक का इंतज़ार कर रही है।"
+      },
+      "mr": {
+        "title": "अ टेल ऑफ टू सिटीज",
+        "author": "चार्ल्स डिकन्स",
+        "blurb": "लंडन शांत आहे आणि पॅरिसमध्ये क्रांती पेटणार आहे. सारख्या चेहऱ्याची दोन माणसं एकाच स्त्रीवर प्रेम करतात, आणि गिलोटिन त्यांच्यापैकी एकाची वाट बघतंय."
+      },
+      "ta": {
+        "title": "எ டேல் ஆஃப் டூ சிட்டீஸ்",
+        "author": "சார்லஸ் டிக்கன்ஸ்",
+        "blurb": "லண்டன் அமைதியாக இருக்கிறது, பாரிஸில் புரட்சி வெடிக்கப் போகிறது. ஒரே முகச் சாயல் கொண்ட இருவர் ஒரே பெண்ணைக் காதலிக்கிறார்கள். அவர்களில் ஒருவருக்காகக் கில்லட்டின் காத்திருக்கிறது."
+      }
+    }
+  },
+  {
     "slug": "sherlock-holmes",
     "gutenberg": 1661,
     "year": 1892,
@@ -290,6 +423,55 @@ export const books: BookData[] = [
         "blurb": "பன்னிரண்டு வழக்குகள், ஓர் அசாத்திய மூளை. செந்நிற முடிக்காரர்களின் சங்கம், உயிரைப் பறிக்கும் புள்ளிப் பட்டை, ஹோம்ஸையே வென்ற ஒரே பெண்."
       }
     }
+  },
+  {
+    "slug": "hound-of-the-baskervilles",
+    "gutenberg": 2852,
+    "year": 1902,
+    "genres": [
+      "mystery"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1902,
+      "width": 443,
+      "height": 698,
+      "url": "https://www.gutenberg.org/ebooks/2852"
+    },
+    "opening": "Mr. Sherlock Holmes, who was usually very late in the mornings, save upon those not infrequent occasions when he was up all night, was seated at the breakfast table.",
+    "art": {
+      "title": "At the Park Gate",
+      "artist": "John Atkinson Grimshaw",
+      "url": "https://commons.wikimedia.org/wiki/File:John_Atkinson_Grimshaw,_At_The_Park_Gate,_1878.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Hound of the Baskervilles",
+        "author": "Arthur Conan Doyle",
+        "blurb": "A family curse, a lonely moor and the footprints of a gigantic hound. Holmes does not believe in ghosts, but something out there is killing."
+      },
+      "hi": {
+        "title": "द हाउंड ऑफ़ द बास्करविल्स",
+        "author": "आर्थर कॉनन डॉयल",
+        "blurb": "एक ख़ानदानी श्राप, एक सुनसान बंजर इलाक़ा और एक विशाल शिकारी कुत्ते के पंजों के निशान। होम्स भूतों को नहीं मानते, पर वहाँ कुछ तो है जो जान ले रहा है।"
+      },
+      "mr": {
+        "title": "द हाउंड ऑफ द बास्करव्हिल्स",
+        "author": "आर्थर कॉनन डॉयल",
+        "blurb": "एका घराण्याला लागलेला शाप, निर्जन माळरान आणि एका अवाढव्य कुत्र्याच्या पावलांचे ठसे. होम्सचा भुतांवर विश्वास नाही, पण तिथे काहीतरी आहे जे जीव घेतंय."
+      },
+      "ta": {
+        "title": "தி ஹவுண்ட் ஆஃப் தி பாஸ்கர்வில்ஸ்",
+        "author": "ஆர்தர் கோனன் டாய்ல்",
+        "blurb": "ஒரு குடும்பத்தைத் தொடரும் சாபம், ஆளில்லாத பொட்டல்வெளி, ராட்சத வேட்டை நாயின் காலடித் தடங்கள். ஹோம்ஸுக்குப் பேய்களில் நம்பிக்கை இல்லை, ஆனால் அங்கே ஏதோ ஒன்று உயிர்களைப் பறிக்கிறது."
+      }
+    },
+    "aliases": [
+      "Sherlock Holmes",
+      "शरलॉक होम्स",
+      "शेरलॉक होम्स",
+      "ஷெர்லாக் ஹோம்ஸ்"
+    ]
   },
   {
     "slug": "dracula",
@@ -467,6 +649,54 @@ export const books: BookData[] = [
     }
   },
   {
+    "slug": "jekyll-and-hyde",
+    "gutenberg": 43,
+    "year": 1886,
+    "genres": [
+      "mystery",
+      "classics"
+    ],
+    "cover": {
+      "kind": "titlePage",
+      "year": 1886,
+      "width": 600,
+      "height": 940,
+      "url": "https://commons.wikimedia.org/wiki/File:Jekyll_and_Hyde_Title.jpg"
+    },
+    "opening": "Mr. Utterson the lawyer was a man of a rugged countenance that was never lighted by a smile",
+    "art": {
+      "title": "Nocturne: Blue and Gold – Old Battersea Bridge",
+      "artist": "James McNeill Whistler",
+      "url": "https://commons.wikimedia.org/wiki/File:James_Abbot_McNeill_Whistler_006.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Dr Jekyll and Mr Hyde",
+        "author": "Robert Louis Stevenson",
+        "blurb": "A kind doctor has left everything he owns to a cruel stranger. His lawyer wants to know why. A short, dark book for one evening."
+      },
+      "hi": {
+        "title": "डॉ. जेकिल एंड मिस्टर हाइड",
+        "author": "रॉबर्ट लुई स्टीवेंसन",
+        "blurb": "एक नेक डॉक्टर ने अपना सब कुछ एक बेरहम अजनबी के नाम कर दिया है। उनका वकील जानना चाहता है कि क्यों। एक शाम में पढ़ने लायक़ छोटी, डरावनी कहानी।"
+      },
+      "mr": {
+        "title": "डॉ. जेकिल अँड मिस्टर हाइड",
+        "author": "रॉबर्ट लुई स्टीव्हन्सन",
+        "blurb": "एका भल्या डॉक्टरने आपलं सगळं काही एका क्रूर अनोळखी माणसाच्या नावावर केलंय. त्यांच्या वकिलाला जाणून घ्यायचंय, का? एका संध्याकाळीत वाचून होणारी छोटी, गूढ गोष्ट."
+      },
+      "ta": {
+        "title": "டாக்டர் ஜெக்கில் அண்ட் மிஸ்டர் ஹைட்",
+        "author": "ராபர்ட் லூயிஸ் ஸ்டீவன்சன்",
+        "blurb": "நல்ல மனம் கொண்ட ஒரு மருத்துவர் தன் சொத்து முழுவதையும் ஒரு கொடூரமான அந்நியருக்கு எழுதி வைத்திருக்கிறார். ஏன் என்று அவரது வழக்கறிஞர் அறிய விரும்புகிறார். ஒரே மாலையில் படிக்கக்கூடிய சிறிய, இருண்ட கதை."
+      }
+    },
+    "aliases": [
+      "Strange Case of Dr Jekyll and Mr Hyde",
+      "Doctor Jekyll"
+    ]
+  },
+  {
     "slug": "jungle-book",
     "gutenberg": 236,
     "year": 1894,
@@ -556,6 +786,53 @@ export const books: BookData[] = [
     }
   },
   {
+    "slug": "around-the-world",
+    "gutenberg": 103,
+    "year": 1872,
+    "genres": [
+      "adventure"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1873,
+      "width": 658,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/103"
+    },
+    "opening": "Mr. Phileas Fogg lived, in 1872, at No. 7, Saville Row, Burlington Gardens, the house in which Sheridan died in 1814.",
+    "art": {
+      "title": "Rain, Steam and Speed",
+      "artist": "J. M. W. Turner",
+      "url": "https://commons.wikimedia.org/wiki/File:Rain_Steam_and_Speed_the_Great_Western_Railway.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Around the World in Eighty Days",
+        "author": "Jules Verne",
+        "blurb": "A man who is never late bets his fortune that he can circle the world in eighty days. Trains, ships, an elephant in India, and a detective right behind him."
+      },
+      "hi": {
+        "title": "अराउंड द वर्ल्ड इन एटी डेज़",
+        "author": "जूल वर्न",
+        "blurb": "वक़्त का बेहद पाबंद एक आदमी अपनी दौलत दाँव पर लगाता है कि वह अस्सी दिन में दुनिया घूम लेगा। रेलगाड़ियाँ, जहाज़, हिंदुस्तान में एक हाथी, और पीछे-पीछे एक जासूस।"
+      },
+      "mr": {
+        "title": "अराउंड द वर्ल्ड इन एटी डेज",
+        "author": "ज्यूल व्हर्न",
+        "blurb": "वेळेचा अतिशय पक्का असलेला एक माणूस ऐंशी दिवसांत जगाची फेरी मारायची पैज लावतो. आगगाड्या, जहाजं, भारतातला एक हत्ती, आणि मागावर असलेला एक गुप्तहेर."
+      },
+      "ta": {
+        "title": "அரவுண்ட் தி வேர்ல்ட் இன் எய்ட்டி டேஸ்",
+        "author": "ஜூல்ஸ் வெர்ன்",
+        "blurb": "நேரம் தவறாத ஒருவர், எண்பது நாட்களில் உலகைச் சுற்றி வருவேன் என்று தன் செல்வத்தைப் பந்தயம் கட்டுகிறார். ரயில்கள், கப்பல்கள், இந்தியாவில் ஒரு யானை, பின்னாலேயே ஒரு துப்பறிவாளர்."
+      }
+    },
+    "aliases": [
+      "80 days",
+      "Phileas Fogg"
+    ]
+  },
+  {
     "slug": "time-machine",
     "gutenberg": 35,
     "year": 1895,
@@ -642,6 +919,49 @@ export const books: BookData[] = [
     }
   },
   {
+    "slug": "invisible-man",
+    "gutenberg": 5230,
+    "year": 1897,
+    "genres": [
+      "scifi"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1897,
+      "width": 628,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/5230"
+    },
+    "opening": "The stranger came early in February, one wintry day, through a biting wind and a driving snow",
+    "art": {
+      "title": "Interior with an Easel",
+      "artist": "Vilhelm Hammershøi",
+      "url": "https://commons.wikimedia.org/wiki/File:Vilhelm_hammershøi_interior_with_an_easel_bredgade_25).jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Invisible Man",
+        "author": "H. G. Wells",
+        "blurb": "A stranger wrapped in bandages takes a room at a village inn. Under the bandages there is nothing at all, and he is losing his temper."
+      },
+      "hi": {
+        "title": "द इनविज़िबल मैन",
+        "author": "एच. जी. वेल्स",
+        "blurb": "पट्टियों में लिपटा एक अजनबी गाँव की सराय में कमरा लेता है। पट्टियों के नीचे कुछ भी नहीं है, और उसका ग़ुस्सा बढ़ता जा रहा है।"
+      },
+      "mr": {
+        "title": "द इनव्हिजिबल मॅन",
+        "author": "एच. जी. वेल्स",
+        "blurb": "पट्ट्यांनी गुंडाळलेला एक अनोळखी माणूस गावातल्या खाणावळीत खोली घेतो. त्या पट्ट्यांखाली काहीच नाही, आणि त्याचा राग वाढत चाललाय."
+      },
+      "ta": {
+        "title": "தி இன்விசிபிள் மேன்",
+        "author": "எச். ஜி. வெல்ஸ்",
+        "blurb": "உடல் முழுவதும் கட்டுப் போட்ட ஓர் அந்நியர் கிராமத்து விடுதியில் அறை எடுக்கிறார். அந்தக் கட்டுகளுக்குள் எதுவுமே இல்லை, அவரது கோபமும் கூடிக்கொண்டே போகிறது."
+      }
+    }
+  },
+  {
     "slug": "alice-in-wonderland",
     "gutenberg": 11,
     "year": 1865,
@@ -684,6 +1004,53 @@ export const books: BookData[] = [
         "blurb": "கோட்டு அணிந்த முயலைத் தொடர்ந்து ஆலிஸ் ஒரு வளைக்குள் குதிக்கிறாள். அதன் பிறகு எதற்குமே அர்த்தம் இல்லை, அதுதான் அற்புதம்."
       }
     }
+  },
+  {
+    "slug": "looking-glass",
+    "gutenberg": 12,
+    "year": 1871,
+    "genres": [
+      "children",
+      "classics"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1887,
+      "width": 618,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/12"
+    },
+    "opening": "One thing was certain, that the white kitten had had nothing to do with it:—it was the black kitten’s fault entirely.",
+    "art": {
+      "title": "The Chess Game",
+      "artist": "Sofonisba Anguissola",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Chess_Game_(Sofonisba_Anguissola)_1555_(4096x3236px).jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Through the Looking-Glass",
+        "author": "Lewis Carroll",
+        "blurb": "Alice climbs through the mirror into a world laid out like a chessboard. Flowers argue, Humpty Dumpty explains poetry, and she means to become a queen."
+      },
+      "hi": {
+        "title": "थ्रू द लुकिंग ग्लास",
+        "author": "लुईस कैरल",
+        "blurb": "एलिस आईने के पार एक ऐसी दुनिया में पहुँचती है जो शतरंज की बिसात जैसी है। फूल बहस करते हैं, हम्प्टी डम्प्टी कविता समझाता है, और एलिस को रानी बनना है।"
+      },
+      "mr": {
+        "title": "थ्रू द लुकिंग ग्लास",
+        "author": "लुईस कॅरल",
+        "blurb": "अ‍ॅलिस आरशातून पलीकडे जाते आणि बुद्धिबळाच्या पटासारख्या जगात पोहोचते. फुलं वाद घालतात, हम्प्टी डम्प्टी कविता समजावतो, आणि अ‍ॅलिसला राणी व्हायचंय."
+      },
+      "ta": {
+        "title": "த்ரூ தி லுக்கிங் கிளாஸ்",
+        "author": "லூயிஸ் கரோல்",
+        "blurb": "ஆலிஸ் கண்ணாடி வழியாக நுழைந்து, சதுரங்கப் பலகை போன்ற ஓர் உலகத்துக்குப் போகிறாள். பூக்கள் வாதாடுகின்றன, ஹம்ப்டி டம்ப்டி கவிதைக்கு விளக்கம் சொல்கிறார், ஆலிஸுக்கோ ராணியாக வேண்டும்."
+      }
+    },
+    "aliases": [
+      "Alice"
+    ]
   },
   {
     "slug": "wizard-of-oz",

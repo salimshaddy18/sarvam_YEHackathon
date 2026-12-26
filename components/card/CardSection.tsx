@@ -3,9 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookLink } from "@/components/library/BookLink";
 import { Cover } from "@/components/library/Cover";
+import { Section } from "@/components/profile/Section";
 import { buttonStyle } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { getBooks, type Book } from "@/lib/books";
+import type { Book } from "@/lib/books";
+import { getAllBooks } from "@/lib/books/library";
 import { firstLine, formatUnit, pickBooks, titleOf } from "@/lib/card";
 import { getCard, getName } from "@/lib/card-store";
 import { fill } from "@/lib/i18n/languages";
@@ -28,11 +30,8 @@ function Row({
 }) {
   if (books.length === 0) return null;
   return (
-    <section aria-labelledby={id} className="mt-16">
-      <h2 id={id} className="font-serif text-section font-medium">
-        {title}
-      </h2>
-      <ul className="-mx-6 mt-2 flex gap-8 overflow-x-auto px-6 pt-4 pb-2 [scrollbar-width:none]">
+    <Section id={id} title={title}>
+      <ul className="-mx-6 -mt-2 flex gap-8 overflow-x-auto px-6 pt-2 pb-2 [scrollbar-width:none] md:mx-0 md:px-0">
         {books.map((book) => (
           <li key={book.slug} className="shrink-0">
             <BookLink book={book} />
@@ -40,7 +39,7 @@ function Row({
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -54,7 +53,7 @@ export async function CardSection({ user }: { user: User }) {
     getProgress(user),
   ]);
   const { auth, card: t } = messages;
-  const books = getBooks(language, messages);
+  const books = await getAllBooks();
   const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
 
   const opened = books.filter((book) => progress[book.slug]);
@@ -157,8 +156,9 @@ export async function CardSection({ user }: { user: User }) {
         </div>
       </div>
 
+      <div aria-hidden className="h-12" />
       {opened.length > 0 && (
-        <dl className="mt-12 grid grid-cols-3 divide-x divide-line border-y border-line py-4 text-center">
+        <dl className="grid grid-cols-3 divide-x divide-line border-t border-line py-6 text-center">
           {facts.map(([label, value]) => (
             <div key={label} className="flex flex-col-reverse justify-end px-2">
               <dt className="text-sm text-muted">{label}</dt>
@@ -194,7 +194,7 @@ export async function CardSection({ user }: { user: User }) {
       {caught && (
         <section
           aria-labelledby="caught"
-          className="paper page mt-16 rounded-cover border border-line px-6 py-10 text-center sm:px-12"
+          className="paper page mb-8 rounded-cover border border-line px-6 py-10 text-center sm:px-12"
         >
           <h2 id="caught" className="text-sm font-medium text-muted">
             {t.caught}

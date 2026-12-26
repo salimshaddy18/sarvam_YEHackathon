@@ -112,6 +112,10 @@ export async function logOut() {
   await supabase?.auth.signOut({ scope: "local" });
 }
 
+/** Anyone with their own account. Guests and the test account have none. */
+export const canPublish = (user: User): user is User & { id: string } =>
+  user.id !== null && !user.guest;
+
 /** The person who is logged in, or null. Asked once per request. */
 export const getUser = cache(async (): Promise<User | null> => {
   if (testUserAllowed && (await cookies()).has(testCookie)) return testUser;

@@ -67,7 +67,7 @@ Never put API keys in this repo. It is public. Keep them in `.env.local`, which 
 - Landing page
 - Accounts, guest access and log in with Supabase
 - Your place in each book, saved to your account
-- Library with 24 free books, genres and search
+- Library with 32 free books, genres and search
 - Book pages with an opening-cover animation and a download button
 - The full text of every book, split into chapters, pages and numbered paragraphs
 - A full-screen reader: turn pages by tapping, swiping or with the arrow keys, jump between chapters, change the text size, and read on old paper, a plain page or at night. It remembers your place in every book.

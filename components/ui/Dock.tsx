@@ -10,7 +10,7 @@ const tabs = [
   { id: "library", href: "/library", Icon: LibraryIcon, also: "/book" },
   { id: "reading", href: "/read", Icon: ReadingIcon },
   { id: "battle", href: "/battle", Icon: BattleIcon },
-  { id: "profile", href: "/profile", Icon: ProfileIcon },
+  { id: "profile", href: "/profile", Icon: ProfileIcon, also: "/reader" },
 ] as const;
 
 /** The main navigation. Each icon has a small movement of its own. */
@@ -19,9 +19,10 @@ export function Dock() {
   const path = usePathname();
   // Answer the tap at once, without waiting for the page to arrive.
   const [tapped, setTapped] = useState<{ from: string; tab: number }>();
+  // Whole names only: "/reader" is not inside "/read".
+  const under = (href: string) => path === href || path.startsWith(`${href}/`);
   const current = tabs.findIndex(
-    (tab) =>
-      path.startsWith(tab.href) || ("also" in tab && path.startsWith(tab.also)),
+    (tab) => under(tab.href) || ("also" in tab && under(tab.also)),
   );
   const active = tapped?.from === path ? tapped.tab : current;
 

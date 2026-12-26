@@ -186,7 +186,7 @@ export function VoiceNotes({ notes, onAdd, onTranscript, onDelete }: Props) {
   );
 }
 
-function Player({ id, writer }: { id: string; writer?: string }) {
+export function Player({ id, writer }: { id: string; writer?: string }) {
   const [url, setUrl] = useState("");
 
   useEffect(() => {

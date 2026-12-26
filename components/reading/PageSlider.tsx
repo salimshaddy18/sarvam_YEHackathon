@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { BookText } from "@/lib/books/text";
 import { useI18n } from "@/lib/i18n/client";
-import { fill } from "@/lib/i18n/languages";
+import { fill, type Language } from "@/lib/i18n/languages";
 
 /** Half the slider's handle. Its middle never reaches the ends of the line. */
 const inset = 7;
@@ -23,12 +23,15 @@ const apart = 0.025;
  */
 export function PageSlider({
   chapters,
+  language,
   pages,
   page,
   onPick,
   children,
 }: {
   chapters: BookText["chapters"];
+  /** The language the book is written in. */
+  language: Language;
   pages: number[];
   page: number;
   onPick: (page: number) => void;
@@ -105,7 +108,7 @@ export function PageSlider({
     <div className="mx-auto max-w-[720px] px-6 pt-4 pb-2 text-sm text-muted">
       <div className="flex items-baseline justify-between gap-6">
         <p className="min-w-0 truncate">
-          <span lang="en" className="font-medium text-ink">
+          <span lang={language} className="font-medium text-ink">
             {[chapter?.part, chapter?.title].filter(Boolean).join(" · ")}
           </span>
           {named === page && (
