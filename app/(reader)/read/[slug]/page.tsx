@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Reader } from "@/components/reading/Reader";
+import { moodOf } from "@/components/reading/voices";
 import { getAllBooks } from "@/lib/books/library";
 import { getBookText, getChapter } from "@/lib/books/text";
 import { getPlaces } from "@/lib/progress";
@@ -45,6 +46,7 @@ export default async function ReaderPage({
       slug={slug}
       title={book.title}
       language={book.textLanguage}
+      mood={moodOf(book)}
       username={user.username}
       onDevice={user.id === null}
       chapters={text.chapters}

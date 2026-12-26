@@ -41,7 +41,7 @@ export default async function AuthorPage({
   const user = await requireUser();
   const { author, books, name, language } = await findAuthor(slug);
   const t = (await getMessages()).author;
-  const reviews = await getReviews(books);
+  const reviews = await getReviews(books, language);
   const average = averageOf(reviews ?? []);
 
   return (

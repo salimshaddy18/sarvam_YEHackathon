@@ -56,7 +56,7 @@ export default async function BookPage({
   const [progress, author, reviews, notes] = await Promise.all([
     getProgress(user),
     getAuthor(book.authorSlug, language),
-    getReviews([book]),
+    getReviews([book], language),
     getLineNotes([slug], 20),
   ]);
   const average = averageOf(reviews ?? []);

@@ -6,6 +6,7 @@ import { getUser } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 import { getSampleReviews } from "./samples";
 import { getBookText, type BookText } from "./text";
+import { withTranslations, type Translation } from "./translations";
 
 export type Review = {
   book: string;
@@ -18,6 +19,8 @@ export type Review = {
   sample?: boolean;
   /** The language of the text, when we know it. */
   language?: Language;
+  /** In the reader's language, once someone has needed it. */
+  translation?: Translation;
 };
 
 /** A comment or a voice note on one line. */
@@ -66,10 +69,12 @@ async function namer() {
 
 /**
  * What readers said about these books, the newest first. Null when it did not
- * load. Authors do not count as readers of their own books.
+ * load. Authors do not count as readers of their own books. Each comes with its
+ * translation into `language`, if that is saved.
  */
 export async function getReviews(
   books: { slug: string; authorSlug: string }[],
+  language: Language,
 ): Promise<Review[] | null> {
   const samples = getSampleReviews(books.map((book) => book.slug));
   const supabase = await getDatabase();
@@ -95,7 +100,7 @@ export async function getReviews(
       at: row.updated_at,
     }));
   // Real people come first.
-  return [...real, ...samples];
+  return withTranslations([...real, ...samples], language);
 }
 
 /** The newest comments and voice notes, each with the line it is about. */

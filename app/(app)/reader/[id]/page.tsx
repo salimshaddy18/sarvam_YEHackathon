@@ -9,6 +9,7 @@ import { Section } from "@/components/profile/Section";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getAllBooks } from "@/lib/books/library";
 import { getSampleReviews, sampleReaders } from "@/lib/books/samples";
+import { withTranslations } from "@/lib/books/translations";
 import { titleOf } from "@/lib/card";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
@@ -40,8 +41,11 @@ export default async function ReaderPage({
     getAllBooks(),
   ]);
   const { card: t, profile, author } = messages;
-  const reviews = getSampleReviews(books.map((book) => book.slug)).filter(
-    (review) => review.by.id === id,
+  const reviews = await withTranslations(
+    getSampleReviews(books.map((book) => book.slug)).filter(
+      (review) => review.by.id === id,
+    ),
+    language,
   );
   const loved = reviews.flatMap(({ book, rating }) =>
     rating === 5 ? (books.find(({ slug }) => slug === book) ?? []) : [],

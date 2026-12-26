@@ -1,21 +1,23 @@
 import { sarvamLanguages } from "@/components/reading/speech";
-import { moodOf, moods } from "@/components/reading/voices";
+import { isMood, moods } from "@/components/reading/voices";
 import { isLanguage } from "@/lib/i18n/languages";
 import { callSarvam, fail, sarvamKey } from "../sarvam";
 
 /**
  * Reads a passage of a book aloud: Sarvam's Mayura model puts it in the
- * listener's language, and Bulbul speaks it in a voice that suits the book.
+ * listener's language, and Bulbul speaks it in a voice that suits the book. Reviews
+ * are read here too.
  */
 export async function POST(request: Request) {
   const key = await sarvamKey(request);
   if (typeof key !== "string") return key;
 
-  const { text, language, from, book } = await request.json().catch(() => ({}));
+  const { text, language, from, mood } = await request.json().catch(() => ({}));
   if (typeof text !== "string" || !text.trim() || text.length > 1000)
     return fail("bad-text", 400);
   if (!isLanguage(language) || !isLanguage(from))
     return fail("bad-language", 400);
+  if (!isMood(mood)) return fail("bad-mood", 400);
 
   // Translated first, unless the book is already in the listener's language.
   let words = text;
@@ -36,7 +38,7 @@ export async function POST(request: Request) {
     words = result.translated_text;
   }
 
-  const { pace, temperature, voices } = moods[moodOf(String(book))];
+  const { pace, temperature, voices } = moods[mood];
   const result = await callSarvam<{ audios?: string[] }>(
     "text-to-speech",
     key,

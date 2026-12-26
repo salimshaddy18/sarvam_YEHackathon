@@ -138,6 +138,30 @@ export type Database = {
         Update: never;
         Relationships: [ByProfile<"reviews_user_id_fkey", "user_id">];
       };
+      review_translations: {
+        Row: {
+          source: string;
+          language: string;
+          source_language: string;
+          text: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      chapter_summaries: {
+        Row: {
+          book: string;
+          chapter: number;
+          language: string;
+          text: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       comments: {
         Row: Line & { text: string };
         Insert: never;
@@ -173,6 +197,43 @@ export type Database = {
           cover_height?: number;
         };
         Returns: undefined;
+      };
+      save_review_translation: {
+        Args: {
+          p_key: string;
+          p_source: string;
+          p_language: string;
+          p_source_language: string;
+          p_text: string;
+        };
+        Returns: boolean;
+      };
+      /** Returns the text that is saved. */
+      save_chapter_summary: {
+        Args: {
+          p_key: string;
+          p_book: string;
+          p_chapter: number;
+          p_language: string;
+          p_text: string;
+        };
+        Returns: string | null;
+      };
+      save_chapter_voice: {
+        Args: {
+          p_key: string;
+          p_book: string;
+          p_chapter: number;
+          p_language: string;
+          /** An mp3 in base64. */
+          p_audio: string;
+        };
+        Returns: boolean;
+      };
+      /** The saved mp3 in base64, or null. */
+      chapter_voice: {
+        Args: { p_book: string; p_chapter: number; p_language: string };
+        Returns: string | null;
       };
       create_room: { Args: { p_game: string }; Returns: string };
       join_room: { Args: { p_code: string }; Returns: string };

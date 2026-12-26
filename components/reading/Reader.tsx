@@ -46,6 +46,7 @@ import { deleteAudio } from "./audio";
 import { newId } from "./db";
 import { BookSheet } from "./BookSheet";
 import { ChapterPane } from "./ChapterPane";
+import { ChapterSummary } from "./ChapterSummary";
 import { PageCounter } from "./PageCounter";
 import { measureSides, sidesPerScreen, type Sides } from "./sides";
 import { PageSlider } from "./PageSlider";
@@ -56,6 +57,7 @@ import { NotesSheet } from "./NotesSheet";
 import { useShelf } from "./shelf";
 import { anchorKey, noMarks, useStored } from "./storage";
 import { VoiceNotes } from "./VoiceNotes";
+import type { BookMood } from "./voices";
 
 const wordsPerMinute = 230;
 
@@ -109,6 +111,7 @@ export function Reader({
   slug,
   title,
   language,
+  mood,
   username,
   onDevice,
   chapters,
@@ -122,6 +125,8 @@ export function Reader({
   title: string;
   /** The language the book is written in. */
   language: Language;
+  /** Decides the voice that reads it aloud. */
+  mood: BookMood;
   username: string;
   /** The test account has no row in the database, so a cookie keeps its place. */
   onDevice: boolean;
@@ -154,7 +159,7 @@ export function Reader({
   const [settings, setSettings] = useState(firstSettings);
   const [controls, setControls] = useState(true);
   const [sheet, setSheet] = useState<
-    "contents" | "look" | "end" | "line" | "notes" | "book" | null
+    "contents" | "summary" | "look" | "end" | "line" | "notes" | "book" | null
   >(null);
   const [failed, setFailed] = useState(false);
   const [moved, setMoved] = useState(false);
@@ -1017,10 +1022,17 @@ export function Reader({
         >
           {left > 1 ? fill(t.timeLeft, { minutes: left }) : t.almostDone}
         </PageSlider>
-        <div className="-mt-2 pb-2 text-center text-sm">
+        <div className="-mt-2 pb-2 text-center text-sm sm:flex sm:items-start sm:justify-center">
+          <button
+            type="button"
+            onClick={() => setSheet("summary")}
+            className="min-h-11 cursor-pointer px-2 font-medium text-accent sm:mt-2"
+          >
+            {t.summary}
+          </button>
           <ListenButton
             key={page}
-            book={slug}
+            mood={mood}
             from={language}
             text={() => {
               const from = pages[page - 1];
@@ -1077,6 +1089,22 @@ export function Reader({
             </li>
           ))}
         </ol>
+      </Sheet>
+
+      <Sheet
+        open={sheet === "summary"}
+        onClose={() => setSheet(null)}
+        title={t.summary}
+        closeLabel={t.closeSheet}
+      >
+        {sheet === "summary" && (
+          <ChapterSummary
+            slug={slug}
+            chapters={chapters}
+            current={chapter}
+            textLanguage={language}
+          />
+        )}
       </Sheet>
 
       <Sheet

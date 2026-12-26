@@ -6,7 +6,7 @@ import { isLanguage, languages, type Language } from "@/lib/i18n/languages";
 import { ask } from "./sarvam-client";
 import { chunks } from "./speech";
 import { useStored } from "./storage";
-import { moodOf, type Mood } from "./voices";
+import type { BookMood } from "./voices";
 
 type State = "idle" | "loading" | "playing";
 
@@ -19,7 +19,7 @@ const moodNames = {
   adventure: "voiceAdventure",
   poetry: "voicePoetry",
   devotional: "voiceDevotional",
-} as const satisfies Record<Mood, string>;
+} as const satisfies Record<BookMood, string>;
 
 /** A moment of silence. Phones only let a page speak if a tap starts it. */
 const silence =
@@ -29,19 +29,19 @@ const silence =
 const clips = new Map<string, Promise<string>>();
 
 function voiceFor(
-  book: string,
+  mood: BookMood,
   from: Language,
   language: Language,
   text: string,
 ) {
-  const key = `${book}|${language}|${text}`;
+  const key = `${mood}|${language}|${text}`;
   let clip = clips.get(key);
   if (!clip) {
     clip = ask<{ audio: string }>("/read/speak", {
       text,
       language,
       from,
-      book,
+      mood,
     }).then(({ audio }) => `data:audio/mpeg;base64,${audio}`);
     clips.set(key, clip);
     clip.catch(() => clips.delete(key));
@@ -51,11 +51,11 @@ function voiceFor(
 
 /** Reads the page aloud, in the listener's language and the book's own tone. */
 export function ListenButton({
-  book,
+  mood,
   from,
   text,
 }: {
-  book: string;
+  mood: BookMood;
   /** The language the book is written in. */
   from: Language;
   text: () => string;
@@ -91,7 +91,7 @@ export function ListenButton({
     if (!part) return setState("idle");
     try {
       setState("loading");
-      const clip = await voiceFor(book, from, language, part);
+      const clip = await voiceFor(mood, from, language, part);
       if (run.current !== mine || !player.current) return;
       player.current.src = clip;
       player.current.onended = () => play(parts, index + 1, mine);
@@ -99,7 +99,7 @@ export function ListenButton({
       setState("playing");
       // Fetch the next piece now, so there is no gap between them.
       const next = parts[index + 1];
-      if (next) voiceFor(book, from, language, next).catch(() => {});
+      if (next) voiceFor(mood, from, language, next).catch(() => {});
     } catch (error) {
       if (run.current !== mine) return;
       setState("idle");
@@ -156,7 +156,7 @@ export function ListenButton({
           </select>
         </label>
       </div>
-      <p className="text-muted">{t[moodNames[moodOf(book)]]}</p>
+      <p className="text-muted">{t[moodNames[mood]]}</p>
       <p role="status" className="text-danger">
         {problem}
       </p>

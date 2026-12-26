@@ -1,40 +1,40 @@
+import type { Genre } from "@/lib/books/shared";
 import type { Language } from "@/lib/i18n/languages";
 
 /** How a book should sound when it is read aloud. */
-export type Mood =
+export type BookMood =
   "calm" | "story" | "suspense" | "adventure" | "poetry" | "devotional";
 
-/** Chosen book by book, as genre alone misses the tone. The rest are calm. */
-const bookMoods: Record<string, Mood> = {
+/** Reviews are people talking, so they get a warm voice of their own. */
+export type Mood = BookMood | "warm";
+
+const genreMoods: Record<Genre, BookMood> = {
+  classics: "calm",
+  mystery: "suspense",
+  adventure: "adventure",
+  scifi: "adventure",
+  children: "story",
+  india: "story",
+  poetry: "poetry",
+};
+
+/** Books whose tone is not that of their first genre. */
+const bookMoods: Record<string, BookMood> = {
   "christmas-carol": "story",
-  "alice-in-wonderland": "story",
-  "wizard-of-oz": "story",
-  "anne-of-green-gables": "story",
-  "secret-garden": "story",
   "jungle-book": "story",
-  "looking-glass": "story",
   "wuthering-heights": "suspense",
   "dorian-gray": "suspense",
-  "sherlock-holmes": "suspense",
-  dracula: "suspense",
-  frankenstein: "suspense",
   "war-of-the-worlds": "suspense",
-  "hungry-stones": "suspense",
-  "hound-of-the-baskervilles": "suspense",
-  "jekyll-and-hyde": "suspense",
   "invisible-man": "suspense",
-  "moby-dick": "adventure",
-  "treasure-island": "adventure",
-  "twenty-thousand-leagues": "adventure",
-  "time-machine": "adventure",
-  "around-the-world": "adventure",
+  "hungry-stones": "suspense",
+  "home-and-the-world": "calm",
   shakuntala: "poetry",
-  "the-prophet": "poetry",
   ramayana: "devotional",
   gitanjali: "devotional",
 };
 
-export const moodOf = (slug: string): Mood => bookMoods[slug] ?? "calm";
+export const moodOf = (book: { slug: string; genres: Genre[] }): BookMood =>
+  bookMoods[book.slug] ?? genreMoods[book.genres[0]];
 
 /**
  * Sarvam Bulbul v4 voices, with how fast and how expressively each mood is
@@ -45,12 +45,23 @@ export const moods: Record<
   Mood,
   { pace: number; temperature: number; voices: Record<Language, string> }
 > = {
-  calm: {
-    pace: 0.95,
-    temperature: 0.6,
+  // Companion voices: soft and unhurried, like a friend telling you.
+  warm: {
+    pace: 0.92,
+    temperature: 0.75,
     voices: {
-      en: "shubh_en_narration",
-      hi: "simran_hi_narration",
+      en: "aparna_en_companion",
+      hi: "shalini_hi_companion",
+      mr: "rupali_mr_stories",
+      ta: "nila_ta_customer",
+    },
+  },
+  calm: {
+    pace: 0.93,
+    temperature: 0.7,
+    voices: {
+      en: "chandrika_en_stories",
+      hi: "roopa_hi_narration",
       mr: "soham_mr_narration",
       ta: "vijay_ta_narration",
     },
@@ -106,3 +117,6 @@ export const moods: Record<
     },
   },
 };
+
+export const isMood = (value: unknown): value is Mood =>
+  typeof value === "string" && Object.hasOwn(moods, value);

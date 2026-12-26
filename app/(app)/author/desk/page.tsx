@@ -44,7 +44,7 @@ export default async function DeskPage({
   const shown = only ? [only] : mine;
   const [counts, reviews, notes] = await Promise.all([
     getMyCounts(),
-    getReviews(mine),
+    getReviews(mine, language),
     getLineNotes(
       shown.map((book) => book.slug),
       50,

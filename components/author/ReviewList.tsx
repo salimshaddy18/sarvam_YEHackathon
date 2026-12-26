@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReviewText } from "@/components/library/ReviewText";
 import type { Review } from "@/lib/books/feedback";
 import { fill, type Language } from "@/lib/i18n/languages";
 import type { Messages } from "@/lib/i18n/messages/en";
@@ -59,12 +60,7 @@ export function ReviewList({
               .filter(Boolean)
               .join(" · ")}
           </p>
-          <p
-            lang={review.language}
-            className="mt-2 font-serif text-[18px] leading-7 break-words whitespace-pre-line"
-          >
-            {review.text}
-          </p>
+          <ReviewText key={`${language} ${review.text}`} review={review} />
         </li>
       ))}
     </ul>
