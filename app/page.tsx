@@ -1,74 +1,50 @@
 import { redirect } from "next/navigation";
 import { AuthPanel } from "@/components/landing/AuthPanel";
+import { BookScene } from "@/components/landing/BookScene";
+import styles from "@/components/landing/landing.module.css";
 import { LanguagePicker } from "@/components/ui/LanguagePicker";
 import { getMessages } from "@/lib/i18n/server";
 import { getUser } from "@/lib/session";
 
-/** The left side is laid out like a book's title page. */
+/** A cloth cover with an open book on it, next to the form. */
 export default async function LandingPage() {
   if (await getUser()) redirect("/library");
-  const { dock, landing } = await getMessages();
-  const contents = (["library", "reading", "battle", "profile"] as const).map(
-    (id) => ({ name: dock[id], text: landing[id] }),
-  );
+  const { landing } = await getMessages();
 
   return (
-    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[3fr_2fr] lg:grid-rows-[1fr_auto_auto_1fr]">
-      <div
-        aria-hidden
-        className="paper page hidden p-8 lg:col-start-1 lg:row-span-full lg:block"
-      >
-        <div className="h-full border-[3px] border-double border-muted opacity-50" />
+    <div className="relative lg:grid lg:min-h-dvh lg:grid-cols-[3fr_2fr]">
+      <div className="absolute top-4 right-4 z-20 text-ink lg:top-6 lg:right-6">
+        <LanguagePicker />
       </div>
 
-      <header className="rise px-6 pt-12 text-center lg:col-start-1 lg:row-start-2 lg:px-24 lg:pt-16">
-        <p className="font-serif text-section font-medium text-accent">
-          BookedIn
-        </p>
-        <h1 className="mx-auto mt-6 max-w-[12em] font-serif text-title font-medium text-balance lg:text-display">
-          {landing.headline}
-        </h1>
-        <p className="mx-auto mt-6 max-w-[30em] text-pretty text-muted">
-          {landing.intro}
-        </p>
-      </header>
-
-      <main className="mt-12 border-y border-line bg-surface lg:col-start-2 lg:row-span-full lg:mt-0 lg:border-y-0 lg:border-l">
-        <div className="mx-auto max-w-[448px] px-6 py-6 lg:py-8">
-          <div className="mb-4 flex justify-end">
-            <LanguagePicker />
-          </div>
-          <AuthPanel />
-        </div>
-      </main>
-
-      <section
-        aria-labelledby="contents"
-        className="rise px-6 py-12 lg:col-start-1 lg:row-start-3 lg:px-24 lg:pb-16"
+      <div
+        className={`${styles.cloth} relative overflow-hidden lg:sticky lg:top-0 lg:h-dvh`}
       >
         <div
           aria-hidden
-          className="mx-auto w-16 border-t-[3px] border-double border-muted"
+          className={`${styles.frame} absolute inset-6 hidden lg:block`}
         />
-        <h2
-          id="contents"
-          className="mt-6 text-center font-serif text-section font-medium"
-        >
-          {landing.contents}
-        </h2>
-        <dl className="mx-auto mt-6 grid max-w-[560px] gap-4">
-          {contents.map((item) => (
-            <div key={item.name} className="sm:flex sm:items-baseline sm:gap-2">
-              <dt className="font-serif text-book font-medium">{item.name}</dt>
-              <div
-                aria-hidden
-                className="hidden flex-1 border-b-2 border-dotted border-muted opacity-50 sm:block"
-              />
-              <dd className="text-muted">{item.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+        <header className="rise relative px-6 pt-6 lg:px-16 lg:pt-14 lg:text-center">
+          <p className="font-serif text-section font-medium">BookedIn</p>
+          <h1 className="mt-8 font-serif text-title font-medium text-balance lg:mt-4 xl:[@media(min-height:800px)]:text-display">
+            {landing.headline}
+          </h1>
+          <p
+            className={`${styles.quiet} mx-auto mt-3 hidden max-w-[36em] text-pretty lg:block`}
+          >
+            {landing.intro}
+          </p>
+        </header>
+        <div className="relative mt-6 h-64 lg:mt-8 lg:h-auto">
+          <BookScene t={landing} />
+        </div>
+      </div>
+
+      <main className="relative bg-surface lg:flex lg:items-center">
+        <div className="mx-auto w-full max-w-[448px] px-6 py-8 lg:pt-20 lg:pb-8">
+          <AuthPanel />
+        </div>
+      </main>
     </div>
   );
 }

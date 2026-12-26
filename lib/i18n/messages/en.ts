@@ -7,11 +7,10 @@ export const en = {
   landing: {
     headline: "Good books are better with company.",
     intro: "BookedIn is a place to read with friends. Pick a book, leave comments on the lines you love, and play quick games to see who remembers the most.",
-    contents: "Contents",
-    library: "Find your next book",
-    reading: "Read, highlight and comment on a line",
-    battle: "Play book games, scored by AI",
-    profile: "Your books, reviews and friends",
+    scene: "An open copy of Alice’s Adventures in Wonderland. One line is highlighted, and two friends have replied to it.",
+    friendOne: "Meera",
+    friendTwo: "Kabir",
+    comment: "This is exactly why I read with friends!",
   },
   auth: {
     choose: "Sign up or log in",

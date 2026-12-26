@@ -40,10 +40,16 @@ export function AuthPanel() {
 
   return (
     <div className="w-full">
+      <h2
+        key={mode}
+        className="rise font-serif text-title font-medium text-balance"
+      >
+        {mode === "signup" ? t.startTitle : t.welcomeBack}
+      </h2>
       <div
         role="group"
         aria-label={t.choose}
-        className="relative grid grid-cols-2 border-b border-line"
+        className="relative mt-6 grid grid-cols-2 border-b border-line"
       >
         {modes.map(({ id, label }) => (
           <button
@@ -62,12 +68,9 @@ export function AuthPanel() {
         />
       </div>
 
-      <form ref={form} action={action} noValidate className="mt-8">
+      <form ref={form} action={action} noValidate className="mt-6">
         <div key={mode} className="rise">
-          <h2 className="font-serif text-section font-medium">
-            {mode === "signup" ? t.startTitle : t.welcomeBack}
-          </h2>
-          <div className="mt-6 grid gap-4">
+          <div className="grid gap-4">
             {mode === "signup" ? (
               <>
                 <TextField

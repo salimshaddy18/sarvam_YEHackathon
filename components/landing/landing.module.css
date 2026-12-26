@@ -1,0 +1,187 @@
+/* The green cloth. The dark theme needs its darker green, as the reader does. */
+.cloth {
+  --cloth: var(--accent);
+  --thread: var(--paper);
+  background: var(--cloth);
+  color: var(--thread);
+}
+[data-theme="dark"] .cloth {
+  --cloth: var(--on-accent);
+  --thread: var(--ink);
+}
+.quiet {
+  color: color-mix(in srgb, var(--thread) 82%, var(--cloth));
+}
+.frame {
+  border: 3px double color-mix(in srgb, var(--thread) 38%, var(--cloth));
+}
+
+/* The open book. Everything on it is sized from its width. On phones the right
+   page fills the screen. On wide screens it runs off the bottom of the cloth,
+   however tall the window is. */
+.scene {
+  --width: 640px;
+  position: relative;
+  left: calc(50% - 0.75 * var(--width));
+  width: var(--width);
+}
+.book {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1236 / 960;
+}
+@media (min-width: 1024px) {
+  .scene {
+    --width: clamp(
+      520px,
+      min(calc(60vw - 144px), calc((100dvh - 300px) / 0.76)),
+      1080px
+    );
+    left: calc(50% - var(--width) / 2);
+  }
+}
+
+.page,
+.lid {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 50%;
+}
+.page {
+  border-radius: 0 6px 6px 0;
+  background: var(--paper) var(--grain) 0 0 / 320px 320px;
+  color: var(--ink);
+  box-shadow:
+    4px 0 var(--surface),
+    5px 0 var(--line),
+    9px 0 var(--surface),
+    10px 0 var(--line),
+    0 16px 32px rgb(0 0 0 / 0.3);
+}
+/* The shadow where the pages meet. */
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9%;
+  background: linear-gradient(to right, var(--edge), transparent);
+}
+.text {
+  padding: 5.5cqw 4.5cqw 0 5.5cqw;
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 2.45cqw;
+  line-height: 1.62;
+}
+.lid {
+  perspective: 1800px;
+}
+.turn {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(-180deg);
+  transform-origin: left;
+  transform-style: preserve-3d;
+  animation: open var(--open) var(--glide) 500ms backwards;
+}
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.front {
+  border-radius: 0 6px 6px 0;
+}
+.back {
+  transform: rotateY(180deg);
+  border-radius: 6px 0 0 6px;
+  background: var(--surface);
+  padding: 2.2cqw;
+}
+
+/* Then the line is marked, and friends answer. Each happens once. */
+.mark {
+  background: linear-gradient(var(--highlight), var(--highlight)) 0 0 / 100%
+    100% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: mark var(--base) linear 1300ms backwards;
+}
+.note {
+  position: absolute;
+  z-index: 1;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+  animation: note var(--slow) var(--glide) backwards;
+}
+.first {
+  top: 172px;
+  right: calc(25% - 50vw + 24px);
+  animation-delay: 1600ms;
+}
+.second {
+  display: none;
+  animation-delay: 1900ms;
+}
+@media (min-width: 1024px) {
+  .first {
+    top: 69%;
+    right: -36px;
+  }
+  .second {
+    display: flex;
+    top: 56%;
+    left: -36px;
+  }
+}
+.face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  color: var(--accent);
+}
+.voice i {
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@keyframes open {
+  from {
+    transform: none;
+  }
+}
+@keyframes mark {
+  from {
+    background-color: transparent;
+    background-size: 0 100%;
+  }
+}
+@keyframes note {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn,
+  .mark,
+  .note {
+    animation: none;
+  }
+}
