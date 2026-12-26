@@ -1,7 +1,8 @@
 import { ExternalLink } from "lucide-react";
 import { authors } from "@/lib/books/authors";
 import { getAbout } from "@/lib/books/feedback";
-import type { Language } from "@/lib/i18n/languages";
+import { getWriter } from "@/lib/books/writers";
+import { isLanguage, languages, type Language } from "@/lib/i18n/languages";
 
 export type AuthorInfo = {
   about: string;
@@ -25,15 +26,22 @@ export async function getAuthor(
     const found = await getAbout(slug);
     return found && { ...found, years: "", wikipedia: null, member: true };
   }
-  if (!Object.hasOwn(authors, slug)) return null;
-  const { born, died, about, wiki } = authors[slug];
-  const site = wiki[language] ? language : "en";
+  const known = Object.hasOwn(authors, slug);
+  const writer = slug.startsWith("w-") ? await getWriter(slug) : null;
+  if (!known && !writer) return null;
+  const { born, died, about, wiki } = writer ?? authors[slug];
+  const site = wiki[language]
+    ? language
+    : Object.keys(languages).find((code) => isLanguage(code) && wiki[code]);
   return {
-    about: about[language],
-    years: born && died ? `${born}–${died}` : "",
-    wikipedia: `https://${site}.wikipedia.org/wiki/${encodeURIComponent(wiki[site]!.replaceAll(" ", "_"))}`,
+    about: about[language] ?? "",
+    years: born && (died || writer) ? `${born}–${died ?? ""}` : "",
+    wikipedia:
+      site && isLanguage(site)
+        ? `https://${site}.wikipedia.org/wiki/${encodeURIComponent(wiki[site]!.replaceAll(" ", "_"))}`
+        : null,
     member: false,
-    name: null,
+    name: writer?.name ?? null,
   };
 }
 

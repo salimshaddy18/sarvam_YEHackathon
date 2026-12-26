@@ -177,6 +177,7 @@ export async function getAbout(id: string) {
     ?.from("profiles")
     .select("about, username, display_name, role, author_books(slug)")
     .eq("id", id)
+    .eq("author_books.is_private", false)
     .limit(1, { referencedTable: "author_books" })
     .maybeSingle()) ?? { data: null };
   if (!data || (data.role !== "author" && data.author_books.length === 0))

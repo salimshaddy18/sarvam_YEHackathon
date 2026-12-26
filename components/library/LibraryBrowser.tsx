@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { flushSync } from "react-dom";
@@ -111,31 +111,42 @@ export function LibraryBrowser({
             {t.title}
           </h1>
         </div>
-        <div className="group relative mx-auto mt-4 max-w-[560px] lg:mx-0 lg:mt-0 lg:w-[400px] lg:shrink-0">
-          <Search
-            aria-hidden
-            size={20}
-            strokeWidth={1.5}
-            className="absolute top-4 left-4 text-muted transition-transform duration-(--base) ease-glide group-focus-within:-rotate-12"
-          />
-          <input
-            type="search"
-            aria-label={t.search}
-            placeholder={t.search}
-            value={filter.search}
-            onChange={(event) => change({ search: event.target.value })}
-            className="h-[52px] w-full rounded-control border border-muted bg-surface pr-12 pl-12 text-ellipsis placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
-          />
-          {filter.search && (
-            <button
-              type="button"
-              aria-label={t.clear}
-              onClick={() => change({ search: "" })}
-              className="absolute top-1 right-1 grid size-11 cursor-pointer place-items-center text-muted"
-            >
-              <X aria-hidden size={20} strokeWidth={1.5} />
-            </button>
-          )}
+        <div className="mx-auto mt-4 flex max-w-[560px] gap-2 lg:mx-0 lg:mt-0 lg:w-[520px] lg:shrink-0">
+          <div className="group relative min-w-0 flex-1">
+            <Search
+              aria-hidden
+              size={20}
+              strokeWidth={1.5}
+              className="absolute top-4 left-4 text-muted transition-transform duration-(--base) ease-glide group-focus-within:-rotate-12"
+            />
+            <input
+              type="search"
+              aria-label={t.search}
+              placeholder={t.search}
+              value={filter.search}
+              onChange={(event) => change({ search: event.target.value })}
+              className="h-[52px] w-full rounded-control border border-muted bg-surface pr-12 pl-12 text-ellipsis placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+            />
+            {filter.search && (
+              <button
+                type="button"
+                aria-label={t.clear}
+                onClick={() => change({ search: "" })}
+                className="absolute top-1 right-1 grid size-11 cursor-pointer place-items-center text-muted"
+              >
+                <X aria-hidden size={20} strokeWidth={1.5} />
+              </button>
+            )}
+          </div>
+          <Link
+            href="/library/add"
+            prefetch
+            aria-label={messages.addBook.title}
+            className="flex h-[52px] min-w-[52px] shrink-0 items-center justify-center gap-2 rounded-control border border-line text-sm font-medium hover:border-muted sm:px-4"
+          >
+            <Plus aria-hidden size={20} strokeWidth={1.5} />
+            <span className="hidden sm:inline">{messages.addBook.title}</span>
+          </Link>
         </div>
       </div>
 

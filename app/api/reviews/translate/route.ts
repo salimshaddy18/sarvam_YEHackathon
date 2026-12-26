@@ -21,6 +21,7 @@ export async function POST(request: Request) {
 
   // Someone else may have asked for it a moment ago.
   const translation =
-    review.translation ?? (await translateReview(review, language, key));
+    review.translation ??
+    (await translateReview(review, language, key, !found?.addedBy));
   return translation ? Response.json(translation) : fail("sarvam", 502);
 }

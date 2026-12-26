@@ -7,31 +7,38 @@ import { getSupabase } from "@/lib/supabase/server";
 import { getBooks, readingMinutes, type Book } from ".";
 import { genres, searchable } from "./shared";
 
-/** The books authors published here, newest first. Empty if they cannot load. */
+/**
+ * The books people published here or added for themselves, newest first. The
+ * database leaves out private ones that are not for this reader. Empty if they
+ * cannot load.
+ */
 async function getOwnBooks(): Promise<Book[]> {
   const supabase = await getSupabase();
-  const { data } = (await supabase
+  const { data, error } = (await supabase
     ?.from("author_books")
     .select("*, profiles(username, display_name)")
-    .order("created_at", { ascending: false })) ?? { data: null };
+    .order("created_at", { ascending: false })) ?? { data: null, error: null };
+  if (error) console.error("People's books did not load:", error.message);
   if (!data) return [];
   const messages = await getMessages();
 
   return data.flatMap(({ profiles, ...row }) => {
     const genre = genres.find((known) => known === row.genre);
     if (!genre || !isLanguage(row.language)) return [];
-    const author = profiles?.display_name || profiles?.username || "";
+    const person = profiles?.display_name || profiles?.username || "";
+    const author = row.writer ?? person;
     const drawn = !row.cover_width || !row.cover_height;
     return {
       slug: row.slug,
       title: row.title,
       originalTitle: row.title,
       author,
-      authorSlug: row.author_id,
+      // Empty when we could not find out who the writer is.
+      authorSlug: row.is_private ? (row.writer_slug ?? "") : row.author_id,
       textLanguage: row.language,
       blurb: row.blurb,
       opening: row.opening,
-      year: new Date(row.created_at).getFullYear(),
+      year: row.is_private ? null : new Date(row.created_at).getFullYear(),
       genres: [genre],
       pages: row.pages,
       minutes: readingMinutes(row.words),
@@ -43,6 +50,7 @@ async function getOwnBooks(): Promise<Book[]> {
             height: row.cover_height!,
           },
       classic: null,
+      addedBy: row.is_private ? { id: row.author_id, name: person } : null,
       searchText: searchable(
         [row.title, author, genre, messages.genres[genre]].join(" "),
       ),

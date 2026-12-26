@@ -1,8 +1,7 @@
 "use server";
 
-import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { sentences } from "@/components/reading/speech";
+import { newSlug, openingOf } from "@/lib/books/own";
 import { genres, longestText } from "@/lib/books/shared";
 import { splitText } from "@/lib/books/split";
 import { isLanguage } from "@/lib/i18n/languages";
@@ -15,20 +14,6 @@ export type PublishError = keyof Messages["author"]["errors"];
 
 const covers = "book-covers";
 const largestCover = 1024 * 1024;
-
-const newSlug = () =>
-  `own-${Array.from({ length: 12 }, () => String.fromCharCode(97 + randomInt(26))).join("")}`;
-
-/** The first words, for the page behind the cover. */
-function openingOf(paragraph: string) {
-  let opening = "";
-  for (const sentence of sentences(paragraph)) {
-    if (opening && opening.length + sentence.length > 220) break;
-    opening += sentence;
-  }
-  opening = opening.trim();
-  return opening.length > 300 ? `${opening.slice(0, 299).trimEnd()}…` : opening;
-}
 
 async function getAuthorAccount() {
   const user = await getUser();

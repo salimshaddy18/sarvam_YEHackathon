@@ -7,7 +7,7 @@ const wordsPerPage = 275;
  * "Chapter 3", "अध्याय १", or a line that starts with #. Everyday words such as
  * "part" only count when a number follows.
  */
-const chapterStart =
+export const chapterStart =
   /^(#+\s*\S|(chapter|part|भाग|பகுதி|பாகம்)\s+(\d|[०-९]|[௦-௯]|[ivxlc]+\b|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|(prologue|epilogue|अध्याय|प्रस्तावना|उपसंहार|प्रकरण|அத்தியாயம்|முன்னுரை|முடிவுரை)([\s:.\d]|$))/iu;
 
 const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;

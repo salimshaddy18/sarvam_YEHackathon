@@ -3,6 +3,7 @@ import { YourBooks } from "@/components/author/YourBooks";
 import { Record } from "@/components/battle/Record";
 import { CardSection, ReadingRows } from "@/components/card/CardSection";
 import { MonthPage } from "@/components/habit/MonthPage";
+import { AddedBooks } from "@/components/library/AddedBooks";
 import { Activity } from "@/components/profile/Activity";
 import { getShelfBooks } from "@/components/profile/authors";
 import { Friends } from "@/components/profile/Friends";
@@ -60,6 +61,7 @@ export default async function ProfilePage() {
                 onDevice={onDevice}
                 books={books}
               />
+              <AddedBooks user={user} />
               <YourBooks user={user} />
             </>
           }

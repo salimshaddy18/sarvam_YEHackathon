@@ -69,6 +69,8 @@ export async function translateReview(
   review: Review,
   language: Language,
   key: string,
+  /** Off for private books: saved translations can be read by everyone. */
+  save: boolean,
 ): Promise<Translation | null> {
   const from =
     review.language ??
@@ -91,7 +93,7 @@ export async function translateReview(
   if (!text) return null;
 
   const saveKey = process.env.TRANSLATION_SAVE_KEY;
-  if (saveKey && (await getUser())?.id) {
+  if (save && saveKey && (await getUser())?.id) {
     const supabase = await getSupabase();
     const saved = await supabase?.rpc("save_review_translation", {
       p_key: saveKey,

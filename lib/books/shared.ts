@@ -16,6 +16,8 @@ export const isOwnBook = (slug: string) => slug.startsWith("own-");
 
 /** The longest book we accept, in characters. */
 export const longestText = 600_000;
+/** Books people add for themselves can be longer. The database checks too. */
+export const longestPrivateText = 2_000_000;
 
 /** Makes "Brontë" match "bronte", and फ़ match फ. */
 export const searchable = (text: string) =>

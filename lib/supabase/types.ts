@@ -112,11 +112,50 @@ export type Database = {
           cover_width: number | null;
           cover_height: number | null;
           created_at: string;
+          is_private: boolean;
+          writer: string | null;
+          writer_slug: string | null;
         };
-        /** Only through publish_book. */
+        /** Only through publish_book and add_private_book. */
         Insert: never;
         Update: never;
         Relationships: [ByProfile<"author_books_author_id_fkey", "author_id">];
+      };
+      friendships: {
+        Row: {
+          requester: string;
+          addressee: string;
+          status: string;
+          created_at: string;
+        };
+        Insert: { addressee: string };
+        Update: { status?: string };
+        Relationships: [
+          ByProfile<"friendships_requester_fkey", "requester">,
+          ByProfile<"friendships_addressee_fkey", "addressee">,
+        ];
+      };
+      book_shares: {
+        Row: { slug: string; user_id: string; created_at: string };
+        /** Only through share_book. */
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      book_writers: {
+        Row: {
+          slug: string;
+          name: string;
+          born: number | null;
+          died: number | null;
+          about: Partial<Record<string, string>>;
+          wiki: Partial<Record<string, string>>;
+          created_at: string;
+        };
+        /** Only through save_book_writer. */
+        Insert: never;
+        Update: never;
+        Relationships: [];
       };
       author_book_texts: {
         Row: { slug: string; text: string };
@@ -187,6 +226,38 @@ export type Database = {
       my_book_counts: {
         Args: Record<string, never>;
         Returns: { book: string; readers: number; likes: number }[];
+      };
+      add_private_book: {
+        Args: {
+          slug: string;
+          title: string;
+          writer: string;
+          writer_slug: string | null;
+          blurb: string;
+          genre: string;
+          language: string;
+          opening: string;
+          pages: number;
+          words: number;
+          body: string;
+        };
+        Returns: undefined;
+      };
+      share_book: {
+        Args: { p_book: string; p_friend: string };
+        Returns: string;
+      };
+      save_book_writer: {
+        Args: {
+          p_key: string;
+          p_slug: string;
+          p_name: string;
+          p_born: number | null;
+          p_died: number | null;
+          p_about: Partial<Record<string, string>>;
+          p_wiki: Partial<Record<string, string>>;
+        };
+        Returns: boolean;
       };
       publish_book: {
         Args: {

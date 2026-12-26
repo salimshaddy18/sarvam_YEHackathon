@@ -11,6 +11,7 @@ People start books, don't finish them, and forget what they read.
 ## What's in the app
 
 - **Library:** browse books from every genre and read other people's reviews.
+- **Your own books:** add a PDF, ODT or TXT. We find its chapters and its author. Only you, and up to five friends you pick, can see it.
 - **Reading Space:** read, highlight, comment on a line, and add notes or voice notes.
 - **Battle:** play book games with friends, scored by AI.
 - **Profile:** you as a book, with a title made from your answers and a cover you design, your books, favourite authors, reviews, games and friends.

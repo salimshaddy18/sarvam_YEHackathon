@@ -19,7 +19,7 @@ async function findAuthor(slug: string) {
     getAllBooks(),
   ]);
   const books = all.filter((book) => book.authorSlug === slug);
-  const name = books[0]?.author ?? author?.name;
+  const name = author?.name || books[0]?.author;
   if (!author || !name) notFound();
   return { author, books, name, language };
 }
@@ -65,7 +65,9 @@ export default async function AuthorPage({
               {author.about}
             </p>
           ) : (
-            <p className="mt-6 text-muted">{fill(t.noAbout, { name })}</p>
+            <p className="mt-6 text-muted">
+              {fill(author.member ? t.noAbout : t.unknownAuthor, { name })}
+            </p>
           )}
           {author.wikipedia && (
             <p className="mt-2 text-left">

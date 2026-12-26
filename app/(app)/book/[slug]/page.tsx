@@ -6,6 +6,7 @@ import { getAuthor } from "@/components/author/AuthorNote";
 import { BookReviews } from "@/components/author/BookReviews";
 import { LineNotes } from "@/components/author/LineNotes";
 import { Rating } from "@/components/author/Rating";
+import { BookSharing } from "@/components/library/BookSharing";
 import { OpeningBook } from "@/components/library/OpeningBook";
 import { Shelf } from "@/components/library/Shelf";
 import { buttonStyle } from "@/components/ui/Button";
@@ -15,6 +16,7 @@ import { formatMinutes } from "@/lib/books";
 import { getLineNotes, getReviews } from "@/lib/books/feedback";
 import { getAllBooks } from "@/lib/books/library";
 import { averageOf } from "@/lib/books/shared";
+import { getSharing } from "@/lib/books/sharing";
 import { getCard, getName } from "@/lib/card-store";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
@@ -60,6 +62,10 @@ export default async function BookPage({
     getLineNotes([slug], 20),
   ]);
   const average = averageOf(reviews ?? []);
+  const friends =
+    book.addedBy && book.addedBy.id === user.id
+      ? await getSharing(slug, user.id)
+      : null;
   const isMine = user.id === book.authorSlug;
 
   const page = Math.min(progress[slug] ?? 0, book.pages);
@@ -89,7 +95,10 @@ export default async function BookPage({
     ],
   ];
   const byAuthor = books.filter(
-    (other) => other.slug !== slug && other.authorSlug === book.authorSlug,
+    (other) =>
+      other.slug !== slug &&
+      other.authorSlug !== "" &&
+      other.authorSlug === book.authorSlug,
   );
   const more = books.filter(
     (other) =>
@@ -160,13 +169,19 @@ export default async function BookPage({
               {book.title}
             </h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-6">
-              <Link
-                href={`/author/${book.authorSlug}`}
-                prefetch
-                className="inline-flex min-h-11 min-w-0 items-center text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
-              >
-                {book.author}
-              </Link>
+              {book.authorSlug ? (
+                <Link
+                  href={`/author/${book.authorSlug}`}
+                  prefetch
+                  className="inline-flex min-h-11 min-w-0 items-center text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
+                >
+                  {book.author}
+                </Link>
+              ) : (
+                <span className="inline-flex min-h-11 items-center">
+                  {book.author}
+                </span>
+              )}
               {average !== null && (
                 <a
                   href="#reviews"
@@ -225,6 +240,10 @@ export default async function BookPage({
               )}
             </div>
 
+            {book.addedBy && (
+              <BookSharing slug={slug} title={book.title} friends={friends} />
+            )}
+
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-6">
               {facts.map(([name, value]) => (
                 <div key={name}>
@@ -259,21 +278,26 @@ export default async function BookPage({
               <p className="text-sm text-muted">{author.years}</p>
             )}
             <p className="mt-2 line-clamp-6 font-serif text-book break-words">
-              {author?.about || fill(about.noAbout, { name: book.author })}
+              {author?.about ||
+                fill(book.addedBy ? about.unknownAuthor : about.noAbout, {
+                  name: book.author,
+                })}
             </p>
-            <Link
-              href={
-                isMine
-                  ? `/author/desk?book=${slug}`
-                  : `/author/${book.authorSlug}`
-              }
-              prefetch
-              className={`mt-4 ${buttonStyle("quiet")}`}
-            >
-              {isMine
-                ? about.openDesk
-                : fill(about.more, { name: book.author })}
-            </Link>
+            {book.authorSlug && (
+              <Link
+                href={
+                  isMine
+                    ? `/author/desk?book=${slug}`
+                    : `/author/${book.authorSlug}`
+                }
+                prefetch
+                className={`mt-4 ${buttonStyle("quiet")}`}
+              >
+                {isMine
+                  ? about.openDesk
+                  : fill(about.more, { name: book.author })}
+              </Link>
+            )}
           </section>
           <div className={`mt-12 border-t border-line pt-8 ${right}`}>
             <BookReviews

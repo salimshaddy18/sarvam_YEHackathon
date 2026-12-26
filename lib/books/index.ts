@@ -30,6 +30,11 @@ export type Book = Omit<
     art: BookData["art"];
     sourceUrl: string;
   } | null;
+  /**
+   * Who added this private book. Only they and the friends they picked can see
+   * it. Null for every other book.
+   */
+  addedBy: { id: string; name: string } | null;
   /** Titles, authors and genres in every language, ready for searching. */
   searchText: string;
 };
@@ -67,6 +72,7 @@ export function getBooks(language: Language, messages: Messages): Book[] {
         art,
         sourceUrl: `https://www.gutenberg.org/ebooks/${gutenberg}`,
       },
+      addedBy: null,
       searchText: searchable(
         [
           ...Object.values(text).flatMap(({ title, author }) => [
