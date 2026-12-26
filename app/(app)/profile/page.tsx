@@ -1,5 +1,6 @@
 import { endSession } from "@/app/login/actions";
 import { YourBooks } from "@/components/author/YourBooks";
+import { Record } from "@/components/battle/Record";
 import { CardSection } from "@/components/card/CardSection";
 import { Activity } from "@/components/profile/Activity";
 import { getShelfBooks } from "@/components/profile/authors";
@@ -26,7 +27,7 @@ export default async function ProfilePage() {
         <YourBooks user={user} />
         <Activity username={user.username} onDevice={onDevice} books={books} />
         <Section id="games" title={profile.games}>
-          <p className="text-muted">{profile.noGames}</p>
+          <Record user={user} />
         </Section>
         <OtherReaders />
         <Friends username={user.username} onDevice={onDevice} />

@@ -1,0 +1,305 @@
+/*
+ * The livelier side of Battle. These bounce and shake on purpose, unlike the
+ * rest of the app. Only transform and opacity move, and nothing loops forever.
+ */
+
+/* ---- An emote arrives, plays for a while and leaves ---- */
+.pop {
+  animation: pop 2800ms linear both;
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0) rotate(-24deg); }
+  7% { opacity: 1; transform: scale(1.25) rotate(8deg); }
+  12% { transform: scale(0.9) rotate(-4deg); }
+  17% { transform: scale(1.05) rotate(1deg); }
+  21% { transform: none; }
+  90% { opacity: 1; transform: none; }
+  94% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(0); }
+}
+.long {
+  animation-duration: 4200ms;
+}
+
+/* ---- Lettering ---- */
+.word {
+  display: inline-block;
+  animation: word 420ms var(--glide) both;
+}
+@keyframes word {
+  0% { opacity: 0; transform: translateY(16px) scale(0.4) rotate(-12deg); }
+  60% { opacity: 1; transform: translateY(-6px) scale(1.18) rotate(4deg); }
+  100% { transform: none; }
+}
+.stamp {
+  animation: stamp 420ms var(--glide) both;
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.9) rotate(-6deg); }
+  55% { opacity: 1; transform: scale(0.94) rotate(1deg); }
+  100% { transform: none; }
+}
+
+/* ---- The game ---- */
+.deal {
+  animation: deal 460ms var(--glide) both;
+}
+@keyframes deal {
+  0% { opacity: 0; transform: translateY(48px) rotate(var(--tilt, 8deg)) scale(0.8); }
+  65% { opacity: 1; transform: translateY(-6px) scale(1.03); }
+  100% { transform: none; }
+}
+.hop {
+  animation: hop 560ms ease-out;
+}
+@keyframes hop {
+  0% { transform: none; }
+  30% { transform: translateY(-18px) rotate(-5deg) scale(1.08); }
+  60% { transform: translateY(2px) rotate(3deg) scale(0.97); }
+  80% { transform: translateY(-5px); }
+  100% { transform: none; }
+}
+.shake {
+  animation: shake 420ms linear;
+}
+@keyframes shake {
+  0%, 100% { transform: none; }
+  15%, 55% { transform: translateX(-8px) rotate(-3deg); }
+  35%, 75% { transform: translateX(8px) rotate(3deg); }
+}
+.scrap {
+  animation: scrap var(--time, 800ms) cubic-bezier(0.15, 0.7, 0.4, 1) var(--wait, 0ms) both;
+}
+@keyframes scrap {
+  0% { opacity: 0; transform: scale(0.4); }
+  10% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)); }
+}
+.grow {
+  transform-origin: bottom;
+  animation: grow 620ms var(--glide) both;
+}
+@keyframes grow {
+  0% { transform: scaleY(0); }
+  70% { transform: scaleY(1.08); }
+  100% { transform: none; }
+}
+
+/* ---- The characters. They move inside .live, or under a pointer ---- */
+.cast * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cast .feet { transform-origin: 50% 100%; }
+.cast .top { transform-origin: 50% 0%; }
+
+:is(.live, .tile:hover, .tile:focus-visible) .rock { animation: rock 260ms ease-in-out 10 alternate; }
+@keyframes rock {
+  from { transform: rotate(-9deg) translateY(2px); }
+  to { transform: rotate(9deg) translateY(-3px); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .guffaw { animation: guffaw 170ms ease-in-out 16 alternate; }
+@keyframes guffaw {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1.1); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .tear-left { animation: tear-left 520ms ease-in 5; }
+@keyframes tear-left {
+  from { opacity: 1; transform: scale(0.4); }
+  to { opacity: 0; transform: translate(-18px, 12px) scale(1.2); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .tear-right { animation: tear-right 520ms ease-in 130ms 5; }
+@keyframes tear-right {
+  from { opacity: 1; transform: scale(0.4); }
+  to { opacity: 0; transform: translate(18px, 12px) scale(1.2); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .hand-left { animation: hand-left 200ms ease-in 13 alternate; }
+@keyframes hand-left {
+  from { transform: translateX(-13px) rotate(-22deg); }
+  to { transform: translateX(3px); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .hand-right { animation: hand-right 200ms ease-in 13 alternate; }
+@keyframes hand-right {
+  from { transform: translateX(13px) rotate(22deg); }
+  to { transform: translateX(-3px); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .spark { animation: spark 400ms ease-out 7; }
+@keyframes spark {
+  0%, 35% { opacity: 0; transform: scale(0.3); }
+  55% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .nod { animation: nod 200ms ease-in-out 13 alternate; }
+@keyframes nod {
+  from { transform: none; }
+  to { transform: translateY(-4px) scale(1.02, 0.98); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .beat { animation: beat 520ms ease-in-out 5; }
+@keyframes beat {
+  0%, 100% { transform: none; }
+  25% { transform: scale(1.4); }
+  45% { transform: scale(0.95); }
+  60% { transform: scale(1.25); }
+}
+.cast .drift { opacity: 0; }
+:is(.live, .tile:hover, .tile:focus-visible) .drift { animation: drift 1200ms ease-out var(--wait, 0ms) 2; }
+@keyframes drift {
+  0% { opacity: 0; transform: translateY(10px) scale(0.3); }
+  25% { opacity: 1; transform: translate(var(--side, 4px), -4px) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--side, 4px) * -1), -26px) scale(1.1); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .sway { animation: sway 520ms ease-in-out 5 alternate; }
+@keyframes sway {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .stream { animation: stream 240ms ease-in-out 11 alternate; }
+@keyframes stream {
+  from { transform: scaleY(0.75) scaleX(0.9); }
+  to { transform: scaleY(1.06) scaleX(1.12); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .puddle { animation: puddle 2600ms ease-out both; }
+@keyframes puddle {
+  from { transform: scaleX(0.2); }
+  to { transform: scaleX(1); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .wobble { animation: wobble 130ms linear 20 alternate; }
+@keyframes wobble {
+  from { transform: translateX(-1.5px); }
+  to { transform: translateX(1.5px); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .flame { animation: flame 150ms ease-in-out 18 alternate; }
+@keyframes flame {
+  from { transform: scale(1.06, 0.86) skewX(-6deg); }
+  to { transform: scale(0.94, 1.16) skewX(6deg); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .stomp { animation: stomp 420ms ease-in-out 6; }
+@keyframes stomp {
+  0%, 100% { transform: scale(1.06, 0.94); }
+  50% { transform: translateY(-7px) scale(0.96, 1.05); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .startle { animation: startle 1300ms ease-out 2; }
+@keyframes startle {
+  0% { transform: scale(1.12, 0.82); }
+  16% { transform: translateY(-14px) scale(0.92, 1.12); }
+  34% { transform: scale(1.06, 0.94); }
+  46%, 100% { transform: none; }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .bulge { animation: bulge 1300ms ease-out 2; }
+@keyframes bulge {
+  0% { transform: scale(0.6); }
+  18% { transform: scale(1.35); }
+  40%, 80% { transform: scale(1.12); }
+  100% { transform: none; }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .glasses { animation: glasses 1300ms ease-out 2; }
+@keyframes glasses {
+  0% { transform: none; }
+  22% { transform: translateY(-20px) rotate(-14deg); }
+  45%, 100% { transform: none; }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .flap-left { animation: flap-left 160ms ease-in-out 16 alternate; }
+@keyframes flap-left {
+  from { transform: none; }
+  to { transform: translateX(-5px) rotate(28deg); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .flap-right { animation: flap-right 160ms ease-in-out 16 alternate; }
+@keyframes flap-right {
+  from { transform: none; }
+  to { transform: translateX(5px) rotate(-28deg); }
+}
+
+.cast .left { transform-origin: 0% 50%; }
+:is(.live, .tile:hover, .tile:focus-visible) .shades { animation: shades 2600ms ease-out both; }
+@keyframes shades {
+  0%, 18% { opacity: 0; transform: translateY(-44px) rotate(-20deg); }
+  20% { opacity: 1; }
+  34% { transform: translateY(3px); }
+  40%, 100% { opacity: 1; transform: none; }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .crown { animation: crown 2600ms ease-out both; }
+@keyframes crown {
+  0% { transform: translateY(-26px) rotate(-30deg); }
+  14% { transform: translateY(2px); }
+  20%, 60% { transform: none; }
+  68% { transform: translateY(-14px) rotate(14deg); }
+  78%, 100% { transform: none; }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .breath { animation: breath 1300ms ease-out 2 both; }
+@keyframes breath {
+  0%, 22% { opacity: 0; transform: scale(0); }
+  34% { opacity: 1; transform: scale(1.15, 0.9); }
+  46% { transform: scale(1, 1.15); }
+  58% { transform: scale(1.18, 0.92); }
+  72% { opacity: 1; transform: scale(1.05, 1.1); }
+  90%, 100% { opacity: 0; transform: scale(1.2, 0.2); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .jaw { animation: jaw 1300ms ease-out 2; }
+@keyframes jaw {
+  0% { transform: rotate(-14deg); }
+  28%, 75% { transform: rotate(16deg); }
+  100% { transform: rotate(-14deg); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .peek { animation: peek 2600ms ease-in-out both; }
+@keyframes peek {
+  0% { transform: translateY(60px) scaleY(0.5); }
+  16% { transform: translateY(-8px) scaleY(1.1); }
+  24%, 44%, 64%, 84% { transform: rotate(-9deg); }
+  34%, 54%, 74% { transform: rotate(9deg); }
+  100% { transform: none; }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .lunge { animation: lunge 860ms ease-in-out 3; }
+@keyframes lunge {
+  0%, 100% { transform: translateX(-4px) rotate(-6deg); }
+  35% { transform: translateX(-9px) rotate(-14deg); }
+  55% { transform: translateX(12px) rotate(9deg); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .fence { animation: fence 860ms ease-in-out 3; }
+@keyframes fence {
+  0%, 100% { transform: none; }
+  35% { transform: rotate(-58deg); }
+  55% { transform: rotate(26deg); }
+}
+.cast .slash { opacity: 0; }
+:is(.live, .tile:hover, .tile:focus-visible) .slash { animation: slash 860ms ease-out 3; }
+@keyframes slash {
+  0%, 42% { opacity: 0; transform: scale(0.3); }
+  56% { opacity: 1; transform: scale(1.1); }
+  85%, 100% { opacity: 0; transform: scale(1.15); }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .boo { animation: boo 1300ms ease-in-out 2; }
+@keyframes boo {
+  0% { opacity: 0.2; transform: translateY(14px) scale(0.5); }
+  30% { opacity: 1; transform: scale(0.8, 0.7); }
+  42% { transform: translateY(-6px) scale(1.25, 1.35); }
+  52%, 80% { transform: translateY(-3px) scale(1.12); }
+  66% { transform: translateY(2px) scale(1.12) rotate(5deg); }
+  100% { opacity: 1; transform: none; }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .blast { animation: blast 1300ms ease-out 2; }
+@keyframes blast {
+  0% { transform: scale(0.1) rotate(-40deg); }
+  22% { transform: scale(1.3) rotate(8deg); }
+  40% { transform: scale(0.95); }
+  60% { transform: scale(1.1) rotate(-4deg); }
+  100% { transform: none; }
+}
+:is(.live, .tile:hover, .tile:focus-visible) .dizzy { animation: dizzy 650ms linear 4; }
+@keyframes dizzy {
+  to { transform: rotate(360deg); }
+}
+
+/* Still pictures, a plain fade, and enough time to see them. */
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: fade 2800ms linear both !important;
+  }
+  .scrap {
+    display: none;
+  }
+  @keyframes fade {
+    0%, 100% { opacity: 0; }
+    8%, 92% { opacity: 1; }
+  }
+}

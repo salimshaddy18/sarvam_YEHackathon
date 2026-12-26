@@ -1,0 +1,84 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { start } from "@/app/(app)/battle/actions";
+import { Button } from "@/components/ui/Button";
+import { roundSeconds, type Room } from "@/lib/battle/shared";
+import { useI18n } from "@/lib/i18n/client";
+import { fill } from "@/lib/i18n/languages";
+
+const option =
+  "flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border border-line bg-surface px-2 text-center has-checked:border-accent";
+
+/** The host picks how to answer and for how long, then starts the game. */
+export function StartForm({
+  room,
+  onStart,
+}: {
+  room: Room;
+  onStart: () => void;
+}) {
+  const t = useI18n().messages.battle;
+  const [state, action, pending] = useActionState(start, {});
+
+  // Show the first round without waiting for the next look at the room.
+  useEffect(() => {
+    onStart();
+  }, [state, onStart]);
+
+  return (
+    <form action={action} className="mt-8">
+      <input type="hidden" name="code" value={room.code} />
+      <fieldset>
+        <legend className="text-sm font-medium">{t.answerBy}</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {(["pick", "type"] as const).map((way) => (
+            <label key={way} className={`${option} py-2`}>
+              <input
+                type="radio"
+                name="answer"
+                value={way}
+                defaultChecked={(way === "type") === room.typing}
+                className="size-4 shrink-0 accent-accent"
+              />
+              <span className="min-w-0 text-left">
+                <span className="block">{t[way]}</span>
+                <span className="block text-sm text-muted">
+                  {way === "pick" ? t.pickAbout : t.typeAbout}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="mt-4">
+        <legend className="text-sm font-medium">{t.timePerRound}</legend>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {roundSeconds.map((seconds) => (
+            <label
+              key={seconds}
+              className={option}
+            >
+              <input
+                type="radio"
+                name="seconds"
+                value={seconds}
+                defaultChecked={seconds === room.seconds}
+                className="size-4 shrink-0 accent-accent"
+              />
+              {fill(t.seconds, { seconds })}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Button disabled={pending} className="mt-4 w-full">
+        {room.status === "finished" ? t.playAgain : t.start}
+      </Button>
+      {state.error && (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {t.errors[state.error]}
+        </p>
+      )}
+    </form>
+  );
+}

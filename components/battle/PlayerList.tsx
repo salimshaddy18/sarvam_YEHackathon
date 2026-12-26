@@ -1,0 +1,94 @@
+"use client";
+
+import { playerName, type Room } from "@/lib/battle/shared";
+import { giveTitles } from "@/lib/battle/titles";
+import { useI18n } from "@/lib/i18n/client";
+import { fill } from "@/lib/i18n/languages";
+import { Avatar } from "./Avatar";
+import { Points, signedPoints } from "./Points";
+
+/** Who is here. Once a game has started, a race to the most points. */
+export function PlayerList({ room }: { room: Room }) {
+  const { language, messages } = useI18n();
+  const { battle: t, auth } = messages;
+  const scored = room.status !== "waiting";
+  const seated = room.players.map((player, seat) => ({ ...player, seat }));
+  const players = scored
+    ? seated.toSorted((a, b) => b.score - a.score)
+    : seated;
+  const titles =
+    room.status === "finished" && room.players.length > 1
+      ? giveTitles(room.players)
+      : null;
+  const top = Math.max(1, ...players.map((player) => player.score));
+
+  return (
+    <section className="mt-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 className="font-serif text-section font-medium">
+          {scored ? t.scores : t.players}
+        </h2>
+        <p aria-live="polite" className="text-sm text-muted">
+          {fill(t.playerCount, {
+            players: room.players.length,
+            seats: room.seats,
+          })}
+        </p>
+      </div>
+      <ul className="mt-2">
+        {players.map((player) => {
+          const tags = [
+            player.me && t.you,
+            player.host && t.host,
+            !player.here && t.away,
+          ].filter(Boolean);
+          return (
+            <li key={player.id} className="rise flex items-center gap-3 py-2">
+              <Avatar seat={player.seat} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                    <span
+                      className={`min-w-0 break-words ${player.here ? "" : "text-muted"}`}
+                    >
+                      {playerName(player, auth.guestName)}
+                    </span>
+                    <span className="text-sm text-muted">
+                      {tags.join(" · ")}
+                    </span>
+                  </span>
+                  {scored && (
+                    <span className="shrink-0 text-right font-medium">
+                      {room.round?.phase === "reveal" && player.gained !== 0 && (
+                        <span className="rise mr-2 inline-block text-sm text-muted tabular-nums">
+                          {signedPoints(player.gained, language)}
+                        </span>
+                      )}
+                      <Points value={player.score} />
+                    </span>
+                  )}
+                </div>
+                {titles && (
+                  <p className="text-sm font-medium text-accent">
+                    {t.titles[titles.get(player.id)!]}
+                  </p>
+                )}
+                {scored && (
+                  <div
+                    aria-hidden
+                    className="mt-1 h-1 overflow-hidden rounded-full bg-line"
+                  >
+                    <div
+                      className="h-full origin-left bg-accent transition-transform duration-(--slow) ease-glide"
+                      style={{ transform: `scaleX(${player.score / top})` }}
+                    />
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

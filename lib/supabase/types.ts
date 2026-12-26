@@ -174,6 +174,40 @@ export type Database = {
         };
         Returns: undefined;
       };
+      create_room: { Args: { p_game: string }; Returns: string };
+      join_room: { Args: { p_code: string }; Returns: string };
+      leave_room: { Args: { p_code: string }; Returns: undefined };
+      /** A Room from lib/battle/shared.ts, or null. */
+      room_state: { Args: { p_code: string }; Returns: unknown };
+      start_scribble: {
+        Args: { p_code: string; p_seconds: number; p_typing: boolean };
+        Returns: string;
+      };
+      answer_scribble: {
+        Args: { p_code: string; p_round: number; p_text: string };
+        Returns: string;
+      };
+      send_room_message: {
+        Args: { p_code: string; p_text: string };
+        Returns: boolean;
+      };
+      send_reaction: {
+        Args: { p_code: string; p_kind: string };
+        Returns: boolean;
+      };
+      /** Battles from lib/battle/shared.ts, or null. */
+      my_battles: { Args: never; Returns: unknown };
+      /** Award[] from lib/battle/shared.ts. */
+      my_awards: { Args: never; Returns: unknown };
+      my_rooms: {
+        Args: never;
+        Returns: {
+          code: string;
+          game: string;
+          players: number;
+          seats: number;
+        }[];
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
