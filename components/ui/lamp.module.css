@@ -1,0 +1,53 @@
+/* A tube light on two wires. It is lit in the light theme. */
+.lamp {
+  --lit-now: 1;
+}
+[data-theme="dark"] .lamp {
+  --lit-now: 0;
+}
+.wire {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 24px;
+  background: var(--muted);
+}
+.tube {
+  position: absolute;
+  inset: 24px 0 auto;
+  height: 10px;
+  border: 1px solid var(--muted);
+  border-radius: 5px;
+  background: var(--line);
+}
+.lit {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: linear-gradient(
+    var(--highlight),
+    var(--surface) 50%,
+    var(--highlight)
+  );
+  box-shadow:
+    0 0 8px var(--highlight),
+    0 4px 24px 4px var(--highlight);
+  opacity: var(--lit-now);
+}
+/* The metal caps at both ends. */
+.tube::before,
+.tube::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: -2px;
+  width: 8px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+.tube::before {
+  left: -2px;
+}
+.tube::after {
+  right: -2px;
+}

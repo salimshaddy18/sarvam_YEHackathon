@@ -1,6 +1,9 @@
 /** English is the source. Add a message here first, then in every other language. */
 export const en = {
   common: {
+    lamp: "Light",
+    lampOn: "Turn the light on",
+    lampOff: "Turn the light off",
     language: "Language",
     comingSoon: "Coming soon",
   },

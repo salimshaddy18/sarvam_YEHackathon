@@ -1,11 +1,15 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Dock } from "@/components/ui/Dock";
+import { LampSwitch } from "@/components/ui/LampSwitch";
 import { LanguagePicker } from "@/components/ui/LanguagePicker";
 import { requireUser } from "@/lib/session";
+import { themeCookie } from "@/lib/theme";
 
 /** Every screen behind login: a small header, the page, and the dock. */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   await requireUser();
+  const theme = (await cookies()).get(themeCookie)?.value;
   return (
     <>
       <header
@@ -18,6 +22,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         >
           BookedIn
         </Link>
+        <LampSwitch theme={theme === "dark" ? "dark" : "light"} />
         <LanguagePicker />
       </header>
       <div className="mx-auto max-w-[1120px] pb-32">{children}</div>

@@ -1172,7 +1172,7 @@ export function Reader({
             >
               <span
                 aria-hidden
-                data-theme={look === "night" ? "dark" : "light"}
+                data-theme={look === "night" ? "dark" : undefined}
                 className={`paper mb-2 grid h-16 w-full shrink-0 place-items-center rounded-[6px] font-serif text-section text-ink ${look === "plain" ? "plain" : ""}`}
               >
                 Aa

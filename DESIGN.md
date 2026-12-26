@@ -28,9 +28,9 @@ Bottle green and brown-black ink on aged paper, like a cloth-bound classic. Use 
 | `highlight` | `#F0D98A` | `#574818` | Highlighted lines in a book |
 | `danger` | `#98291F` | `#F0958D` | Delete and errors only |
 
-- No gradients, glows, neon or glass effects. The one exception is the darkened page edge described below.
+- No gradients, glows, neon or glass effects. The exceptions are the darkened page edge described below, and the lamp.
 - Light is the default for everyone, even when their device is in dark mode. Old paper is our look.
-- Dark is a choice people make in Profile. It sets `data-theme="dark"` on `<html>`. Named colours switch by themselves, so support both.
+- Dark is a choice people make with the lamp, the tube light at the top of every page after login. A cookie remembers it. It sets `data-theme="dark"` on `<html>`. Named colours switch by themselves, so support both.
 - Never show meaning by colour alone. Add a word or an icon.
 
 ## Old paper
@@ -83,7 +83,7 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | `fast` | 120 ms | Press, hover, toggle |
 | `base` | 220 ms | Tabs, menus, page changes |
 | `slow` | 360 ms | Sheets, a cover gliding from its shelf to the book page |
-| `open` | 720 ms | A book cover swinging open, a page turning, or a book leaving the bookcase. Nothing else |
+| `open` | 720 ms | A book cover swinging open, a page turning, a book leaving the bookcase, or the lamp lighting the page. Nothing else |
 
 Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. Things that leave the screen take about two thirds of the time they took to enter.
 
@@ -93,12 +93,13 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. 
 - **Taking a book from the bookcase:** it slides out as you tap. A cover grows into the book page, and a spine turns round to show its cover on the way. The shelves fade behind it, and the words arrive as it lands.
 - **Opening a book:** the cover glides from its shelf to the book page, then swings open to show the painting and the first words.
 - **Turning a page:** the sheet lifts, bends and turns over at the spine, like paper, and follows your finger. It takes the `open` time, but the next tap never waits for it. The controls slide away while you read and come back when you tap the middle or move the mouse.
+- **The lamp:** switched on, the tube blinks twice and its light spreads down the page. Switched off, the light shrinks back into the tube. Only the tube blinks, never the page.
 - **Highlighting:** the colour sweeps along the line once.
 - **Pressing a button:** it shrinks to 98%.
 - **Scores in Battle:** the number counts up once. Battle can be livelier, but uses the same colours and timing.
 
 ### Limits
-- Animate only `transform` and `opacity`, so it stays smooth on cheaper phones. The highlight sweep can scale a coloured layer behind the text.
+- Animate only `transform` and `opacity`, so it stays smooth on cheaper phones. The highlight sweep can scale a coloured layer behind the text, and the lamp moves the edge of its light.
 - No bouncing, spinning, parallax or looping effects.
 - Never make people wait for an animation. They can tap again at any time.
 - Do not animate long lists item by item.

@@ -227,6 +227,80 @@ body {
   }
 }
 
+/* The lamp at the top of the page. components/ui/LampSwitch.tsx turns it on
+   and off. The page is one picture then, and the light on it grows from the
+   tube or shrinks back into it. */
+@property --lit {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+[data-lamp] * {
+  view-transition-name: none !important;
+}
+[data-lamp] .lamp {
+  view-transition-name: lamp !important;
+}
+[data-lamp]::view-transition-old(root) {
+  display: block;
+}
+[data-lamp]::view-transition-old(root),
+[data-lamp]::view-transition-new(root),
+[data-lamp]::view-transition-old(lamp),
+[data-lamp]::view-transition-new(lamp) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+[data-lamp="on"]::view-transition-new(root),
+[data-lamp="off"]::view-transition-old(root) {
+  z-index: 1;
+  mask-image: radial-gradient(
+    circle farthest-corner at var(--lamp-x) var(--lamp-y),
+    black var(--lit),
+    transparent calc(var(--lit) + 45%)
+  );
+}
+[data-lamp="on"]::view-transition-new(root) {
+  animation: light-spread var(--open) ease-out var(--base) both;
+}
+[data-lamp="off"]::view-transition-old(root) {
+  animation: light-spread calc(var(--open) * 2 / 3) ease-in reverse both;
+}
+[data-lamp="on"]::view-transition-new(lamp) {
+  animation: tube-start var(--slow) linear both;
+}
+[data-lamp="off"]::view-transition-old(lamp) {
+  z-index: 1;
+  animation: page-out calc(var(--open) * 2 / 3) ease-in both;
+}
+@keyframes light-spread {
+  from {
+    --lit: -45%;
+  }
+  to {
+    --lit: 100%;
+  }
+}
+/* Two blinks, on the tube only. A whole page must never flash. */
+@keyframes tube-start {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  75% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 @keyframes page-out {
   to {
     opacity: 0;

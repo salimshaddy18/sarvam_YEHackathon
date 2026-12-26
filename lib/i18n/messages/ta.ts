@@ -2,6 +2,9 @@ import type { Messages } from "./en";
 
 export const ta: Messages = {
   common: {
+    lamp: "விளக்கு",
+    lampOn: "விளக்கைப் போடுங்கள்",
+    lampOff: "விளக்கை அணையுங்கள்",
     language: "மொழி",
     comingSoon: "விரைவில் வருகிறது",
   },

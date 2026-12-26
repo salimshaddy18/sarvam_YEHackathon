@@ -2,6 +2,9 @@ import type { Messages } from "./en";
 
 export const mr: Messages = {
   common: {
+    lamp: "लाइट",
+    lampOn: "लाइट लावा",
+    lampOff: "लाइट बंद करा",
     language: "भाषा",
     comingSoon: "लवकरच येत आहे",
   },

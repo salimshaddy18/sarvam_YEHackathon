@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import {
   Inter,
   Literata,
@@ -9,6 +10,7 @@ import {
 } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
+import { themeCookie } from "@/lib/theme";
 import "./globals.css";
 
 const literata = Literata({ variable: "--font-literata", subsets: ["latin"] });
@@ -52,9 +54,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const language = await getLanguage();
+  const theme = (await cookies()).get(themeCookie)?.value;
   return (
     <html
       lang={language}
+      data-theme={theme === "dark" ? "dark" : "light"}
       className={`${fonts.map((font) => font.variable).join(" ")} antialiased`}
     >
       <body className="paper min-h-dvh font-sans">
