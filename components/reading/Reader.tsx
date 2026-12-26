@@ -858,6 +858,7 @@ export function Reader({
         <div className="-mt-2 pb-2 text-center text-sm">
           <ListenButton
             key={page}
+            book={slug}
             text={() => {
               const from = pages[page - 1];
               const to = pages[page] ?? Infinity;

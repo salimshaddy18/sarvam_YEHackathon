@@ -24,20 +24,24 @@ export async function callSarvam<T>(
   body: FormData | object,
 ): Promise<T | null> {
   const form = body instanceof FormData;
-  try {
-    const response = await fetch(`https://api.sarvam.ai/${path}`, {
-      method: "POST",
-      headers: {
-        "api-subscription-key": key,
-        ...(form ? {} : { "Content-Type": "application/json" }),
-      },
-      body: form ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (response.ok) return (await response.json()) as T;
-    console.error(`Sarvam ${path} failed:`, response.status);
-  } catch {
-    console.error(`Sarvam ${path} could not be reached.`);
+  // A dropped connection gets one more try. A refusal from Sarvam does not.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await fetch(`https://api.sarvam.ai/${path}`, {
+        method: "POST",
+        headers: {
+          "api-subscription-key": key,
+          ...(form ? {} : { "Content-Type": "application/json" }),
+        },
+        body: form ? body : JSON.stringify(body),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (response.ok) return (await response.json()) as T;
+      console.error(`Sarvam ${path} failed:`, response.status);
+      break;
+    } catch {
+      console.error(`Sarvam ${path} could not be reached (try ${attempt}).`);
+    }
   }
   return null;
 }
