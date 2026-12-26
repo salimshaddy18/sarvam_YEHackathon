@@ -76,6 +76,20 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       username_taken: { Args: { name: string }; Returns: boolean };
+      create_room: { Args: { p_game: string }; Returns: string };
+      join_room: { Args: { p_code: string }; Returns: string };
+      leave_room: { Args: { p_code: string }; Returns: undefined };
+      /** A Room from lib/battle/shared.ts, or null. */
+      room_state: { Args: { p_code: string }; Returns: unknown };
+      my_rooms: {
+        Args: never;
+        Returns: {
+          code: string;
+          game: string;
+          players: number;
+          seats: number;
+        }[];
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
