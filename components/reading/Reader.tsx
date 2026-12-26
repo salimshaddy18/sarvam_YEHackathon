@@ -15,6 +15,7 @@ import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -45,6 +46,8 @@ import { deleteAudio } from "./audio";
 import { newId } from "./db";
 import { BookSheet } from "./BookSheet";
 import { ChapterPane } from "./ChapterPane";
+import { PageCounter } from "./PageCounter";
+import { measureSides, sidesPerScreen, type Sides } from "./sides";
 import { PageSlider } from "./PageSlider";
 import { startPageTurn, type PageTurn } from "./pageTurn";
 import { LineSheet } from "./LineSheet";
@@ -58,6 +61,8 @@ const wordsPerMinute = 230;
 
 /** How long a finger rests on a line before it opens. */
 const holdTime = 450;
+/** How long the mouse must rest before the menu bars go away again. */
+const restTime = 2500;
 
 const showingOthers = { on: true };
 
@@ -72,6 +77,9 @@ type Measured = {
   counts: Record<number, number>;
   /** The screen on which each paragraph begins: [paragraph, screen]. */
   starts: Record<number, [number, number][]>;
+  /** The same, by side. An open book shows two sides on each screen. */
+  sides: Record<number, Sides>;
+  perScreen: number;
 };
 
 /** Cookies set by the server arrive encoded. */
@@ -139,6 +147,8 @@ export function Reader({
   const [measured, setMeasured] = useState<Measured>({
     counts: {},
     starts: {},
+    sides: {},
+    perScreen: 1,
   });
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState(firstSettings);
@@ -192,6 +202,8 @@ export function Reader({
   /** The paragraph to keep in view when the text is laid out again. */
   const anchor = useRef(firstParagraph);
   const relayout = useRef(true);
+  /** The side to open, when a long paragraph runs over several. */
+  const wantedSide = useRef<number | null>(null);
   /** An empty box over the book, where the turning page is drawn. */
   const layer = useRef<HTMLDivElement>(null);
   const turning = useRef<PageTurn | null>(null);
@@ -251,19 +263,20 @@ export function Reader({
     const width = book.current.clientWidth;
     const counts: Measured["counts"] = {};
     const starts: Measured["starts"] = {};
+    const sides: Measured["sides"] = {};
+    let perScreen = 1;
     for (const pane of strip.current.querySelectorAll<HTMLElement>(
       "[data-pane]",
     )) {
       const index = Number(pane.dataset.pane);
       const columns = pane.firstElementChild as HTMLElement;
-      const from = columns.getBoundingClientRect().left;
-      starts[index] = [
-        ...columns.querySelectorAll<HTMLElement>("[data-n]"),
-      ].map((element) => [
-        Number(element.dataset.n),
-        Math.floor((element.getClientRects()[0].left - from) / width + 0.01),
-      ]);
       const style = getComputedStyle(columns);
+      perScreen = sidesPerScreen(columns);
+      sides[index] = measureSides(columns, width);
+      starts[index] = sides[index].starts.map(([n, side]) => [
+        n,
+        Math.floor(side / perScreen),
+      ]);
       const gap = parseFloat(style.columnGap);
       // The last column may stop short of a full screen.
       counts[index] = Math.max(
@@ -271,15 +284,20 @@ export function Reader({
         Math.ceil((columns.scrollWidth + gap) / width - 0.05),
       );
     }
-    setMeasured({ counts, starts });
+    setMeasured({ counts, starts, sides, perScreen });
 
     if (!relayout.current) return;
     relayout.current = false;
     turning.current?.stop();
+    const side = wantedSide.current;
+    wantedSide.current = null;
     setPosition((now) => ({
       ...now,
       screen:
-        starts[now.chapter]?.findLast(([n]) => n <= anchor.current)?.[1] ?? 0,
+        side !== null
+          ? Math.min(Math.floor(side / perScreen), counts[now.chapter] - 1)
+          : (starts[now.chapter]?.findLast(([n]) => n <= anchor.current)?.[1] ??
+            0),
     }));
     setReady(true);
   }, []);
@@ -289,6 +307,8 @@ export function Reader({
   useEffect(() => {
     const again = () => {
       relayout.current = true;
+      if (book.current)
+        setBox(`${book.current.clientWidth} ${book.current.clientHeight}`);
       measure();
     };
     const observer = new ResizeObserver(again);
@@ -312,14 +332,14 @@ export function Reader({
 
   /* Knowing the page */
 
+  const pageOf = (n: number) =>
+    Math.max(1, pages.findLastIndex((first) => first <= n) + 1);
   const paragraph =
     (measured.starts[chapter]?.find(([, at]) => at === screen) ??
       measured.starts[chapter]?.findLast(([, at]) => at < screen))?.[0] ??
     firstParagraph;
   const atEnd = chapter === last && count !== undefined && screen === count - 1;
-  const page = atEnd
-    ? pages.length
-    : Math.max(1, pages.findLastIndex((first) => first <= paragraph) + 1);
+  const page = atEnd ? pages.length : pageOf(paragraph);
   const left = texts[chapter]
     ? Math.ceil(
         wordsIn(
@@ -329,6 +349,86 @@ export function Reader({
         ) / wordsPerMinute,
       )
     : 0;
+
+  /* The numbers printed on the pages. They count the pages as they are laid
+     out here, one after another, like in a real book. `page` above is another
+     thing: a fixed part of the text, the same for everyone, used to save how
+     far they are. */
+
+  const [paragraphs, setParagraphs] = useState<BookText["paragraphs"]>();
+  const [box, setBox] = useState("");
+  const layout = `${box} ${settings.size}`;
+  const [counted, setCounted] = useState<{ layout: string; sides: Sides[] }>();
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let gone = false;
+    const get = () =>
+      fetch(`/api/books/${slug}`)
+        .then((response) => {
+          if (!response.ok) throw new Error("The text did not load");
+          return response.json();
+        })
+        .then(
+          (text) => {
+            if (!gone) setParagraphs(text);
+          },
+          () => {
+            if (!gone) timer = setTimeout(get, 10_000);
+          },
+        );
+    get();
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
+  }, [slug]);
+
+  const numbers = useMemo(() => {
+    if (counted?.layout !== layout) return null;
+    /** How many pages come before each chapter. */
+    const before: number[] = [];
+    /** The paragraph each page begins with, or continues. */
+    const firsts: number[] = [];
+    counted.sides.forEach((sides, index) => {
+      before.push(firsts.length);
+      let n = chapters[index].start;
+      let next = 0;
+      for (let side = 0; side < sides.count; side++) {
+        while (sides.starts[next]?.[1] < side) n = sides.starts[next++][0];
+        firsts.push(
+          sides.starts[next]?.[1] === side ? sides.starts[next][0] : n,
+        );
+      }
+    });
+    return { before, firsts, sides: counted.sides };
+  }, [counted, layout, chapters]);
+
+  const printed = !numbers
+    ? page
+    : atEnd
+      ? numbers.firsts.length
+      : numbers.before[chapter] + screen * measured.perScreen + 1;
+
+  /** The printed page on which a paragraph begins. */
+  function printedPageOf(n: number) {
+    if (!numbers) return pageOf(n);
+    const index = Math.max(
+      0,
+      chapters.findLastIndex(({ start }) => start <= n),
+    );
+    const side = numbers.sides[index].starts.findLast(([at]) => at <= n)?.[1];
+    return numbers.before[index] + (side ?? 0) + 1;
+  }
+
+  function goToPrinted(picked: number) {
+    if (!numbers) return goTo(pages[picked - 1]);
+    const index = numbers.before.findLastIndex((count) => count < picked);
+    goTo(numbers.firsts[picked - 1], {
+      chapter: index,
+      side: picked - 1 - numbers.before[index],
+    });
+  }
 
   useEffect(() => {
     if (!ready) return;
@@ -439,8 +539,13 @@ export function Reader({
     else snapBack();
   }
 
-  async function goTo(target: number) {
-    const index = chapters.findLastIndex(({ start }) => start <= target);
+  async function goTo(
+    target: number,
+    exactly?: { chapter: number; side: number },
+  ) {
+    const index =
+      exactly?.chapter ??
+      chapters.findLastIndex(({ start }) => start <= target);
     try {
       if (!texts[index]) await load(index);
     } catch {
@@ -448,6 +553,7 @@ export function Reader({
       return;
     }
     anchor.current = target;
+    wantedSide.current = exactly?.side ?? null;
     relayout.current = true;
     // A new strip, starting here. The layout step finds the right screen.
     setPosition({ chapter: index, screen: 0, left: 0 });
@@ -584,16 +690,41 @@ export function Reader({
   /* Settling in */
 
   // Show the controls for a moment, then leave only the page.
-  useEffect(() => {
-    const timer = setTimeout(
+  const hiding = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const showUntil = useRef(0);
+  function hideLater() {
+    clearTimeout(hiding.current);
+    hiding.current = setTimeout(
       () => {
-        if (!root.current?.querySelector("[data-bar] :focus-visible"))
+        // Not while someone is using them.
+        if (root.current?.querySelector("[data-bar]:hover")) hideLater();
+        else if (!root.current?.querySelector("[data-bar] :focus-visible"))
           setControls(false);
       },
-      firstTime ? 7000 : 3500,
+      Math.max(restTime, showUntil.current - Date.now()),
     );
-    return () => clearTimeout(timer);
+  }
+  const startHiding = useEffectEvent(hideLater);
+  useEffect(() => {
+    showUntil.current = Date.now() + (firstTime ? 7000 : 3500);
+    startHiding();
+    return () => clearTimeout(hiding.current);
   }, [firstTime]);
+
+  /** Where the mouse was when the controls were last on screen. */
+  const rested = useRef<{ x: number; y: number }>(undefined);
+  /** Moving the mouse brings the controls back. A finger taps for them. */
+  function mouseMove(event: PointerEvent) {
+    // A pressed button means they are selecting words or using the slider.
+    if (event.pointerType !== "mouse" || event.buttons || sheet) return;
+    const now = { x: event.clientX, y: event.clientY };
+    const from = (rested.current ??= now);
+    // A click that hides them often nudges the mouse. That is not a move.
+    if (!controls && Math.hypot(now.x - from.x, now.y - from.y) < 16) return;
+    rested.current = now;
+    setControls(true);
+    hideLater();
+  }
 
   useEffect(() => {
     const update = () => setFullScreen(Boolean(document.fullscreenElement));
@@ -646,6 +777,7 @@ export function Reader({
   return (
     <div
       ref={root}
+      onPointerMove={mouseMove}
       data-theme={settings.look === "night" ? "dark" : undefined}
       className={`paper fixed inset-0 overflow-hidden text-ink select-text ${settings.look === "plain" ? "plain" : ""}`}
       style={
@@ -694,21 +826,50 @@ export function Reader({
                       language={language}
                       marks={lineMarks}
                     />
+                    {numbers &&
+                      Array.from(
+                        { length: numbers.sides[index].count },
+                        (_, side) => (
+                          <span
+                            key={side}
+                            aria-hidden
+                            data-side={side}
+                            data-right={side % 2 === 1 || undefined}
+                            className="book-number"
+                            style={{
+                              left: `${(side * 100) / measured.perScreen}%`,
+                              width: `${100 / measured.perScreen}%`,
+                            }}
+                          >
+                            {numbers.before[index] + side + 1}
+                          </span>
+                        ),
+                      )}
                   </div>
                 ))}
               </div>
             </div>
+            {paragraphs && box && !numbers && (
+              <PageCounter
+                key={layout}
+                paragraphs={paragraphs}
+                chapters={chapters}
+                language={language}
+                onCounted={(sides) => setCounted({ layout, sides })}
+              />
+            )}
             <div aria-hidden className="book-fold" />
             <div ref={layer} aria-hidden inert className="page-turn" />
           </div>
         </CoverMorph>
       </main>
 
-      <p className="pointer-events-none absolute inset-x-0 bottom-0 pb-4 text-center text-sm text-muted">
-        <span className="sr-only" role="status">
-          {fill(messages.book.progress, { page, pages: pages.length })}
-        </span>
-        <span aria-hidden>{page}</span>
+      <p className="sr-only" role="status">
+        {numbers &&
+          fill(messages.book.progress, {
+            page: printed,
+            pages: numbers.firsts.length,
+          })}
       </p>
 
       {firstTime && (
@@ -849,9 +1010,10 @@ export function Reader({
         <PageSlider
           chapters={chapters}
           language={language}
-          pages={pages}
-          page={page}
-          onPick={(picked) => goTo(pages[picked - 1])}
+          pages={numbers?.firsts ?? pages}
+          page={printed}
+          counting={!numbers}
+          onPick={goToPrinted}
         >
           {left > 1 ? fill(t.timeLeft, { minutes: left }) : t.almostDone}
         </PageSlider>
@@ -909,7 +1071,7 @@ export function Reader({
               >
                 <span>{entry.title}</span>
                 <span className="font-sans text-sm text-muted">
-                  {pages.findLastIndex((first) => first <= entry.start) + 1}
+                  {numbers && numbers.before[index] + 1}
                 </span>
               </button>
             </li>
@@ -1053,10 +1215,8 @@ export function Reader({
         closeLabel={t.closeSheet}
       >
         <NotesSheet
-          page={page}
-          pageOf={(n) =>
-            Math.max(1, pages.findLastIndex((first) => first <= n) + 1)
-          }
+          page={printed}
+          pageOf={printedPageOf}
           notes={marks.notes}
           onAdd={(text) =>
             act({

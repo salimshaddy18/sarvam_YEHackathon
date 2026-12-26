@@ -26,6 +26,7 @@ export function PageSlider({
   language,
   pages,
   page,
+  counting,
   onPick,
   children,
 }: {
@@ -34,6 +35,8 @@ export function PageSlider({
   language: Language;
   pages: number[];
   page: number;
+  /** Still counting the pages, so there is no true number to show yet. */
+  counting: boolean;
   onPick: (page: number) => void;
   /** A short note about the current chapter. Phones have no room for it. */
   children: ReactNode;
@@ -61,7 +64,7 @@ export function PageSlider({
                 index % (Math.ceil(chapters.length / most / 5) * 5) === 0,
             );
     return marked.map(
-      ({ start }) => pages.findLastIndex((first) => first <= start) + 1,
+      ({ start }) => pages.findIndex((first) => first >= start) + 1,
     );
   }, [chapters, pages]);
 
@@ -115,7 +118,10 @@ export function PageSlider({
             <span className="ml-3 hidden sm:inline">{children}</span>
           )}
         </p>
-        <p aria-hidden className="shrink-0 tabular-nums">
+        <p
+          aria-hidden
+          className={`shrink-0 tabular-nums transition-opacity duration-(--base) ${counting ? "opacity-0" : ""}`}
+        >
           {named} / {pages.length}
         </p>
       </div>

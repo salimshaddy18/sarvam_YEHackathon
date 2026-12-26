@@ -63,6 +63,15 @@ function copyScreen({ pane, screen }: Spot, width: number, perScreen: number) {
 
   const view = element("absolute inset-y-0", { width: `${width}px` });
   view.append(copy, element("book-fold"));
+  // The page numbers are printed on the paper, so they turn with it.
+  for (let side = 0; side < perScreen; side++) {
+    const number = pane.querySelector(`[data-side="${from + side}"]`);
+    if (!number) continue;
+    const printed = number.cloneNode(true) as HTMLElement;
+    printed.style.left = `${side * pitch}px`;
+    printed.style.width = `${pitch}px`;
+    view.append(printed);
+  }
   return view;
 }
 

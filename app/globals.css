@@ -247,6 +247,17 @@ body {
   line-height: calc(var(--book-line) * 1.75);
   color: var(--accent);
 }
+/* Centred on a single page, and in the outer corners of an open book. */
+.book-number {
+  position: absolute;
+  bottom: 16px;
+  padding-inline: var(--pad);
+  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+  pointer-events: none;
+}
 .book-fold {
   display: none;
 }
@@ -262,6 +273,12 @@ body {
   }
   .book-paragraph {
     text-align: justify;
+  }
+  .book-number {
+    text-align: left;
+  }
+  .book-number[data-right] {
+    text-align: right;
   }
   /* The shadow where the two pages meet. */
   .book-fold {
