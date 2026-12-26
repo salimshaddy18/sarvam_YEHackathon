@@ -170,9 +170,7 @@ export function Reader({
   const lineMarks = useMemo(
     () => ({
       highlights: new Set(marks.highlights),
-      commented: new Set(
-        [...comments, ...voiceNotes].map(anchorKey),
-      ),
+      commented: new Set([...comments, ...voiceNotes].map(anchorKey)),
       fresh,
     }),
     [marks.highlights, comments, voiceNotes, fresh],
@@ -490,10 +488,7 @@ export function Reader({
 
   function pointerMove(event: PointerEvent) {
     const from = drag.current;
-    if (
-      from &&
-      Math.hypot(event.clientX - from.x, event.clientY - from.y) >= 8
-    )
+    if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) >= 8)
       clearTimeout(hold.current);
     // A mouse selects text. A finger drags the page.
     if (
@@ -864,6 +859,7 @@ export function Reader({
           <ListenButton
             key={page}
             book={slug}
+            from={language}
             text={() => {
               const from = pages[page - 1];
               const to = pages[page] ?? Infinity;
@@ -957,7 +953,9 @@ export function Reader({
           onClick={() => saveOthers(() => ({ on: !showOthers }))}
           className={`mt-6 w-full ${buttonStyle("quiet")}`}
         >
-          {showOthers ? messages.marks.othersShown : messages.marks.othersHidden}
+          {showOthers
+            ? messages.marks.othersShown
+            : messages.marks.othersHidden}
         </button>
         <p id="page-look" className="mt-6 text-sm text-muted">
           {t.page}
@@ -1023,9 +1021,7 @@ export function Reader({
             onDelete={(id) => act({ type: "deleteComment", book: slug, id })}
           >
             <VoiceNotes
-              notes={voiceNotes.filter(
-                (note) => anchorKey(note) === line.key,
-              )}
+              notes={voiceNotes.filter((note) => anchorKey(note) === line.key)}
               onAdd={(note) =>
                 act({
                   type: "addVoice",

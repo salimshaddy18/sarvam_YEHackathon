@@ -2,12 +2,7 @@ import type { Language } from "@/lib/i18n/languages";
 
 /** How a book should sound when it is read aloud. */
 export type Mood =
-  | "calm"
-  | "story"
-  | "suspense"
-  | "adventure"
-  | "poetry"
-  | "devotional";
+  "calm" | "story" | "suspense" | "adventure" | "poetry" | "devotional";
 
 /** Chosen book by book, as genre alone misses the tone. The rest are calm. */
 const bookMoods: Record<string, Mood> = {
@@ -17,6 +12,7 @@ const bookMoods: Record<string, Mood> = {
   "anne-of-green-gables": "story",
   "secret-garden": "story",
   "jungle-book": "story",
+  "looking-glass": "story",
   "wuthering-heights": "suspense",
   "dorian-gray": "suspense",
   "sherlock-holmes": "suspense",
@@ -24,10 +20,14 @@ const bookMoods: Record<string, Mood> = {
   frankenstein: "suspense",
   "war-of-the-worlds": "suspense",
   "hungry-stones": "suspense",
+  "hound-of-the-baskervilles": "suspense",
+  "jekyll-and-hyde": "suspense",
+  "invisible-man": "suspense",
   "moby-dick": "adventure",
   "treasure-island": "adventure",
   "twenty-thousand-leagues": "adventure",
   "time-machine": "adventure",
+  "around-the-world": "adventure",
   shakuntala: "poetry",
   "the-prophet": "poetry",
   ramayana: "devotional",

@@ -28,13 +28,21 @@ const silence =
 // Kept while the app is open, so hearing a page again costs nothing.
 const clips = new Map<string, Promise<string>>();
 
-function voiceFor(book: string, language: Language, text: string) {
+function voiceFor(
+  book: string,
+  from: Language,
+  language: Language,
+  text: string,
+) {
   const key = `${book}|${language}|${text}`;
   let clip = clips.get(key);
   if (!clip) {
-    clip = ask<{ audio: string }>("/read/speak", { text, language, book }).then(
-      ({ audio }) => `data:audio/mpeg;base64,${audio}`,
-    );
+    clip = ask<{ audio: string }>("/read/speak", {
+      text,
+      language,
+      from,
+      book,
+    }).then(({ audio }) => `data:audio/mpeg;base64,${audio}`);
     clips.set(key, clip);
     clip.catch(() => clips.delete(key));
   }
@@ -44,15 +52,19 @@ function voiceFor(book: string, language: Language, text: string) {
 /** Reads the page aloud, in the listener's language and the book's own tone. */
 export function ListenButton({
   book,
+  from,
   text,
 }: {
   book: string;
+  /** The language the book is written in. */
+  from: Language;
   text: () => string;
 }) {
   const { language: appLanguage, messages } = useI18n();
   const t = messages.marks;
   const [stored, saveStored] = useStored("bookedin:listen", anyLanguage);
-  const language = stored && isLanguage(stored.code) ? stored.code : appLanguage;
+  const language =
+    stored && isLanguage(stored.code) ? stored.code : appLanguage;
   const [state, setState] = useState<State>("idle");
   const [problem, setProblem] = useState("");
   const player = useRef<HTMLAudioElement | null>(null);
@@ -79,7 +91,7 @@ export function ListenButton({
     if (!part) return setState("idle");
     try {
       setState("loading");
-      const clip = await voiceFor(book, language, part);
+      const clip = await voiceFor(book, from, language, part);
       if (run.current !== mine || !player.current) return;
       player.current.src = clip;
       player.current.onended = () => play(parts, index + 1, mine);
@@ -87,7 +99,7 @@ export function ListenButton({
       setState("playing");
       // Fetch the next piece now, so there is no gap between them.
       const next = parts[index + 1];
-      if (next) voiceFor(book, language, next).catch(() => {});
+      if (next) voiceFor(book, from, language, next).catch(() => {});
     } catch (error) {
       if (run.current !== mine) return;
       setState("idle");
