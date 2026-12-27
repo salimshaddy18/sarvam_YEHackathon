@@ -6,7 +6,7 @@ import { useVoice } from "@/components/library/useVoice";
 import { Button } from "@/components/ui/Button";
 import type { BookText } from "@/lib/books/text";
 import { useI18n } from "@/lib/i18n/client";
-import type { Language } from "@/lib/i18n/languages";
+import { isLanguage, languages, type Language } from "@/lib/i18n/languages";
 import { ask } from "./sarvam-client";
 
 /** The chapter they are in, or the one before it, in a few sentences. */
@@ -58,16 +58,18 @@ export function ChapterSummary({
 }
 
 function Summary({ path }: { path: string }) {
-  const { language, messages } = useI18n();
+  const { language: appLanguage, messages } = useI18n();
   const t = messages.reader;
   /** Undefined while we look, null when nobody has asked for it yet. */
   const [text, setText] = useState<string | null>();
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  /** The language of the summary on screen. */
+  const [language, setLanguage] = useState<Language>(appLanguage);
   const voice = useVoice();
 
   useEffect(() => {
     let gone = false;
-    fetch(`${path}?language=${language}`)
+    fetch(`${path}?language=${appLanguage}`)
       .then((response) => (response.ok ? response.json() : null))
       .catch(() => null)
       .then((answer) => {
@@ -76,12 +78,15 @@ function Summary({ path }: { path: string }) {
     return () => {
       gone = true;
     };
-  }, [path, language]);
+  }, [path, appLanguage]);
 
-  async function make() {
+  /** Gets the summary in that language: the saved one, or a new one. */
+  async function make(into: Language) {
     setState("busy");
     try {
-      setText((await ask<{ summary: string }>(path, { language })).summary);
+      const made = await ask<{ summary: string }>(path, { language: into });
+      setText(made.summary);
+      setLanguage(into);
       setState("idle");
     } catch {
       setState("failed");
@@ -97,7 +102,7 @@ function Summary({ path }: { path: string }) {
           type="button"
           className="mt-4"
           disabled={state === "busy"}
-          onClick={make}
+          onClick={() => make(language)}
         >
           {state === "busy" ? t.summing : t.sumUp}
         </Button>
@@ -110,7 +115,38 @@ function Summary({ path }: { path: string }) {
   const Icon = voice.state === "idle" ? Volume2 : Square;
   return (
     <>
-      <p className="mt-2 font-serif text-[18px] leading-8 break-words whitespace-pre-line">
+      <label className="mt-4 flex flex-wrap items-center gap-2 text-muted">
+        {messages.marks.translateInto}
+        <select
+          value={language}
+          disabled={state === "busy"}
+          onChange={(event) => {
+            const into = event.target.value;
+            if (!isLanguage(into)) return;
+            voice.stop();
+            make(into);
+          }}
+          className="h-11 cursor-pointer rounded-control border border-line bg-surface px-2 text-ink"
+        >
+          {Object.entries(languages).map(([code, name]) => (
+            <option key={code} value={code} lang={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p role="status" className="text-sm text-muted">
+        {state === "busy" && messages.marks.translating}
+      </p>
+      {state === "failed" && (
+        <p role="alert" className="text-sm text-danger">
+          {messages.marks.translationFailed}
+        </p>
+      )}
+      <p
+        lang={language}
+        className="mt-2 font-serif text-[18px] leading-8 break-words whitespace-pre-line"
+      >
         {text}
       </p>
       <button
