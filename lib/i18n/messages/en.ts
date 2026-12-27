@@ -262,6 +262,8 @@ export const en = {
     othersShown: "Other readers' comments: shown",
     othersHidden: "Other readers' comments: hidden",
     thisLine: "This line",
+    highlightOrComment: "Highlight · Comment",
+    markTip: "Press and hold a line, or select words with a mouse, to highlight or comment.",
     highlight: "Highlight",
     removeHighlight: "Remove highlight",
     translate: "Translate",

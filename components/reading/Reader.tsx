@@ -61,6 +61,7 @@ import { VoiceNotes } from "./VoiceNotes";
 import type { BookMood } from "./voices";
 
 const wordsPerMinute = 230;
+const neverMarked = { found: false };
 
 /** How long a finger rests on a line before it opens. */
 const holdTime = 450;
@@ -168,6 +169,13 @@ export function Reader({
   const [line, setLine] = useState<{ key: string; quote: string } | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Words picked out with the mouse, and where to offer to mark them. */
+  const [picked, setPicked] = useState<{
+    element: HTMLElement;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [marking, saveMarking] = useStored("bookedin:marking", neverMarked);
 
   /* What they have marked */
 
@@ -197,10 +205,37 @@ export function Reader({
       key: element.dataset.line!,
       quote: element.textContent!.trim(),
     });
+    setPicked(null);
     setControls(false);
     setSheet("line");
+    saveMarking(() => ({ found: true }));
     refresh();
   }
+
+  /** Puts the button above the first selected line, or below if it is high up. */
+  function offerToMark() {
+    const selection = getSelection();
+    if (!selection?.toString().trim()) return;
+    const range = selection.getRangeAt(0);
+    const element = Array.from(
+      book.current?.querySelectorAll<HTMLElement>("[data-line]") ?? [],
+    ).find((line) => range.intersectsNode(line));
+    if (!element) return;
+    const box = range.getClientRects()[0] ?? range.getBoundingClientRect();
+    setPicked({
+      element,
+      // Kept clear of the edges of the window.
+      x: Math.min(Math.max(box.left + box.width / 2, 112), innerWidth - 112),
+      y: box.top > 120 ? box.top - 52 : box.bottom + 8,
+    });
+  }
+  useEffect(() => {
+    const dropped = () => {
+      if (!getSelection()?.toString()) setPicked(null);
+    };
+    document.addEventListener("selectionchange", dropped);
+    return () => document.removeEventListener("selectionchange", dropped);
+  }, []);
 
   const root = useRef<HTMLDivElement>(null);
   const book = useRef<HTMLDivElement>(null);
@@ -519,6 +554,7 @@ export function Reader({
   }
 
   function turn(by: 1 | -1, lifted = false) {
+    setPicked(null);
     setControls(false);
     setMoved(true);
     const to = beside(by);
@@ -639,6 +675,7 @@ export function Reader({
     const start = drag.current;
     drag.current = null;
     if (!start || !book.current) return;
+    if (event.pointerType === "mouse") offerToMark();
     const x = event.clientX - start.x;
     if (start.moved) {
       const by = start.by ?? (x < 0 ? 1 : -1);
@@ -884,12 +921,20 @@ export function Reader({
           })}
       </p>
 
-      {firstTime && (
-        <p
-          className={`pointer-events-none absolute inset-x-6 bottom-40 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float transition-opacity duration-(--base) ${controls && !moved ? "" : "opacity-0"}`}
+      {picked && !sheet && (
+        <button
+          type="button"
+          // Pressing the button must not let go of the selected words.
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => {
+            getSelection()?.removeAllRanges();
+            openLine(picked.element);
+          }}
+          style={{ left: picked.x, top: picked.y }}
+          className="fixed z-20 min-h-11 -translate-x-1/2 cursor-pointer rounded-control border border-line bg-surface px-4 text-sm font-medium whitespace-nowrap text-accent shadow-float transition-opacity duration-(--base) ease-glide starting:opacity-0"
         >
-          {t.hint}
-        </p>
+          {messages.marks.highlightOrComment}
+        </button>
       )}
 
       {problem && !sheet && (
@@ -1019,6 +1064,12 @@ export function Reader({
         data-bar
         className={`${bar} bottom-0 border-t ${controls ? "" : "pointer-events-none translate-y-full opacity-0"}`}
       >
+        {/* Comes with the menu until they have found how to mark a line. */}
+        {marking && !marking.found && !picked && (
+          <p className="pointer-events-none absolute inset-x-6 bottom-full mx-auto mb-4 w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float">
+            {firstTime && !moved ? t.hint : messages.marks.markTip}
+          </p>
+        )}
         <PageSlider
           chapters={chapters}
           language={language}

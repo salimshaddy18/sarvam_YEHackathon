@@ -263,6 +263,8 @@ export const mr: Messages = {
     othersShown: "इतर वाचकांच्या टिप्पण्या: दिसत आहेत",
     othersHidden: "इतर वाचकांच्या टिप्पण्या: लपवल्या आहेत",
     thisLine: "ही ओळ",
+    highlightOrComment: "हायलाइट · टिप्पणी",
+    markTip: "हायलाइट किंवा टिप्पणी करण्यासाठी ओळ दाबून धरा, किंवा माउसने शब्द निवडा.",
     highlight: "हायलाइट करा",
     removeHighlight: "हायलाइट काढा",
     translate: "भाषांतर करा",
