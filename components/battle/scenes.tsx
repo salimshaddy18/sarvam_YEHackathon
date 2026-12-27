@@ -113,6 +113,21 @@ const backs: Record<Game, (words: Words) => React.ReactNode> = {
       <Shout x={306} y={51} className="fill-on-accent">{no}</Shout>
     </>
   ),
+  // A wrapped parcel nobody has opened
+  guess: () => (
+    <>
+      <path className="fill-line" d="M116 84L226 62 306 84V238L196 256 116 236Z" />
+      <path className={wood} d="M116 84L196 100V256L116 236Z" />
+      <path className="fill-line" d="M196 100L306 84V238L196 256Z" />
+      <path className="fill-accent" d="M244 93L262 90V246L244 249ZM150 91L164 94V248L150 244ZM150 91L250 70 268 74 164 94Z" />
+      <path className="fill-accent" d="M206 78C160 20 120 40 150 70 166 84 190 82 206 78 230 20 290 26 262 62 250 78 226 80 206 78Z" />
+      <circle cx={207} cy={77} r={11} className="fill-highlight" />
+      <circle cx={253} cy={172} r={42} className="fill-highlight" />
+      <text x={253} y={194} textAnchor="middle" fontSize={62} className="fill-ink stroke-none font-serif font-medium">
+        ?
+      </text>
+    </>
+  ),
   // A reading club round a lamp
   book: () => (
     <>
@@ -132,6 +147,12 @@ const fronts: Record<Game, React.ReactNode> = {
       <Mirror x={394}>
         <Figure kind="clock" x={0} y={92} size={142} />
       </Mirror>
+    </>
+  ),
+  guess: (
+    <>
+      <Figure kind="globe" x={14} y={128} size={124} />
+      <Figure kind="clock" x={302} y={134} size={112} />
     </>
   ),
   book: (

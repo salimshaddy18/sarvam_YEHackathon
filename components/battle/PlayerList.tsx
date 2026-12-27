@@ -71,7 +71,7 @@ export function PlayerList({ room }: { room: Room }) {
                   </span>
                   {scored && (
                     <span className="shrink-0 text-right font-medium">
-                      {(room.round ?? room.party)?.phase === "reveal" && player.gained !== 0 && (
+                      {(room.round ?? room.guess ?? room.party)?.phase === "reveal" && player.gained !== 0 && (
                         <span className="rise mr-2 inline-block text-sm text-muted tabular-nums">
                           {signedPoints(player.gained, language)}
                         </span>

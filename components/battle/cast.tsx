@@ -801,3 +801,78 @@ export const mic = (
     </g>
   </g>
 );
+
+export const sleuth = (
+  <>
+    <ellipse cx="48" cy="97" rx="38" ry="4" {...dim(0.18)} />
+    <g className={css["sleuth-tail"]} style={at(0, 90)}>
+      <path d="M68 90Q100 94 97 74 95 64 88 69" className={`fill-none ${out}`} strokeWidth="10" />
+      <path d="M68 90Q100 94 97 74 95 64 88 69" className="fill-none stroke-muted" strokeWidth="5.5" />
+    </g>
+    <g className={`${css["sleuth-body"]} ${css.feet}`}>
+      {/* A travelling coat with a short cape */}
+      <path d="M22 97Q20 76 38 70H58Q76 76 74 97Z" className={`fill-accent ${out}`} />
+      <path d="M26 96Q25 78 40 72L34 96Z" {...lit(0.16)} />
+      <path d="M48 76V96" className={out} strokeWidth="1.5" />
+      <path d="M52 84h.1M52 91h.1" className="stroke-highlight" strokeWidth="4" />
+      <path d="M20 88Q22 72 40 70H56Q74 72 76 88 62 92 48 82 34 92 20 88Z" className={`fill-accent ${out}`} strokeWidth="2.5" />
+      <path d="M50 83Q63 91 74 87 72 76 62 72 62 82 50 83Z" {...dim(0.28)} />
+      <path d="M36 74Q48 84 60 74L57 81Q48 87 39 81Z" className={`fill-highlight ${out}`} strokeWidth="2" />
+
+      <g className={css["sleuth-head"]} style={at(50, 100)}>
+        <g className={css["sleuth-ears"]}>
+          <Both x={48}>
+            <path d="M28 40L6 27 15 58Z" className={`fill-muted ${out}`} />
+            <path d="M23 42L11 33 17 50Z" className="fill-highlight" stroke="none" opacity=".75" />
+          </Both>
+        </g>
+        <path d="M48 32Q81 32 81 55 81 78 48 78T15 55Q15 32 48 32Z" className={`fill-muted ${out}`} />
+        <path d="M19 55Q18 38 40 36 26 44 25 62 21 60 19 55Z" {...lit(0.2)} />
+        <path d="M79 58Q77 75 50 76 70 70 74 48 79 50 79 58Z" {...dim(0.3)} />
+        <path d="M16 60l9 1M18 66l8-2M80 60l-9 1M78 66l-8-2" className={out} strokeWidth="2.5" opacity=".45" />
+        <path d="M48 60Q39 54 32 62 30 72 41 73 46 74 48 71 50 74 55 73 66 72 64 62 57 54 48 60Z" className="fill-surface" stroke="none" />
+        <path d="M44 58H52L48 63Z" className={`fill-ink ${out}`} strokeWidth="2" />
+        <path d="M48 63V66Q44 71 39 67M48 66Q52 71 57 67" className={`fill-none ${out}`} strokeWidth="2.2" />
+        <path d="M26 64L4 60M26 69L6 73M70 64L92 60M70 69L90 73" className={out} strokeWidth="1.5" />
+        <g className={css["sleuth-eyes"]}>
+          {[34, 62].map((x) => (
+            <g key={x}>
+              <ellipse cx={x} cy="50" rx="7.5" ry="7" className={`fill-highlight ${out}`} strokeWidth="2" />
+              <g className={css["sleuth-look"]}>
+                <ellipse cx={x} cy="50" rx="2.6" ry="5.5" className="fill-ink" stroke="none" />
+                <circle cx={x - 2.5} cy="47" r="1.6" className="fill-surface" stroke="none" />
+              </g>
+            </g>
+          ))}
+        </g>
+        {/* The hat every detective wears: two peaks, and flaps tied on top */}
+        <g className={`${css["sleuth-hat"]} ${css.feet}`}>
+          <path d="M21 38Q22 7 48 7T75 38Z" className={`fill-accent ${out}`} />
+          <path d="M31 14V36M42 8V34M54 8V34M65 14V36M25 21H71M22 31H74" className="stroke-highlight" strokeWidth="1.2" opacity=".55" />
+          <path d="M24 34Q25 13 46 9 32 16 31 34Z" {...lit(0.18)} />
+          <path d="M73 36Q72 12 52 8 64 18 64 35Z" {...dim(0.3)} />
+          <path d="M10 41Q48 23 86 41 84 47 74 44 48 32 22 44 12 47 10 41Z" className={`fill-accent ${out}`} />
+          <path d="M14 41Q48 26 82 41" className="fill-none stroke-highlight" strokeWidth="1.5" opacity=".7" />
+          <path d="M48 7Q36-4 35 5 36 12 48 7 60 12 61 5 60-4 48 7Z" className={`fill-highlight ${out}`} strokeWidth="2" />
+          <circle cx="48" cy="7" r="3" className={`fill-highlight ${out}`} strokeWidth="2" />
+        </g>
+      </g>
+    </g>
+    <path d="M92 24L97 17M99 32L107 29M84 18L84 10" className={`stroke-highlight ${css["sleuth-aha"]}`} />
+    {/* The glass, and a very large eye behind it */}
+    <g className={css["sleuth-glass"]}>
+      <path d="M77 66L91 84" className={`fill-none ${out}`} strokeWidth="9" />
+      <path d="M77 66L91 84" className="fill-none stroke-muted" strokeWidth="4.5" />
+      <circle cx="66" cy="51" r="19" className={`fill-highlight ${out}`} />
+      <circle cx="66" cy="51" r="14.5" className={`fill-surface ${out}`} strokeWidth="2" />
+      <g className={css["sleuth-big"]}>
+        <circle cx="66" cy="51" r="12" className="fill-highlight" stroke="none" />
+        <ellipse cx="65" cy="51" rx="4.2" ry="10" className="fill-ink" stroke="none" />
+        <circle cx="61" cy="45" r="3" className="fill-surface" stroke="none" />
+      </g>
+      <path d="M55 45Q58 39 64 38" className="fill-none stroke-surface" strokeWidth="2.5" />
+      <path d="M79 73Q84 68 89 72 95 71 95 77 97 83 91 85 84 88 80 82 77 78 79 73Z" className={`fill-muted ${out}`} strokeWidth="2.5" />
+      <path d="M83 78l5-3M85 82l6-3" className={out} strokeWidth="1.5" />
+    </g>
+  </>
+);

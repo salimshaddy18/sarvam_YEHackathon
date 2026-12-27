@@ -26,6 +26,7 @@
 .cast[data-kind="ghost"] { --accent: #7466ad; --line: #d9d4ea; }
 .cast[data-kind="boom"] { --accent: #c25a35; }
 .cast[data-kind="mic"] { --accent: #cf4436; --muted: #2f6db0; }
+.cast[data-kind="sleuth"] { --accent: #47735a; --muted: #a06f45; }
 /* The legendary ones. They may use more colours than the rest. See legends.tsx. */
 .cast[data-kind="phoenix"] { --accent: #e0402a; --muted: #f5822a; --highlight: #ffc23d; --line: #ffe48f; }
 .cast[data-kind="kraken"] { --accent: #7b3fb8; --muted: #1f7f9c; --highlight: #ff7ab0; --line: #86e6dc; }

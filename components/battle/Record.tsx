@@ -38,7 +38,7 @@ export async function Scores({ user, away = false }: { user: User; /** Shown out
         {t.errors.failed}
       </p>
     );
-  if (record.pick === null && record.type === null && record.topic == null)
+  if (record.pick === null && record.type === null && record.topic == null && record.guess == null)
     return (
       <EmptyState kind="clock" text={profile.noGames}>
         {away && (
@@ -52,10 +52,10 @@ export async function Scores({ user, away = false }: { user: User; /** Shown out
   return (
     <>
       <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {(["pick", "type", "topic"] as const).map((way) => (
+        {(["pick", "type", "topic", "guess"] as const).map((way) => (
           <div key={way}>
             <dt className="text-sm text-muted">
-              {way === "topic" ? t.games[way].name : way === "type" ? t.naming : t.pick}
+              {way === "topic" || way === "guess" ? t.games[way].name : way === "type" ? t.naming : t.pick}
             </dt>
             <dd className="font-serif text-title font-medium text-accent tabular-nums">
               {record[way] ?? "–"}

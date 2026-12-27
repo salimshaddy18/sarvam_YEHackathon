@@ -3,6 +3,7 @@
 import {
   Check,
   Flame,
+  Lightbulb,
   Lock,
   Search,
   Sparkles,
@@ -11,7 +12,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { partyMarks, partySeconds, type Room } from "@/lib/battle/shared";
+import { guessSeconds, partyMarks, partySeconds, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 
@@ -44,6 +45,21 @@ export function PartyRules() {
         [Sparkles, fill(t.rules.ai, { points: partyMarks.ai })],
         [Star, t.rules.last],
         [Lock, debate.rules.voice],
+      ]}
+    />
+  );
+}
+
+/** How clues and points work in Guess the Book. */
+export function GuessRules() {
+  const t = useI18n().messages.battle;
+  return (
+    <RuleList
+      rules={[
+        [Lightbulb, t.guess.rules.clue],
+        [Search, t.guess.rules.search],
+        [Timer, fill(t.guess.rules.time, { seconds: guessSeconds })],
+        [Star, t.rules.last],
       ]}
     />
   );

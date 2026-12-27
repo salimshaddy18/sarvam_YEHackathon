@@ -38,7 +38,7 @@ export function Podium({ scores }: { scores: FriendScores["scores"] }) {
               onClick={() => setWay(option)}
               className="min-h-11 cursor-pointer rounded-control border border-line px-3 text-sm font-medium transition-transform duration-(--fast) ease-glide active:scale-[0.98] aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
             >
-              {option === "topic"
+              {option === "topic" || option === "guess"
                 ? t.games[option].name
                 : `${t.games.scribble.name} · ${option === "type" ? t.naming : t.pick}`}
             </button>

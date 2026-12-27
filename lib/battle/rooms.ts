@@ -15,6 +15,7 @@ import type {
   ReactionKind,
   Room,
   RoomError,
+  Title,
   Verdict,
 } from "./shared";
 
@@ -103,6 +104,41 @@ export async function answerScribble(
   if (result?.error)
     console.error("answer_scribble failed:", result.error.message);
   return (result?.data as Verdict | null | undefined) ?? "failed";
+}
+
+/** Starts Guess the Book, or starts it again. Returns null when it worked. */
+export async function startGuess(code: string): Promise<RoomError | null> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("start_guess", { p_code: code });
+  if (result?.error) console.error("start_guess failed:", result.error.message);
+  if (!result?.data) return "failed";
+  return result.data === "ok" ? null : (result.data as RoomError);
+}
+
+/** One guess, or a skip without a title. Both open the next clue. */
+export async function guessBook(
+  code: string,
+  round: number,
+  clues: number,
+  title: number | null,
+): Promise<Verdict> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("guess_book", {
+    p_code: code,
+    p_round: round,
+    p_clues: clues,
+    p_title: title,
+  });
+  if (result?.error) console.error("guess_book failed:", result.error.message);
+  return (result?.data as Verdict | null | undefined) ?? "failed";
+}
+
+/** Every book to search in, or null if we could not ask. */
+export async function getTitles(): Promise<Title[] | null> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("guess_titles");
+  if (result?.error) console.error("guess_titles failed:", result.error.message);
+  return (result?.data as Title[] | null | undefined) ?? null;
 }
 
 // Topic Battle. The database takes prompts, words and scores only from someone

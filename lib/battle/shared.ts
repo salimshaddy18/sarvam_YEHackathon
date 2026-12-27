@@ -3,7 +3,7 @@ import type { Language } from "../i18n/languages";
 // Safe to use in the browser. lib/battle/rooms.ts talks to the database.
 
 /** "scribble" is Book Hunt. Only its name on screen changed. */
-export const games = ["scribble", "topic", "book"] as const;
+export const games = ["scribble", "topic", "guess", "book"] as const;
 export type Game = (typeof games)[number];
 export const isGame = (value: unknown): value is Game =>
   games.some((game) => game === value);
@@ -11,7 +11,7 @@ export const isGame = (value: unknown): value is Game =>
 /** The characters in components/battle/Emote.tsx. */
 export const emotes = ["laugh", "clap", "heart", "wow", "fire", "cry"] as const;
 /** Special ones. Each is unlocked by the achievement with the same name. */
-export const specials = ["ghost", "quill", "boom", "worm", "dragon", "king", "mic"] as const;
+export const specials = ["ghost", "quill", "boom", "worm", "dragon", "king", "mic", "sleuth"] as const;
 /** The hardest ones. private.legends() has the rules. */
 export const legends = ["phoenix", "kraken", "robot", "wizard", "whale", "sun"] as const;
 export type Special = (typeof specials)[number] | (typeof legends)[number];
@@ -76,6 +76,9 @@ export type Player = {
   /** In this round: how many books, and the points they earned. */
   found: number;
   gained: number;
+  /** In Guess the Book: clues opened in this round, and whether it is over. */
+  clues?: number;
+  done?: boolean;
   /** In Book Hunt: right answers in a row until now, and what that earned in
    * this round. Missing until the database file for it has run. */
   streak?: number;
@@ -115,6 +118,66 @@ export type Round = {
   /** A few books that nobody named. */
   missed: string[];
 };
+
+/** A round of Guess the Book. Times are the server's clock, in milliseconds. */
+export type Guess = {
+  number: number;
+  of: number;
+  phase: "ready" | "play" | "reveal";
+  endsAt: number;
+  changesAt: number;
+  /** The ones you opened. The fifth is the letters of the title: "A_____ F___". */
+  clues: (Record<Language, string> | string)[];
+  /** You found it, or used all five clues. */
+  done: boolean;
+  /** A null title is a skip. */
+  tries: { title: string | null; points: number }[];
+  /** Null until the reveal. */
+  answer: { title: string; by: Record<Language, string> } | null;
+};
+export const guessSeconds = 45;
+export const guessClues = 5;
+/** What the book is worth once this many clues are open. */
+export const guessWorth = (clues: number, last: boolean) =>
+  (60 - 10 * clues) * (last ? 2 : 1);
+
+/** A book people can search for. The keys are its names, as bookKey() writes them. */
+export type Title = {
+  id: number;
+  title: string;
+  keys: string[];
+  by: Record<Language, string>;
+};
+
+/** The same as private.book_key() in the database. */
+export const bookKey = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u093c\u200b-\u200d]/g, "")
+    .replace(/^\s*(the|a|an)\s+|\s+and\s+|&/g, "")
+    .replace(/[\s!-/:-@[-`{-~\u2018-\u201d\u2013\u2014\u2026\u0964]/g, "");
+
+/** The books that fit what someone typed: a name of the book, or its author.
+ * `most` leaves room for every book of one author. */
+export function findTitles(titles: Title[], typed: string, most = 40) {
+  const key = bookKey(typed);
+  if (!key) return [];
+  const rank = ({ keys, by }: Title) =>
+    keys.some((name) => name.startsWith(key))
+      ? 0
+      : keys.some((name) => name.includes(key))
+        ? 1
+        : Object.values(by).some((name) => bookKey(name).includes(key))
+          ? 2
+          : 3;
+  return titles
+    .map((title) => ({ title, at: rank(title) }))
+    .filter(({ at }) => at < 3)
+    .toSorted((a, b) => a.at - b.at)
+    .slice(0, most)
+    .map(({ title }) => title);
+}
 
 /** The rounds of Topic Battle. battle.party.kinds has their names. */
 export type PartyKind = "hot" | "badly" | "excuse" | "sell";
@@ -214,6 +277,8 @@ export type Room = {
   round: Round | null;
   /** Null unless this is a Topic Battle that has started. */
   party?: Party | null;
+  /** Null unless Guess the Book is being played. */
+  guess?: Guess | null;
   /** The English names of the game's authors. Empty until it is over. */
   authors: string[];
   /** Your best score this way of playing. Null for guests and during a game. */
@@ -242,6 +307,8 @@ export type Battles = {
   pick: number | null;
   type: number | null;
   topic: number | null;
+  /** Missing until the database file for it has run. */
+  guess?: number | null;
   friends: { username: string; name: string; mine: number; theirs: number }[];
 };
 
@@ -260,7 +327,7 @@ export type PastGame = {
 };
 
 /** The best scores since Monday, of you and your friends. */
-export const ways = ["pick", "type", "topic"] as const;
+export const ways = ["pick", "type", "topic", "guess"] as const;
 export type FriendScores = {
   friends: number;
   scores: (Pick<Player, "username" | "name" | "me" | "score"> & {

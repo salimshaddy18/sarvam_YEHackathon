@@ -12,12 +12,13 @@ import { Chat } from "./Chat";
 import { CodeTiles } from "./CodeTiles";
 import { EmoteArt } from "./Emote";
 import { Finale } from "./Finale";
+import { Guessing } from "./Guessing";
 import { Moments, Party } from "./Party";
 import { PlayerList } from "./PlayerList";
 import { EmoteButton, useStickers } from "./Reactions";
 import { ReadNext, type Shelved } from "./ReadNext";
 import { Rematch } from "./Rematch";
-import { PartyRules, Rules } from "./Rules";
+import { GuessRules, PartyRules, Rules } from "./Rules";
 import { Scribble } from "./Scribble";
 import { ShareResult } from "./ShareResult";
 import { SoundButton } from "./SoundButton";
@@ -102,6 +103,13 @@ export function RoomView({
             offset={offset}
             refresh={refresh}
           />
+        ) : playing && room.guess ? (
+          <Guessing
+            room={room}
+            guess={room.guess}
+            offset={offset}
+            refresh={refresh}
+          />
         ) : (
           <>
             {room.status === "finished" ? (
@@ -145,6 +153,7 @@ export function RoomView({
           <Rules typing={room.typing} voice={room.voice} />
         )}
         {room.game === "topic" && room.status === "waiting" && <PartyRules />}
+        {room.game === "guess" && room.status === "waiting" && <GuessRules />}
         <Leave code={room.code} />
       </div>
     </div>

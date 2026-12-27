@@ -7,6 +7,7 @@ import {
   createRoom,
   joinRoom,
   leaveRoom,
+  startGuess,
   startParty,
   startScribble,
 } from "@/lib/battle/rooms";
@@ -36,11 +37,13 @@ export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
 export async function solo(_: RoomForm, form: FormData): Promise<RoomForm> {
   if (!(await requireUser()).id) return { error: "needAccount" };
   const way = form.get("way");
-  const code = await createRoom(way === "topic" ? "topic" : "scribble");
+  const code = await createRoom(way === "topic" ? "topic" : way === "guess" ? "guess" : "scribble");
   if (!code) return { error: "failed" };
   const error = way === "topic"
     ? await startParty(code, makeRounds())
-    : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
+    : way === "guess"
+      ? await startGuess(code)
+      : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
   if (error) {
     await leaveRoom(code);
     return { error };
@@ -98,6 +101,14 @@ export async function start(_: RoomForm, form: FormData): Promise<RoomForm> {
   const way = form.get("answer");
   if (!code || !seconds || !isAnswerWay(way)) return { error: "failed" };
   const error = await startScribble(code, seconds, way);
+  return error ? { error } : {};
+}
+
+/** Five mystery books, the same for everyone. */
+export async function startGuessing(_: RoomForm, form: FormData): Promise<RoomForm> {
+  await requireUser();
+  const code = toCode(form.get("code"));
+  const error = code ? await startGuess(code) : "failed";
   return error ? { error } : {};
 }
 

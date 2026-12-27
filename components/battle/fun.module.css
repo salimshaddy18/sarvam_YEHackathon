@@ -1143,8 +1143,9 @@
 }
 
 /* Still pictures, a plain fade, and enough time to see them. */
-/* ---- The one for Topic Battle ----
-   The book says its last words, holds the microphone out and lets it fall. */
+/* ---- The two for Topic Battle and Guess the Book ----
+   The book says its last words, holds the microphone out and lets it fall.
+   The cat looks around, sees something, and gets out its glass. */
 .cast .mic-mouth { opacity: 0; }
 :is(.live, .tile:hover, .tile:focus-visible) {
   .mic-foot { animation: mic-foot 2600ms ease-in-out both; }
@@ -1156,6 +1157,16 @@
   .mic-arm { animation: mic-arm 2600ms ease-in-out both; }
   .mic-thud { animation: mic-thud 2600ms ease-in-out both; }
   .mic-drop { animation: mic-drop 2600ms ease-in-out both; }
+  .sleuth-tail { animation: sleuth-tail 2600ms ease-in-out both; }
+  .sleuth-body { animation: sleuth-body 2600ms ease-in-out both; }
+  .sleuth-head { animation: sleuth-head 2600ms ease-in-out both; }
+  .sleuth-ears { animation: sleuth-ears 2600ms ease-in-out both; }
+  .sleuth-eyes { animation: sleuth-eyes 2600ms ease-in-out both; }
+  .sleuth-look { animation: sleuth-look 2600ms ease-in-out both; }
+  .sleuth-hat { animation: sleuth-hat 2600ms ease-in-out both; }
+  .sleuth-aha { animation: sleuth-aha 2600ms ease-in-out both; }
+  .sleuth-glass { animation: sleuth-glass 2600ms ease-in-out both; }
+  .sleuth-big { animation: sleuth-big 2600ms ease-in-out both; }
 }
 @keyframes mic-body {
   0%, 100% { transform: none; }
@@ -1215,6 +1226,73 @@
 @keyframes mic-foot {
   0%, 78%, 86%, 94%, 100% { transform: none; }
   82%, 90% { transform: rotate(16deg); }
+}
+@keyframes sleuth-body {
+  0%, 100% { transform: none; }
+  40% { transform: scale(1.04, 0.94); }
+  45% { transform: translateY(-7px) scale(0.96, 1.05); }
+  51% { transform: scale(1.04, 0.95); }
+  62%, 78% { transform: scale(1.02, 0.98) rotate(3deg); }
+}
+@keyframes sleuth-head {
+  0%, 100% { transform: none; }
+  8%, 16% { transform: translateX(-3px) rotate(-8deg); }
+  24%, 33% { transform: translateX(3px) rotate(8deg); }
+  44% { transform: translateY(-3px); }
+  62%, 78% { transform: translate(3px, 2px) rotate(4deg); }
+  86% { transform: translateY(3px); }
+  92% { transform: translateY(-2px); }
+}
+@keyframes sleuth-look {
+  0%, 100% { transform: none; }
+  8%, 16% { transform: translateX(-3.5px); }
+  24%, 33% { transform: translateX(3.5px); }
+  42% { transform: scaleX(1.7); }
+  60% { transform: translateX(2px); }
+}
+@keyframes sleuth-eyes {
+  0%, 18%, 22%, 82%, 92%, 100% { transform: none; }
+  20% { transform: scaleY(0.1); }
+  42% { transform: scale(1.12); }
+  62%, 76% { transform: scaleY(0.55); }
+  87% { transform: scaleY(0.1); }
+}
+@keyframes sleuth-ears {
+  0%, 34%, 56%, 100% { transform: none; }
+  10%, 26% { transform: rotate(-3deg); }
+  42% { transform: translateY(-5px) scale(1.06); }
+}
+@keyframes sleuth-hat {
+  0%, 38%, 58%, 100% { transform: none; }
+  46% { transform: translateY(-13px) rotate(-9deg); }
+  52% { transform: translateY(1px); }
+}
+@keyframes sleuth-aha {
+  0%, 38% { opacity: 0; transform: scale(0.3); }
+  44% { opacity: 1; transform: scale(1.3); }
+  52% { opacity: 1; transform: none; }
+  60%, 84% { opacity: 0; transform: none; }
+  90%, 100% { opacity: 1; transform: none; }
+}
+@keyframes sleuth-glass {
+  0%, 46% { transform: translate(8px, 18px) rotate(20deg); }
+  8%, 24% { transform: translate(8px, 16px) rotate(16deg); }
+  57% { transform: translate(-2px, -4px) rotate(-6deg); }
+  64%, 100% { transform: none; }
+  72% { transform: translate(3px, 1px); }
+}
+@keyframes sleuth-big {
+  0%, 48% { transform: scale(0.5); }
+  60% { transform: scale(1.15); }
+  66%, 100% { transform: none; }
+  76% { transform: scale(1.05, 0.7); }
+  87% { transform: scale(1.1); }
+}
+@keyframes sleuth-tail {
+  0%, 100% { transform: none; }
+  12%, 60% { transform: rotate(-10deg); }
+  30%, 78% { transform: rotate(8deg); }
+  44% { transform: rotate(-22deg) scale(1.08); }
 }
 
 /* ---- The end of a game: a green curtain with the winner on it ---- */

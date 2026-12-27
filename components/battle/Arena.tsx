@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, MessagesSquare, Search } from "lucide-react";
+import { BookOpen, Lightbulb, MessagesSquare, Search } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { host, solo } from "@/app/(app)/battle/actions";
 import { answerWays, games, type AnswerWay, type Game } from "@/lib/battle/shared";
@@ -16,6 +16,7 @@ import { useAct } from "./useAct";
 const covers = {
   scribble: Search,
   topic: MessagesSquare,
+  guess: Lightbulb,
   book: BookOpen,
 };
 

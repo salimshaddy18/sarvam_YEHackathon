@@ -428,6 +428,12 @@ export type Database = {
         Args: { p_code: string; p_key?: string; p_topic?: unknown };
         Returns: string;
       };
+      start_guess: { Args: { p_code: string }; Returns: string };
+      guess_book: {
+        Args: { p_code: string; p_round: number; p_clues: number; p_title: number | null };
+        Returns: string;
+      };
+      guess_titles: { Args: Record<string, never>; Returns: unknown };
       start_scribble: {
         Args: { p_code: string; p_seconds: number; p_typing: boolean; p_voice?: boolean };
         Returns: string;
