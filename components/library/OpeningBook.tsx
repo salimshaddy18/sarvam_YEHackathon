@@ -30,7 +30,7 @@ export function OpeningBook({
   useEffect(() => {
     if (!matchMedia("(min-width: 1024px)").matches) return;
     // Let the cover land before it opens.
-    const timer = setTimeout(() => setOpen(true), 900);
+    const timer = setTimeout(() => setOpen(true), 600);
     return () => clearTimeout(timer);
   }, []);
 

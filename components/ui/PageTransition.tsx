@@ -3,9 +3,6 @@ import { ViewTransition, type ReactNode } from "react";
 const motion = {
   forward: "page-forward",
   back: "page-back",
-  // A book leaves the bookcase, so the page waits for it.
-  take: "page-take",
-  turn: "page-take",
   default: "page",
 };
 

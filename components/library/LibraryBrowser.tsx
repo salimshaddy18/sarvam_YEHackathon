@@ -13,14 +13,10 @@ import { formatUnit } from "@/lib/card";
 import { runUntil } from "@/lib/habit";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
-import { Bookcase } from "./Bookcase";
 import { BookLink } from "./BookLink";
 import { Cover } from "./Cover";
 import { CoverMorph } from "./CoverMorph";
-
-/** Which copy of a book was tapped. Kept, so going back leads to that copy. */
-type Taken = { slug: string; place: Genre | "reading" | null };
-let lastTaken: Taken | null = null;
+import { Shelf } from "./Shelf";
 
 type Filter = { search: string; genre: Genre | null };
 
@@ -51,19 +47,15 @@ export function LibraryBrowser({
   const { language, messages } = useI18n();
   const t = messages.library;
   const [filter, setFilter] = useState(initial);
-  // A book can be on the page more than once. The copy you tap is the one that
-  // travels to the book page. Until then, it is the one on its own shelf.
-  const [taken, setTaken] = useState(lastTaken);
-  const isNamed = (book: Book, place: Taken["place"]) =>
-    taken?.slug === book.slug
-      ? taken.place === place
-      : place === book.genres[0];
+  // A book you are reading shows up twice. The copy you tap is the one that
+  // glides to the book page.
+  const [lifted, setLifted] = useState<string | null>(null);
+  const [gliding, setGliding] = useState<string | null>(null);
 
-  function take(book: Book, place: Taken["place"]) {
-    // The other copy must let go of the name before this one takes it.
-    flushSync(() => setTaken({ slug: book.slug, place: null }));
-    lastTaken = { slug: book.slug, place };
-    setTaken(lastTaken);
+  function lift(slug: string) {
+    // The shelf copy must let go of the name before this copy takes it.
+    flushSync(() => setLifted(slug));
+    setGliding(slug);
   }
 
   // Keep the address in step, so going back to the library restores it.
@@ -199,13 +191,16 @@ export function LibraryBrowser({
         </section>
       ) : (
         <div>
-          <div className="-mx-4 mt-6 sm:mx-0">
-            <Bookcase
-              books={books}
-              genres={genres}
-              isNamed={isNamed}
-              onTake={take}
-            />
+          <div className="mt-8 grid gap-12 lg:grid-cols-2">
+            {genres.map((genre) => (
+              <div key={genre} className="min-w-0 first:lg:col-span-2">
+                <Shelf
+                  title={messages.genres[genre]}
+                  books={books.filter((book) => book.genres[0] === genre)}
+                  lifted={lifted}
+                />
+              </div>
+            ))}
           </div>
           {habit && (
             <div className="mt-12">
@@ -230,15 +225,14 @@ export function LibraryBrowser({
                     >
                       <Link
                         href={`/read/${book.slug}`}
-                        id={isNamed(book, "reading") ? book.slug : undefined}
                         prefetch
-                        onNavigate={() => take(book, "reading")}
+                        onNavigate={() => lift(book.slug)}
                         className="flex items-center gap-4 rounded-control border border-line p-4 transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
                       >
                         <div className="w-16 shrink-0">
                           <CoverMorph
                             slug={book.slug}
-                            active={isNamed(book, "reading")}
+                            active={gliding === book.slug}
                           >
                             <div>
                               <Cover book={book} />

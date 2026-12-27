@@ -173,32 +173,6 @@ body {
   --from: -32px;
 }
 
-/* Taking a book from the bookcase: the shelves fade slowly behind it, and the
-   words arrive as it lands. */
-::view-transition-old(.page-take) {
-  animation: page-out var(--slow) ease-out both;
-}
-::view-transition-new(.page-take) {
-  animation: page-in var(--slow) var(--glide) var(--slow) both;
-}
-
-/* The spine turns away and then the cover turns to face you, or the other way
-   round. A lone one just fades, by the rules below. */
-::view-transition-old(.turn),
-::view-transition-new(.turn) {
-  height: 100%;
-  object-fit: fill;
-  mix-blend-mode: normal;
-}
-::view-transition-old(.turn) {
-  transform-origin: left;
-  animation: turn-away calc(var(--open) / 3) ease-in both;
-}
-::view-transition-new(.turn) {
-  transform-origin: right;
-  animation: turn-in calc(var(--open) * 2 / 3) var(--glide)
-    calc(var(--open) / 3) both;
-}
 /* Covers with nowhere to glide to leave and arrive with their page. */
 ::view-transition-old(.morph):only-child {
   animation: page-out var(--fast) ease-out both;
@@ -212,19 +186,6 @@ body {
   z-index: 1;
   animation-duration: var(--slow);
   animation-timing-function: var(--glide);
-}
-::view-transition-group(.take) {
-  animation-duration: var(--open);
-}
-@keyframes turn-away {
-  to {
-    transform: perspective(1200px) rotateY(-90deg);
-  }
-}
-@keyframes turn-in {
-  from {
-    transform: perspective(1200px) rotateY(90deg);
-  }
 }
 
 /* The lamp at the top of the page. components/ui/LampSwitch.tsx turns it on
