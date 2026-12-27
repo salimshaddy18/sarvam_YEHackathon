@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { start, startDebate } from "@/app/(app)/battle/actions";
+import { start, startTopic } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
 import { answerWays, roundSeconds, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
@@ -86,7 +86,7 @@ export function StartForm({
   );
 }
 
-/** Nothing to choose here: the AI picks the question. */
+/** Nothing to choose here: we pick the prompts. */
 export function StartNow({
   room,
   onStart,
@@ -98,7 +98,7 @@ export function StartNow({
   quiet?: boolean;
 }) {
   const t = useI18n().messages.battle;
-  const [state, action, pending] = useActionState(startDebate, {});
+  const [state, action, pending] = useActionState(startTopic, {});
   useEffect(() => {
     onStart();
   }, [state, onStart]);
@@ -107,11 +107,7 @@ export function StartNow({
     <form action={action} className="mt-8">
       <input type="hidden" name="code" value={room.code} />
       <Button disabled={pending} variant={quiet ? "quiet" : "primary"} className="w-full">
-        {pending
-          ? t.debate.choosing
-          : room.status === "finished"
-            ? t.playAgain
-            : t.start}
+        {room.status === "finished" ? t.playAgain : t.start}
       </Button>
       {state.error && (
         <p role="alert" className="mt-2 text-sm text-danger">

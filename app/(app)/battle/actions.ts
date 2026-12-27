@@ -5,13 +5,12 @@ import { redirect } from "next/navigation";
 import {
   askRematch,
   createRoom,
-  getRoom,
   joinRoom,
   leaveRoom,
+  startParty,
   startScribble,
-  startTopic,
 } from "@/lib/battle/rooms";
-import { makeTopic } from "@/lib/battle/judge";
+import { makeRounds } from "@/lib/battle/prompts";
 import {
   inviteCookie,
   isAnswerWay,
@@ -37,13 +36,10 @@ export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
 export async function solo(_: RoomForm, form: FormData): Promise<RoomForm> {
   if (!(await requireUser()).id) return { error: "needAccount" };
   const way = form.get("way");
-  const debate = way === "topic";
-  const topic = debate ? await pickTopic() : null;
-  if (debate && !topic) return { error: "aiAway" };
-  const code = await createRoom(debate ? "topic" : "scribble");
+  const code = await createRoom(way === "topic" ? "topic" : "scribble");
   if (!code) return { error: "failed" };
-  const error = topic
-    ? await startTopic(code, topic)
+  const error = way === "topic"
+    ? await startParty(code, makeRounds())
     : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
   if (error) {
     await leaveRoom(code);
@@ -105,25 +101,11 @@ export async function start(_: RoomForm, form: FormData): Promise<RoomForm> {
   return error ? { error } : {};
 }
 
-/** The AI sometimes needs a second try. */
-const pickTopic = async () => (await makeTopic()) ?? (await makeTopic());
-
-/** The AI picks a question, then both players get ready to talk. */
-export async function startDebate(
-  _: RoomForm,
-  form: FormData,
-): Promise<RoomForm> {
+/** Four rounds, with a prompt for everyone. */
+export async function startTopic(_: RoomForm, form: FormData): Promise<RoomForm> {
   await requireUser();
   const code = toCode(form.get("code"));
-  const room = code && (await getRoom(code));
-  if (!room || typeof room === "string") return { error: "failed" };
-  // The database checks this too. Asking first saves a call to the AI.
-  if (!room.players.some((player) => player.me && player.host))
-    return { error: "notHost" };
-  if (room.status === "playing") return { error: "roomStarted" };
-  const topic = await pickTopic();
-  if (!topic) return { error: "aiAway" };
-  const error = await startTopic(room.code, topic);
+  const error = code ? await startParty(code, makeRounds()) : "failed";
   return error ? { error } : {};
 }
 
@@ -133,11 +115,7 @@ export async function rematch(_: RoomForm, form: FormData): Promise<RoomForm> {
   const code = toCode(form.get("code"));
   if (!code) return { error: "failed" };
   let answer = await askRematch(code);
-  if (answer === "topic") {
-    const topic = await pickTopic();
-    if (!topic) return { error: "aiAway" };
-    answer = await askRematch(code, topic);
-  }
+  if (answer === "topic") answer = await askRematch(code, makeRounds());
   if (answer === "ok" || answer === "waiting") return {};
   return { error: answer === "topic" ? "failed" : answer };
 }

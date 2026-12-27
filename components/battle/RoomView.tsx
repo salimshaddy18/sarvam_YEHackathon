@@ -8,24 +8,22 @@ import { Button } from "@/components/ui/Button";
 import { playerName, type Award, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
-import { Buildup } from "./Buildup";
 import { Chat } from "./Chat";
 import { CodeTiles } from "./CodeTiles";
-import { Debate } from "./Debate";
 import { EmoteArt } from "./Emote";
 import { Finale } from "./Finale";
+import { Moments, Party } from "./Party";
 import { PlayerList } from "./PlayerList";
 import { EmoteButton, useStickers } from "./Reactions";
 import { ReadNext, type Shelved } from "./ReadNext";
 import { Rematch } from "./Rematch";
-import { DebateRules, Rules } from "./Rules";
+import { PartyRules, Rules } from "./Rules";
 import { Scribble } from "./Scribble";
 import { ShareResult } from "./ShareResult";
 import { SoundButton } from "./SoundButton";
 import { StartForm, StartNow } from "./StartForm";
 import { Unlocks } from "./Unlocks";
 import { useRoom } from "./useRoom";
-import { Verdicts } from "./Verdicts";
 import { Versus } from "./Versus";
 import { Winner } from "./Winner";
 
@@ -61,20 +59,13 @@ export function RoomView({
     (!alone || finished);
   // Without its database file, only the host can start the next game.
   const canRematch = finished && room.players[0]?.again !== undefined;
-  // The AI may have failed to score a debate. Then there is no winner.
-  const scored = room.game !== "topic" || Boolean(room.debate?.verdict);
 
-  // A game that ends while you watch builds up to its result.
-  const opening = room.game === "topic" ? "build" : "finale";
-  const [stage, setStage] = useState<"build" | "finale" | "seen">(finished ? "seen" : opening);
-  if (playing && stage !== opening) setStage(opening);
-  const next = useCallback(
-    () => setStage((now) => (now === "build" ? "finale" : "seen")),
-    [],
-  );
-  const building = finished && scored && stage === "build";
+  // A game that ends while you watch closes with a curtain.
+  const [stage, setStage] = useState<"finale" | "seen">(finished ? "seen" : "finale");
+  if (playing && stage !== "finale") setStage("finale");
+  const next = useCallback(() => setStage("seen"), []);
   const top = Math.max(...room.players.map((player) => player.score));
-  const curtain = finished && scored && top > 0 && stage === "finale";
+  const curtain = finished && top > 0 && stage === "finale";
 
   const waitingFor =
     room.game === "book"
@@ -91,7 +82,7 @@ export function RoomView({
     <div className="lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
       {layer}
       {curtain && <Finale room={room} onDone={next} />}
-      <Unlocks awards={awards} user={user} hold={playing || building || curtain} />
+      <Unlocks awards={awards} user={user} hold={playing || curtain} />
       {room.status === "waiting" && room.players.length === 2 && <Versus room={room} />}
       <div className="relative min-w-0">
         {playing && !alone && <EmoteButton send={send} hush={hush} awards={awards} playing />}
@@ -104,30 +95,17 @@ export function RoomView({
             offset={offset}
             refresh={refresh}
           />
-        ) : playing && room.debate ? (
-          <Debate
+        ) : playing && room.party ? (
+          <Party
             room={room}
-            debate={room.debate}
+            party={room.party}
             offset={offset}
             refresh={refresh}
           />
-        ) : building ? (
-          <Buildup room={room} onDone={next} />
         ) : (
           <>
             {room.status === "finished" ? (
-              <>
-                {scored ? (
-                  <Winner key={stage} room={room} />
-                ) : (
-                  <div className="text-center">
-                    <EmoteArt kind="paper" live className="size-32" />
-                    <h1 className="font-serif text-title font-medium text-balance">
-                      {t.debate.notJudged}
-                    </h1>
-                  </div>
-                )}
-              </>
+              <Winner key={stage} room={room} />
             ) : (
               <div className="text-center">
                 <div className="mb-2 flex items-end justify-center">
@@ -149,8 +127,8 @@ export function RoomView({
                 <StartNow room={room} onStart={refresh} />
               ))}
             {!alone && <Chat room={room} refresh={refresh} send={send} hush={hush} awards={awards} />}
-            {finished && scored && top > 0 && <ShareResult room={room} />}
-            {room.status === "finished" && <Verdicts room={room} />}
+            {finished && top > 0 && <ShareResult room={room} />}
+            {room.status === "finished" && <Moments room={room} />}
             {room.status === "finished" && (
               <ReadNext library={library} authors={room.authors} />
             )}
@@ -158,18 +136,15 @@ export function RoomView({
           </>
         )}
         <p role="status" className="min-h-5 text-center text-sm text-muted">
-          {lost ? t.reconnecting : playing || building ? "" : waitingFor}
+          {lost ? t.reconnecting : playing ? "" : waitingFor}
         </p>
       </div>
       <div className="min-w-0 lg:-mt-8">
-        {/* The scores must not give the winner away. */}
-        <PlayerList
-          room={building && room.debate ? { ...room, debate: { ...room.debate, verdict: null } } : room}
-        />
+        <PlayerList room={room} />
         {room.game === "scribble" && room.status === "waiting" && (
           <Rules typing={room.typing} voice={room.voice} />
         )}
-        {room.game === "topic" && room.status === "waiting" && <DebateRules />}
+        {room.game === "topic" && room.status === "waiting" && <PartyRules />}
         <Leave code={room.code} />
       </div>
     </div>

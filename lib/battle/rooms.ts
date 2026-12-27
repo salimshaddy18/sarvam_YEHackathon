@@ -1,5 +1,8 @@
 import "server-only";
+import type { Language } from "../i18n/languages";
 import { getSupabase } from "../supabase/server";
+import type { Claim, PartyVerdict } from "./judge";
+import type { makeRounds } from "./prompts";
 import { isEmote, isGame } from "./shared";
 import type {
   FriendScores,
@@ -7,14 +10,11 @@ import type {
   AnswerWay,
   Award,
   Battles,
-  Debate,
   Game,
   MyRoom,
   ReactionKind,
   Room,
   RoomError,
-  Score,
-  Turn,
   Verdict,
 } from "./shared";
 
@@ -105,7 +105,7 @@ export async function answerScribble(
   return (result?.data as Verdict | null | undefined) ?? "failed";
 }
 
-// Topic Battle. The database takes topics, words and scores only from someone
+// Topic Battle. The database takes prompts, words and scores only from someone
 // who knows this key, so players cannot write their own.
 const serverKey = () => {
   const key = process.env.BATTLE_JUDGE_KEY;
@@ -113,31 +113,30 @@ const serverKey = () => {
   return key ?? "";
 };
 
-/** Starts a debate, or starts a new one. Returns null when it worked. */
-export async function startTopic(
-  code: string,
-  topic: Debate["topic"],
-): Promise<RoomError | null> {
+type Rounds = ReturnType<typeof makeRounds>;
+
+/** Starts Topic Battle, or starts it again. Returns null when it worked. */
+export async function startParty(code: string, rounds: Rounds): Promise<RoomError | null> {
   const supabase = await getSupabase();
-  const result = await supabase?.rpc("start_topic", {
+  const result = await supabase?.rpc("start_party", {
     p_key: serverKey(),
     p_code: code,
-    p_topic: topic,
+    p_rounds: rounds,
   });
-  if (result?.error) console.error("start_topic failed:", result.error.message);
+  if (result?.error) console.error("start_party failed:", result.error.message);
   if (!result?.data) return "failed";
   return result.data === "ok" ? null : (result.data as RoomError);
 }
 
-/** Asks for a rematch. "topic" means everyone is ready and it needs a question. */
+/** Asks for a rematch. "topic" means everyone is ready and it needs prompts. */
 export async function askRematch(
   code: string,
-  topic?: Debate["topic"],
+  rounds?: Rounds,
 ): Promise<"ok" | "waiting" | "topic" | RoomError> {
   const supabase = await getSupabase();
   const result = await supabase?.rpc("rematch", {
     p_code: code,
-    ...(topic && { p_key: serverKey(), p_topic: topic }),
+    ...(rounds && { p_key: serverKey(), p_topic: rounds }),
   });
   if (result?.error) console.error("rematch failed:", result.error.message);
   return (result?.data as "ok" | "waiting" | "topic" | RoomError | null | undefined) ?? "failed";
@@ -146,76 +145,62 @@ export async function askRematch(
 /** Adds to what this player said. Returns whether it counted. */
 export async function addWords(
   code: string,
-  turn: Turn,
+  round: number,
   text: string,
   typed: boolean,
+  language: Language,
 ) {
   const supabase = await getSupabase();
-  const result = await supabase?.rpc("add_words", {
+  const result = await supabase?.rpc("say_party", {
     p_key: serverKey(),
     p_code: code,
-    p_turn: turn,
+    p_number: round,
     p_text: text,
     p_typed: typed,
+    p_language: language,
   });
-  if (result?.error) console.error("add_words failed:", result.error.message);
+  if (result?.error) console.error("say_party failed:", result.error.message);
   return result?.data === true;
 }
 
-/** This player has nothing more to say in this turn. Returns whether it worked. */
-export async function finishTurn(code: string, turn: Turn) {
+/** This player has nothing more to say in this round. Returns whether it worked. */
+export async function finishTurn(code: string, round: number) {
   const supabase = await getSupabase();
-  const result = await supabase?.rpc("finish_turn", {
-    p_code: code,
-    p_turn: turn,
-  });
-  if (result?.error) console.error("finish_turn failed:", result.error.message);
+  const result = await supabase?.rpc("finish_party", { p_code: code, p_number: round });
+  if (result?.error) console.error("finish_party failed:", result.error.message);
   return Boolean(result && !result.error);
 }
 
-/**
- * What the AI says to someone who plays alone. An empty text asks to be the one
- * who writes it. Returns whether it worked.
- */
-export async function setRival(code: string, text: string) {
+/** Votes for the best answer. Returns whether it counted. */
+export async function voteFor(code: string, round: number, player: string) {
   const supabase = await getSupabase();
-  const result = await supabase?.rpc("set_rival", {
-    p_key: serverKey(),
+  const result = await supabase?.rpc("vote_party", {
     p_code: code,
-    p_text: text,
+    p_number: round,
+    p_vote: player,
   });
-  if (result?.error) console.error("set_rival failed:", result.error.message);
+  if (result?.error) console.error("vote_party failed:", result.error.message);
   return result?.data === true;
 }
 
-/** The words to score, or null if there is nothing to do right now. */
-export async function claimDebate(code: string) {
+/** The answers to score, or null if there is nothing to do right now. */
+export async function claimParty(code: string) {
   const supabase = await getSupabase();
-  const result = await supabase?.rpc("claim_debate", {
-    p_key: serverKey(),
-    p_code: code,
-  });
-  if (result?.error) console.error("claim_debate failed:", result.error.message);
-  return (result?.data ?? null) as {
-    topic: string;
-    /** What the AI said to someone who plays alone. */
-    rival?: string;
-    players: { id: string; talk: string; reply: string }[];
-  } | null;
+  const result = await supabase?.rpc("claim_party", { p_key: serverKey(), p_code: code });
+  if (result?.error) console.error("claim_party failed:", result.error.message);
+  return (result?.data ?? null) as Claim | null;
 }
 
-/** Saves the scores. Null says the AI failed, so it can be tried again. */
-export async function saveVerdict(
-  code: string,
-  verdict: Record<string, Score> | null,
-) {
+/** Saves the points and the joke. Null says the AI failed, so it can be tried again. */
+export async function saveParty(code: string, round: number, verdict: PartyVerdict | null) {
   const supabase = await getSupabase();
-  const result = await supabase?.rpc("save_verdict", {
+  const result = await supabase?.rpc("save_party", {
     p_key: serverKey(),
     p_code: code,
+    p_number: round,
     p_verdict: verdict,
   });
-  if (result?.error) console.error("save_verdict failed:", result.error.message);
+  if (result?.error) console.error("save_party failed:", result.error.message);
 }
 
 /** Returns whether it was sent. */

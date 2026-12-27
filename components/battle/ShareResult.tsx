@@ -30,6 +30,10 @@ export function ShareResult({ room }: { room: Room }) {
   const game = t.games[room.game].name;
   const words = { game, points: me.score };
   const draw = mine && winners.length > 1;
+  // In Topic Battle, the answer that earned the most.
+  const best = room.party?.rounds
+    .flatMap((round) => round.says.filter((say) => say.by === me.id && say.text))
+    .toSorted((a, b) => b.total - a.total)[0];
 
   const make = async () => {
     setOpen(true);
@@ -42,8 +46,8 @@ export function ShareResult({ room }: { room: Room }) {
         points: me.score,
         unit: t.points,
         badge: beat ? t.newBest : "",
-        topic: room.debate?.topic[language] ?? "",
-        quote: room.debate?.verdict?.[me.id]?.best ?? "",
+        topic: best?.topic[language] ?? "",
+        quote: !best ? "" : best.text.length > 180 ? `${best.text.slice(0, 180).replace(/\s+\S*$/, "")}…` : best.text,
         dare: t.dare,
         site: location.host,
       });

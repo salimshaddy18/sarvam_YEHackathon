@@ -392,29 +392,30 @@ export type Database = {
         Args: { p_code: string; p_round: number; p_text: string };
         Returns: string;
       };
-      start_topic: {
-        Args: { p_key: string; p_code: string; p_topic: unknown };
+      start_party: {
+        Args: { p_key: string; p_code: string; p_rounds: unknown };
         Returns: string;
       };
-      add_words: {
+      say_party: {
         Args: {
           p_key: string;
           p_code: string;
-          p_turn: number;
+          p_number: number;
           p_text: string;
           p_typed: boolean;
+          p_language: string;
         };
         Returns: boolean;
       };
-      finish_turn: { Args: { p_code: string; p_turn: number }; Returns: undefined };
-      /** What claimDebate() in lib/battle/rooms.ts returns. */
-      set_rival: {
-        Args: { p_key: string; p_code: string; p_text: string };
+      finish_party: { Args: { p_code: string; p_number: number }; Returns: undefined };
+      vote_party: {
+        Args: { p_code: string; p_number: number; p_vote: string };
         Returns: boolean;
       };
-      claim_debate: { Args: { p_key: string; p_code: string }; Returns: unknown };
-      save_verdict: {
-        Args: { p_key: string; p_code: string; p_verdict: unknown };
+      /** What claimParty() in lib/battle/rooms.ts returns. */
+      claim_party: { Args: { p_key: string; p_code: string }; Returns: unknown };
+      save_party: {
+        Args: { p_key: string; p_code: string; p_number: number; p_verdict: unknown };
         Returns: boolean;
       };
       send_room_message: {

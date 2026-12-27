@@ -116,37 +116,66 @@ export type Round = {
   missed: string[];
 };
 
-/** The most the AI can give for each part of a debate. 100 in all. */
-export const marks = { ideas: 40, books: 30, reply: 30 } as const;
-export type Mark = keyof typeof marks;
-/** `reason` is null for someone who said nothing. */
-export type Score = Record<Mark, number> & {
-  total: number;
-  reason: Record<Language, string> | null;
-  /** Their strongest sentence, in their own words. Older debates have none. */
-  best?: string;
+/** The rounds of Topic Battle. battle.party.kinds has their names. */
+export type PartyKind = "hot" | "badly" | "excuse" | "sell";
+/** What someone is called at the end. battle.party.titles has the words. */
+export const partyTitles = [
+  "dramatic",
+  "lawyer",
+  "liar",
+  "seller",
+  "poet",
+  "chaos",
+  "thinker",
+  "sweet",
+] as const;
+export type PartyTitle = (typeof partyTitles)[number];
+
+export const partySeconds = 20;
+/** Points for each vote, and the most the AI gives. private.party_points() adds
+ * them up. The last round is double. */
+export const partyMarks = { vote: 10, ai: 10 } as const;
+
+type Say = {
+  by: string;
+  topic: Record<Language, string>;
+  /** Empty for someone who said nothing. */
+  text: string;
+};
+/** A round that is over. */
+export type PartyRound = {
+  number: number;
+  kind: PartyKind;
+  /** The most points first. */
+  says: (Say & { ai: number; votes: number; total: number; from: string[] })[];
+  /** Null if the AI had none. Languages nobody plays in are missing. */
+  joke: { by: string; text: Partial<Record<Language, string>> } | null;
 };
 
-/** Seconds for each turn: the talk, then the reply. */
-export const turnSeconds = { 1: 60, 2: 30 } as const;
-export type Turn = keyof typeof turnSeconds;
-
 /** A Topic Battle. Times are the server's clock, in milliseconds. */
-export type Debate = {
-  topic: Record<Language, string>;
-  /** "read" is for reading the other player's words before the reply. */
-  phase: "ready" | "talk" | "read" | "reply" | "judge";
+export type Party = {
+  number: number;
+  of: number;
+  kind: PartyKind;
+  /** "settle" waits for the last words, and "judge" for the AI. */
+  phase: "ready" | "talk" | "settle" | "show" | "vote" | "judge" | "reveal";
   changesAt: number;
-  /** The words are in, and someone's screen has to ask for the scores. */
+  /** The answers are in, and someone's screen has to ask for the scores. */
   ready: boolean;
-  /** Ids of the players who have finished this turn. */
+  /** Your own prompt. Null if you are only watching. */
+  topic: Record<Language, string> | null;
+  /** What you said in this round. */
+  mine: string;
+  /** Ids of the players who are done talking, and who have voted. */
   done: string[];
-  /** The other player's words come only after the turn is over. */
-  words: { by: string; turn: Turn; text: string }[];
-  /** The AI's words to someone who plays alone. Empty while it thinks. */
-  rival?: string | null;
-  /** Scores by player id. Null until then, or if the AI could not score. */
-  verdict: Record<string, Score> | null;
+  voted: string[];
+  vote: string | null;
+  /** In the order they are on stage, each until its own time. */
+  says: (Say & { until: number })[];
+  /** The round being revealed, or every round once the game is over. */
+  rounds: PartyRound[];
+  /** By player id, once the game is over. */
+  titles: Record<string, PartyTitle> | null;
 };
 
 export type Message = {
@@ -184,7 +213,7 @@ export type Room = {
   /** Null unless a game is being played. */
   round: Round | null;
   /** Null unless this is a Topic Battle that has started. */
-  debate: Debate | null;
+  party?: Party | null;
   /** The English names of the game's authors. Empty until it is over. */
   authors: string[];
   /** Your best score this way of playing. Null for guests and during a game. */
@@ -248,7 +277,6 @@ export type RoomError =
   | "roomFull"
   | "notHost"
   | "needFriends"
-  | "aiAway"
   /** The local test account is not in the database, so it cannot play. */
   | "needAccount"
   | "failed";

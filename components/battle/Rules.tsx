@@ -1,18 +1,17 @@
 "use client";
 
 import {
-  BookOpen,
   Check,
   Flame,
-  Lightbulb,
   Lock,
-  MessagesSquare,
   Search,
+  Sparkles,
   Star,
   Timer,
+  Users,
   type LucideIcon,
 } from "lucide-react";
-import { marks, type Room } from "@/lib/battle/shared";
+import { partyMarks, partySeconds, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 
@@ -34,17 +33,17 @@ export function Rules({ typing, voice }: Pick<Room, "typing" | "voice">) {
   );
 }
 
-/** How a debate goes and what the AI gives points for. */
-export function DebateRules() {
-  const t = useI18n().messages.battle.debate;
+/** How a round goes and where the points come from. */
+export function PartyRules() {
+  const { party: t, debate } = useI18n().messages.battle;
   return (
     <RuleList
       rules={[
-        [Timer, t.howLong],
-        [Lightbulb, fill(t.rules.ideas, { most: marks.ideas })],
-        [BookOpen, fill(t.rules.books, { most: marks.books })],
-        [MessagesSquare, fill(t.rules.reply, { most: marks.reply })],
-        [Lock, t.rules.voice],
+        [Timer, fill(t.rules.rounds, { seconds: partySeconds })],
+        [Users, fill(t.rules.vote, { points: partyMarks.vote })],
+        [Sparkles, fill(t.rules.ai, { points: partyMarks.ai })],
+        [Star, t.rules.last],
+        [Lock, debate.rules.voice],
       ]}
     />
   );

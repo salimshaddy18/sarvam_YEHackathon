@@ -73,6 +73,8 @@ export async function askAI<T>(
   schema: object,
   /** Near 0 gives the same answer each time. Near 1 gives variety. */
   temperature = 0,
+  /** Now and then it never stops writing. A lower limit makes that cheaper. */
+  maxTokens = 4000,
 ): Promise<T | null> {
   const result = await callSarvam<{
     choices?: { finish_reason?: string; message?: { content?: string } }[];
@@ -86,7 +88,7 @@ export async function askAI<T>(
       ],
       reasoning_effort: "low",
       temperature,
-      max_tokens: 4000,
+      max_tokens: maxTokens,
       response_format: {
         type: "json_schema",
         json_schema: { name: "answer", strict: true, schema },

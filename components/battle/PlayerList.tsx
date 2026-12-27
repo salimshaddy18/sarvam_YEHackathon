@@ -13,9 +13,7 @@ import { Points, signedPoints } from "./Points";
 export function PlayerList({ room }: { room: Room }) {
   const { language, messages } = useI18n();
   const { battle: t, auth } = messages;
-  // In a debate there are no scores before the AI has given them.
-  const scored =
-    room.game === "topic" ? Boolean(room.debate?.verdict) : room.status !== "waiting";
+  const scored = room.status !== "waiting";
   const seated = room.players.map((player, seat) => ({ ...player, seat }));
   const players = scored
     ? seated.toSorted((a, b) => b.score - a.score)
@@ -24,6 +22,7 @@ export function PlayerList({ room }: { room: Room }) {
     room.game === "scribble" && room.status === "finished" && room.players.length > 1
       ? giveTitles(room.players, room.typing)
       : null;
+  const called = room.party?.titles;
   const top = Math.max(1, ...players.map((player) => player.score));
 
   return (
@@ -72,7 +71,7 @@ export function PlayerList({ room }: { room: Room }) {
                   </span>
                   {scored && (
                     <span className="shrink-0 text-right font-medium">
-                      {room.round?.phase === "reveal" && player.gained !== 0 && (
+                      {(room.round ?? room.party)?.phase === "reveal" && player.gained !== 0 && (
                         <span className="rise mr-2 inline-block text-sm text-muted tabular-nums">
                           {signedPoints(player.gained, language)}
                         </span>
@@ -81,9 +80,11 @@ export function PlayerList({ room }: { room: Room }) {
                     </span>
                   )}
                 </div>
-                {titles && (
+                {(titles || called?.[player.id]) && (
                   <p className="text-sm font-medium text-accent">
-                    {t.titles[titles.get(player.id)!]}
+                    {called?.[player.id]
+                      ? t.party.titles[called[player.id]]
+                      : t.titles[titles!.get(player.id)!]}
                   </p>
                 )}
                 {scored && (

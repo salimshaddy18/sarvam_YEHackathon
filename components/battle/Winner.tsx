@@ -20,6 +20,7 @@ export function Winner({ room }: { room: Room }) {
   const { battle: t, auth } = useI18n().messages;
   const { top, alone, text, beat, mine } = useOutcome(room);
   const titles = giveTitles(room.players, room.typing);
+  const called = room.party?.titles;
   const ranked = room.players
     .map((player, seat) => ({
       ...player,
@@ -102,9 +103,11 @@ export function Winner({ room }: { room: Room }) {
               <span className="text-sm text-muted">
                 <Points value={player.score} />
               </span>
-              {room.game === "scribble" && (
+              {(room.game === "scribble" || called?.[player.id]) && (
                 <span className="max-w-full text-sm font-medium break-words text-accent">
-                  {t.titles[titles.get(player.id)!]}
+                  {called?.[player.id]
+                    ? t.party.titles[called[player.id]]
+                    : t.titles[titles.get(player.id)!]}
                 </span>
               )}
               <span
