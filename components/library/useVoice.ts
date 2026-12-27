@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ask } from "@/components/reading/sarvam-client";
 import { chunks } from "@/components/reading/speech";
+import type { Mood } from "@/components/reading/voices";
 import type { Language } from "@/lib/i18n/languages";
 
 /** A moment of silence. Phones only let a page speak if a tap starts it. */
@@ -25,21 +26,23 @@ function clipOf(id: string, load: () => Promise<Clip>) {
 }
 
 /** A short text in its own language. */
-export const speak = (text: string, language: Language) => async () => {
-  // Sarvam takes about 1000 letters at a time.
-  const parts = await Promise.all(
-    chunks(text, 900).map((part) =>
-      ask<Clip>("/read/speak", {
-        text: part,
-        language,
-        from: language,
-        mood: "warm",
-      }),
-    ),
-  );
-  // Pieces of mp3 can simply follow one another.
-  return { audio: btoa(parts.map(({ audio }) => atob(audio)).join("")) };
-};
+export const speak =
+  (text: string, language: Language, mood: Mood = "warm") =>
+  async () => {
+    // Sarvam takes about 1000 letters at a time.
+    const parts = await Promise.all(
+      chunks(text, 900).map((part) =>
+        ask<Clip>("/read/speak", {
+          text: part,
+          language,
+          from: language,
+          mood,
+        }),
+      ),
+    );
+    // Pieces of mp3 can simply follow one another.
+    return { audio: btoa(parts.map(({ audio }) => atob(audio)).join("")) };
+  };
 
 /** Only one voice speaks at a time. */
 let silenceOther: (() => void) | null = null;

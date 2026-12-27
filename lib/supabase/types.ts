@@ -179,6 +179,33 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      book_characters: {
+        Row: {
+          book: string;
+          language: string;
+          people: unknown;
+          created_at: string;
+        };
+        /** Only through save_book_characters. */
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      book_tips: {
+        Row: {
+          sender: string;
+          receiver: string;
+          book: string;
+          created_at: string;
+        };
+        /** Only through send_book. */
+        Insert: never;
+        Update: never;
+        Relationships: [
+          ByProfile<"book_tips_sender_fkey", "sender">,
+          ByProfile<"book_tips_receiver_fkey", "receiver">,
+        ];
+      };
       book_writers: {
         Row: {
           slug: string;
@@ -304,6 +331,23 @@ export type Database = {
       share_book: {
         Args: { p_book: string; p_friend: string };
         Returns: string;
+      };
+      /** Returns the list that is saved. */
+      save_book_characters: {
+        Args: {
+          p_key: string;
+          p_book: string;
+          p_language: string;
+          p_people: unknown;
+        };
+        Returns: unknown;
+      };
+      /** False when today's answers are used up. */
+      count_book_talk: { Args: Record<string, never>; Returns: boolean };
+      /** Whether it was sent. */
+      send_book: {
+        Args: { p_book: string; p_friend: string };
+        Returns: boolean;
       };
       save_book_writer: {
         Args: {

@@ -6,7 +6,7 @@ export type BookMood =
   "calm" | "story" | "suspense" | "adventure" | "poetry" | "devotional";
 
 /** Reviews are people talking, so they get a warm voice of their own. */
-export type Mood = BookMood | "warm";
+export type Mood = BookMood | "warm" | "man";
 
 const genreMoods: Record<Genre, BookMood> = {
   classics: "calm",
@@ -54,6 +54,17 @@ export const moods: Record<
       hi: "shalini_hi_companion",
       mr: "rupali_mr_stories",
       ta: "nila_ta_customer",
+    },
+  },
+  // For men in a book, when a reader talks with them.
+  man: {
+    pace: 0.98,
+    temperature: 0.75,
+    voices: {
+      en: "shubh_en_audiobook",
+      hi: "shubh_hi_stories_dramatic",
+      mr: "mukul_mr_stories",
+      ta: "gokul_ta_narration",
     },
   },
   calm: {

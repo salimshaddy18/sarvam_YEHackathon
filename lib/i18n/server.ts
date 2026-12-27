@@ -21,6 +21,9 @@ export async function getLanguage(): Promise<Language> {
   );
 }
 
+/** All text in one language, such as that of a talk with a book. */
+export const messagesIn = (language: Language) => messages[language];
+
 /** All text for the current language. Use this in server components. */
 export async function getMessages(): Promise<Messages> {
   return messages[await getLanguage()];

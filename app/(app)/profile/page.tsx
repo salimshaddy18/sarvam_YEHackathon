@@ -8,12 +8,14 @@ import { AddedBooks } from "@/components/library/AddedBooks";
 import { Activity } from "@/components/profile/Activity";
 import { getShelfBooks } from "@/components/profile/authors";
 import { Friends } from "@/components/profile/Friends";
+import { FromFriends } from "@/components/profile/FromFriends";
 import { OtherReaders } from "@/components/profile/OtherReaders";
 import { ProfileTabs } from "@/components/profile/ProfileTabs";
 import { Section } from "@/components/profile/Section";
 import { ThemePicker } from "@/components/profile/ThemePicker";
 import { Button } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { countRequests } from "@/lib/books/sharing";
 import { today } from "@/lib/habit";
 import { getReadingDays } from "@/lib/habit-store";
 import { getMessages } from "@/lib/i18n/server";
@@ -28,15 +30,17 @@ export default async function ProfilePage() {
   const books = await getShelfBooks();
   const onDevice = user.id === null;
   const palette = paletteOf((await cookies()).get(paletteCookie)?.value);
-  const [days, progress] = await Promise.all([
+  const [days, progress, requests] = await Promise.all([
     getReadingDays(user),
     getProgress(user),
+    countRequests(user),
   ]);
 
   return (
     <PageTransition>
       <main className="mx-auto max-w-[960px] px-6 pt-8 lg:pt-12">
         <ProfileTabs
+          requests={requests}
           you={
             <>
               <CardSection user={user} progress={progress} />
@@ -71,7 +75,9 @@ export default async function ProfilePage() {
           }
           friends={
             <>
-              <Friends username={user.username} onDevice={onDevice} />
+              <Friends username={user.username} onDevice={onDevice}>
+                <FromFriends user={user} books={books} />
+              </Friends>
               <Section id="games" title={profile.games}>
                 <Scores user={user} away />
               </Section>

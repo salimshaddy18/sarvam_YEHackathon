@@ -8,7 +8,9 @@ import { LineNotes } from "@/components/author/LineNotes";
 import { Rating } from "@/components/author/Rating";
 import { BookSharing } from "@/components/library/BookSharing";
 import { OpeningBook } from "@/components/library/OpeningBook";
+import { ShareBook } from "@/components/library/ShareBook";
 import { Shelf } from "@/components/library/Shelf";
+import { TalkToBook } from "@/components/library/TalkToBook";
 import { buttonStyle } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -16,7 +18,7 @@ import { formatMinutes } from "@/lib/books";
 import { getLineNotes, getReviews } from "@/lib/books/feedback";
 import { getAllBooks } from "@/lib/books/library";
 import { averageOf } from "@/lib/books/shared";
-import { getSharing } from "@/lib/books/sharing";
+import { getSending, getSharing } from "@/lib/books/sharing";
 import { getCard, getName } from "@/lib/card-store";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
@@ -55,11 +57,13 @@ export default async function BookPage({
   const about = messages.author;
   const { classic } = book;
 
-  const [progress, author, reviews, notes] = await Promise.all([
+  const [progress, author, reviews, notes, sending] = await Promise.all([
     getProgress(user),
     getAuthor(book.authorSlug, language),
     getReviews([book], language),
     getLineNotes([slug], 20),
+    // A private book has its own, stricter sharing.
+    book.addedBy ? null : getSending(slug, user),
   ]);
   const average = averageOf(reviews ?? []);
   const friends =
@@ -238,6 +242,26 @@ export default async function BookPage({
                   {t.download}
                 </a>
               )}
+              {sending && (
+                <ShareBook
+                  key={slug}
+                  slug={slug}
+                  title={book.title}
+                  friends={sending}
+                />
+              )}
+            </div>
+
+            <div className="mt-6">
+              <TalkToBook
+                key={slug}
+                book={{
+                  slug,
+                  title: book.title,
+                  author: book.author,
+                  cover: book.cover,
+                }}
+              />
             </div>
 
             {book.addedBy && (

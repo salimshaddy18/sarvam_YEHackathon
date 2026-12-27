@@ -1,10 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { ReaderBook } from "@/components/card/ReaderBook";
 import { db, missingTable, myId } from "@/components/reading/db";
 import { useStored } from "@/components/reading/storage";
-import { buttonStyle } from "@/components/ui/Button";
+import { Button, buttonStyle } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Sheet } from "@/components/ui/Sheet";
+import { titleOf, toCard, type Card } from "@/lib/card";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Section } from "./Section";
@@ -13,16 +18,22 @@ type Visibility = "public" | "friends";
 type Friend = {
   id: string;
   name: string;
+  username: string;
+  /** The cover they designed. Missing for the samples. */
+  card?: Card;
   state: "friend" | "asked" | "asking";
 };
 type Social = { visibility: Visibility; friends: Friend[] };
+
+const person =
+  "username, display_name, genres, motto, emblem, frame, ink, card_made_at";
 
 /** Made-up people, for the test account and until the tables exist. */
 const samples = {
   visibility: "friends" as Visibility,
   friends: [
-    { id: "s1", name: "Meera", state: "friend" },
-    { id: "s2", name: "Kabir", state: "asking" },
+    { id: "s1", name: "Meera", username: "meera", state: "friend" },
+    { id: "s2", name: "Kabir", username: "kabir", state: "asking" },
   ] as Friend[],
 };
 
@@ -34,7 +45,7 @@ async function load(): Promise<Social | "missing" | null> {
     supabase
       .from("friendships")
       .select(
-        "requester, addressee, status, from:profiles!friendships_requester_fkey(username), to:profiles!friendships_addressee_fkey(username)",
+        `requester, addressee, status, from:profiles!friendships_requester_fkey(${person}), to:profiles!friendships_addressee_fkey(${person})`,
       )
       .order("created_at"),
     supabase.from("profile_settings").select("visibility").maybeSingle(),
@@ -46,16 +57,29 @@ async function load(): Promise<Social | "missing" | null> {
     requester: string;
     addressee: string;
     status: string;
-    from: { username: string };
-    to: { username: string };
+    from: Person;
+    to: Person;
+  };
+  type Person = {
+    username: string;
+    display_name: string;
+    ink: string;
+    card_made_at: string | null;
   };
   return {
     visibility: settings.data?.visibility === "public" ? "public" : "friends",
     friends: (links.data as unknown as Link[]).map((link) => {
       const mine = link.requester === me;
+      const them = mine ? link.to : link.from;
       return {
         id: mine ? link.addressee : link.requester,
-        name: (mine ? link.to : link.from).username,
+        name: them.display_name,
+        username: them.username,
+        // The database starts everyone on green. Nobody has chosen that yet.
+        card: toCard({
+          ...them,
+          ink: them.card_made_at ? them.ink : undefined,
+        }),
         state:
           link.status === "accepted" ? "friend" : mine ? "asked" : "asking",
       };
@@ -63,15 +87,24 @@ async function load(): Promise<Social | "missing" | null> {
   };
 }
 
-/** Who can see your profile, friend requests and your friends. */
+/** Friend requests, your friends as their own books, and who sees your profile. */
 export function Friends({
   username,
   onDevice,
+  children,
 }: {
   username: string;
   onDevice: boolean;
+  /** Shown between your friends and the settings. */
+  children: ReactNode;
 }) {
-  const t = useI18n().messages.profile;
+  const { messages } = useI18n();
+  const t = messages.profile;
+  const router = useRouter();
+  // The friend whose card is open. Kept while the sheet closes.
+  const [picked, setPicked] = useState<Friend | null>(null);
+  const [open, setOpen] = useState(false);
+  const [working, setWorking] = useState(false);
   const [stored, store] = useStored(`bookedin:social:${username}`, samples);
   const [remote, setRemote] = useState<Social | null>(null);
   const [missing, setMissing] = useState(false);
@@ -114,10 +147,14 @@ export function Friends({
     change: (me: string) => PromiseLike<{ error: unknown }>,
   ) => {
     setStatus({ message: "", failed: false });
+    setWorking(true);
     const me = await myId();
     if (!me || (await change(me)).error)
       setStatus({ message: t.friendsFailed, failed: true });
     await refresh();
+    setWorking(false);
+    // The number on the tab and the books from friends come from the server.
+    router.refresh();
   };
 
   const setVisibility = (visibility: Visibility) => {
@@ -182,15 +219,77 @@ export function Friends({
     await refresh();
   };
 
-  const shown = (friend: Friend) =>
-    local ? `${friend.name} (${t.sample})` : friend.name;
+  const nameOf = ({ name, username }: Friend) => {
+    const known = username?.startsWith("guest_")
+      ? messages.auth.guestName
+      : username;
+    return local ? `${name} (${t.sample})` : name || known;
+  };
+  const cardOf = (friend: Friend) => friend.card ?? toCard(null);
+  // When someone reads is private, so it stays out of their title.
+  const book = (friend: Friend, name: string) => (
+    <ReaderBook
+      card={cardOf(friend)}
+      title={titleOf({ ...cardOf(friend), moment: null }, messages.card)}
+      name={name}
+    />
+  );
+  const handle = ({ username }: Friend) =>
+    username && !username.startsWith("guest_") && `@${username}`;
+  const asking = social.friends.filter(({ state }) => state === "asking");
+  const asked = social.friends.filter(({ state }) => state === "asked");
+  const friends = social.friends.filter(({ state }) => state === "friend");
 
   return (
     <>
+      {asking.length > 0 && (
+        <Section id="requests" title={t.requests}>
+          <ul className="grid gap-4">
+            {asking.map((friend) => (
+              <li
+                key={friend.id}
+                className="rise flex items-center gap-4 rounded-control border border-line bg-surface p-4"
+              >
+                <span aria-hidden className="w-16 shrink-0">
+                  {book(friend, "")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium break-words">
+                    {fill(t.wantsToBeFriends, { name: nameOf(friend) })}
+                  </p>
+                  <p className="text-sm break-words text-muted">
+                    {handle(friend)}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={working}
+                      onClick={() => accept(friend.id)}
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-accent px-4 text-sm font-medium text-accent disabled:opacity-60"
+                    >
+                      <Check aria-hidden size={20} strokeWidth={1.5} />
+                      {t.accept}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={working}
+                      onClick={() => remove(friend.id)}
+                      className="min-h-11 cursor-pointer px-4 text-sm font-medium text-muted disabled:opacity-60"
+                    >
+                      {t.decline}
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       <Section id="friends" title={t.friends}>
         {!local && (
           <form
-            className="mb-2 flex flex-wrap gap-2"
+            className="flex flex-wrap gap-2"
             onSubmit={(event) => {
               event.preventDefault();
               ask();
@@ -210,48 +309,133 @@ export function Friends({
         )}
         <p
           role="status"
-          className={`text-sm not-empty:mb-4 ${status.failed ? "text-danger" : "text-muted"}`}
+          className={`text-sm not-empty:mt-2 ${status.failed ? "text-danger" : "text-muted"}`}
         >
           {status.message}
         </p>
-        {social.friends.length === 0 ? (
-          <EmptyState kind="lamp" text={t.noFriends} />
+        {friends.length === 0 ? (
+          <div className="mt-6">
+            <EmptyState kind="lamp" text={t.noFriends} />
+          </div>
         ) : (
-          <ul className="-mt-4 divide-y divide-line">
-            {social.friends.map((friend) => (
-              <li
-                key={friend.id}
-                className="rise flex flex-wrap items-center gap-2 py-4"
-              >
-                <p className="mr-auto break-words">
-                  {friend.state === "asking"
-                    ? fill(t.wantsToBeFriends, { name: shown(friend) })
-                    : shown(friend)}
-                </p>
-                {friend.state === "asking" && (
-                  <button
-                    type="button"
-                    onClick={() => accept(friend.id)}
-                    className={buttonStyle("quiet")}
-                  >
-                    {t.accept}
-                  </button>
-                )}
-                {friend.state === "asked" && (
-                  <span className="text-muted">{t.waiting}</span>
-                )}
+          <ul className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
+            {friends.map((friend) => (
+              <li key={friend.id} className="rise min-w-0">
                 <button
                   type="button"
-                  onClick={() => remove(friend.id)}
-                  className="min-h-12 cursor-pointer px-2 text-sm font-medium text-danger"
+                  onClick={() => {
+                    setPicked(friend);
+                    setOpen(true);
+                  }}
+                  className="group block w-full cursor-pointer text-left"
                 >
-                  {friend.state === "asking" ? t.decline : t.remove}
+                  <span
+                    aria-hidden
+                    className="block transition-transform duration-(--base) ease-glide group-hover:-translate-y-1"
+                  >
+                    {book(friend, "")}
+                  </span>
+                  <span className="mt-3 block font-medium break-words">
+                    {nameOf(friend)}
+                  </span>
+                  <span className="block text-sm break-words text-muted">
+                    {handle(friend)}
+                  </span>
                 </button>
               </li>
             ))}
           </ul>
         )}
+        {asked.length > 0 && (
+          <div className="mt-8">
+            <h3 className="font-medium">{t.asked}</h3>
+            <ul className="mt-2 divide-y divide-line border-y border-line">
+              {asked.map((friend) => (
+                <li
+                  key={friend.id}
+                  className="flex min-h-14 items-center justify-between gap-4"
+                >
+                  <span className="min-w-0 break-words">{nameOf(friend)}</span>
+                  <button
+                    type="button"
+                    disabled={working}
+                    onClick={() => remove(friend.id)}
+                    className="min-h-11 shrink-0 cursor-pointer text-sm font-medium text-muted hover:text-ink disabled:opacity-60"
+                  >
+                    {t.cancelRequest}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Section>
+
+      {children}
+
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={picked ? nameOf(picked) : ""}
+        closeLabel={messages.reader.closeSheet}
+      >
+        {picked && (
+          <>
+            <p className="break-words text-muted">{handle(picked)}</p>
+            <div className="mx-auto mt-4 w-48">
+              {book(picked, nameOf(picked))}
+            </div>
+            {cardOf(picked).motto && (
+              <p className="mt-6 text-center font-serif text-book break-words italic">
+                {cardOf(picked).motto}
+              </p>
+            )}
+            {cardOf(picked).genres.length > 0 && (
+              <>
+                <h3 className="mt-6 font-medium">{t.favouriteShelves}</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {cardOf(picked).genres.map((genre) => (
+                    <li
+                      key={genre}
+                      className="rounded-control border border-line px-3 py-2 text-sm font-medium"
+                    >
+                      {messages.genres[genre]}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {/* Closed again the next time a card opens. */}
+            <details
+              key={String(open)}
+              className="mt-8 border-t border-line pt-2"
+            >
+              <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-danger">
+                {t.removeFriend}
+              </summary>
+              <p className="break-words">
+                {fill(t.removeAsk, { name: nameOf(picked) })}
+              </p>
+              <div className="mt-4 grid gap-3">
+                <Button type="button" onClick={() => setOpen(false)}>
+                  {t.keepFriend}
+                </Button>
+                <button
+                  type="button"
+                  disabled={working}
+                  onClick={() => {
+                    remove(picked.id);
+                    setOpen(false);
+                  }}
+                  className="min-h-12 cursor-pointer font-medium text-danger disabled:opacity-60"
+                >
+                  {t.removeFriend}
+                </button>
+              </div>
+            </details>
+          </>
+        )}
+      </Sheet>
 
       <Section id="visibility" title={t.visibility}>
         <fieldset aria-labelledby="visibility">

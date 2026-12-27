@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/client";
+import { fill } from "@/lib/i18n/languages";
 
 const tabs = ["you", "reading", "shelf", "friends", "awards", "theme"] as const;
 type Tab = (typeof tabs)[number];
@@ -11,7 +12,13 @@ type Tab = (typeof tabs)[number];
  * The parts of the profile, one at a time. The open tab is in the address, so
  * links can point at it and going back returns to it.
  */
-export function ProfileTabs(panels: Record<Tab, ReactNode>) {
+export function ProfileTabs({
+  requests,
+  ...panels
+}: Record<Tab, ReactNode> & {
+  /** People waiting for you to accept them. */
+  requests: number;
+}) {
   const { profile, battle } = useI18n().messages;
   const names: Record<Tab, string> & { label: string } = {
     ...profile.tabs,
@@ -26,7 +33,9 @@ export function ProfileTabs(panels: Record<Tab, ReactNode>) {
   useEffect(() => {
     const button = buttons.current[open];
     const row = button?.parentElement;
-    if (row) row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+    if (row)
+      row.scrollLeft =
+        button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
   }, [open]);
 
   const show = (tab: Tab) =>
@@ -74,6 +83,14 @@ export function ProfileTabs(panels: Record<Tab, ReactNode>) {
             className="group relative min-h-12 flex-none cursor-pointer px-3 text-sm -outline-offset-2 font-medium whitespace-nowrap text-muted aria-selected:text-accent sm:px-4 sm:text-base md:px-6"
           >
             {names[tab]}
+            {tab === "friends" && requests > 0 && (
+              <span className="ml-2 inline-grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-sm leading-5 text-on-accent">
+                <span aria-hidden>{requests}</span>
+                <span className="sr-only">
+                  {fill(profile.requestCount, { count: requests })}
+                </span>
+              </span>
+            )}
             <span
               aria-hidden
               className="absolute inset-x-0 bottom-0 h-0.5 scale-x-0 bg-accent transition-transform duration-(--base) ease-glide group-aria-selected:scale-x-100"

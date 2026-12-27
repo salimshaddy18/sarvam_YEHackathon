@@ -1,0 +1,188 @@
+/* The living book. Its cover is the real one, and its spine takes its colour
+   from the edge of that cover. Sizes are in cqw, so it fits any width. */
+.stage {
+  /* Eyes are pale with dark pupils, by lamplight too. */
+  --eye: light-dark(var(--surface), var(--ink));
+  --pupil: light-dark(var(--ink), var(--paper));
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  perspective: 700px;
+}
+.hop {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: arrive var(--slow) var(--glide) both;
+}
+.book {
+  --thick: 20cqw;
+  position: absolute;
+  left: 21cqw;
+  top: 6cqw;
+  width: 60cqw;
+  height: 88cqw;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(4deg - var(--look-y, 0) * 7deg))
+    rotateY(calc(-26deg + var(--look-x, 0) * 24deg));
+  transition: transform var(--slow) var(--glide);
+}
+.book > * {
+  position: absolute;
+  backface-visibility: hidden;
+}
+.front,
+.back {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.5cqw 3cqw 3cqw 1.5cqw;
+}
+.front {
+  transform: translateZ(calc(var(--thick) / 2));
+}
+.front > span {
+  height: 100%;
+  border-radius: inherit;
+}
+.back {
+  transform: rotateY(180deg) translateZ(calc(var(--thick) / 2));
+}
+.spine {
+  inset: 0 auto 0 calc(var(--thick) / -2);
+  width: var(--thick);
+  transform: rotateY(-90deg);
+}
+.spine,
+.edge,
+.back {
+  background-color: var(--accent);
+  background-position: 3% center;
+  background-size: 2000% 100%;
+}
+/* The pages, with a board of the cover showing on either side. */
+.pages {
+  inset: 2cqw calc(var(--thick) / -2 + 1.5cqw) 2cqw auto;
+  width: calc(var(--thick) - 3cqw);
+  transform: rotateY(90deg) translateZ(0.2cqw);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--surface) 0 1px,
+    var(--line) 1px 2.5px
+  );
+}
+.top {
+  inset: calc(var(--thick) / -2) 1cqw auto 0;
+  height: var(--thick);
+  transform: rotateX(90deg) translateZ(-2cqw);
+  background: repeating-linear-gradient(
+    0deg,
+    var(--surface) 0 1px,
+    var(--line) 1px 2.5px
+  );
+}
+.edge {
+  inset: 0 calc(var(--thick) / -2) 0 auto;
+  width: var(--thick);
+  transform: rotateY(90deg);
+}
+
+.face {
+  inset: auto 0 14cqw;
+  width: 100%;
+  transform: translateZ(calc(var(--thick) / 2 + 2px));
+}
+.pupil {
+  transform: translate(
+    calc(var(--look-x, 0) * 3px),
+    calc(var(--look-y, 0) * 3px)
+  );
+  transition: transform var(--base) var(--glide);
+}
+.lids {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink var(--base) ease-in-out var(--open) 2;
+}
+.mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.talking .mouth {
+  animation: talk var(--base) ease-in-out infinite alternate;
+}
+.thinking .pupil {
+  transform: translate(3px, -4px);
+}
+.limbs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wave {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: wave var(--slow) ease-in-out var(--slow) 3 alternate;
+}
+:global(.group):hover .wave {
+  animation-name: wave-again;
+  animation-delay: 0s;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(20cqw) scale(0.8);
+  }
+}
+@keyframes blink {
+  50% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes talk {
+  from {
+    transform: scaleY(0.35);
+  }
+}
+@keyframes wave {
+  to {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes wave-again {
+  to {
+    transform: rotate(-24deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hop,
+  .lids,
+  .wave,
+  .talking .mouth,
+  :global(.group):hover .wave {
+    animation: none;
+  }
+  .book,
+  .pupil {
+    transition: none;
+  }
+}
+
+/* Grows with the voice that is heard: the reader's, or the book's own. */
+.ring {
+  position: absolute;
+  inset: 4% -8% 0;
+  border-radius: 50%;
+  opacity: 0.14;
+  transform: scale(calc(0.9 + var(--level, 0) * 0.35));
+  transition: transform var(--fast) linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    transform: none;
+    transition: none;
+  }
+}
