@@ -53,6 +53,7 @@ import { PageSlider } from "./PageSlider";
 import { startPageTurn, type PageTurn } from "./pageTurn";
 import { LineSheet } from "./LineSheet";
 import { ListenButton } from "./ListenButton";
+import { MarkMenu } from "./MarkMenu";
 import { NotesSheet } from "./NotesSheet";
 import { useShelf } from "./shelf";
 import { anchorKey, noMarks, useStored } from "./storage";
@@ -161,19 +162,31 @@ export function Reader({
   const [settings, setSettings] = useState(firstSettings);
   const [controls, setControls] = useState(true);
   const [sheet, setSheet] = useState<
-    "contents" | "summary" | "look" | "end" | "line" | "notes" | "book" | null
+    | "contents"
+    | "summary"
+    | "look"
+    | "end"
+    | "comment"
+    | "line"
+    | "notes"
+    | "book"
+    | null
   >(null);
   const [failed, setFailed] = useState(false);
   const [moved, setMoved] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
-  const [line, setLine] = useState<{ key: string; quote: string } | null>(null);
-  const [fresh, setFresh] = useState<string | null>(null);
+  const [line, setLine] = useState<{ keys: string[]; quote: string } | null>(
+    null,
+  );
+  const [fresh, setFresh] = useState<string[]>([]);
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
-  /** Words picked out with the mouse, and where to offer to mark them. */
+  /** The lines they picked, and where to show what can be done with them. */
   const [picked, setPicked] = useState<{
-    element: HTMLElement;
+    keys: string[];
+    quote: string;
     x: number;
     y: number;
+    by: "mouse" | "keyboard" | "hold";
   } | null>(null);
   const [marking, saveMarking] = useStored("bookedin:marking", neverMarked);
 
@@ -196,42 +209,86 @@ export function Reader({
       highlights: new Set(marks.highlights),
       commented: new Set([...comments, ...voiceNotes].map(anchorKey)),
       fresh,
+      held: picked?.by === "hold" ? picked.keys[0] : null,
     }),
-    [marks.highlights, comments, voiceNotes, fresh],
+    [marks.highlights, comments, voiceNotes, fresh, picked],
   );
 
-  function openLine(element: HTMLElement) {
-    setLine({
-      key: element.dataset.line!,
-      quote: element.textContent!.trim(),
+  /** Shows the menu above the first of these lines, or below if it is high up. */
+  function offer(
+    lines: HTMLElement[],
+    box: DOMRect,
+    by: "mouse" | "keyboard" | "hold",
+  ) {
+    setPicked({
+      keys: lines.map((line) => line.dataset.line!),
+      quote: lines.map((line) => line.textContent!.trim()).join(" "),
+      x: box.left + box.width / 2,
+      y: box.top > 120 ? box.top - 52 : box.bottom + 8,
+      by,
     });
-    setPicked(null);
-    setControls(false);
-    setSheet("line");
     saveMarking(() => ({ found: true }));
     refresh();
   }
 
-  /** Puts the button above the first selected line, or below if it is high up. */
-  function offerToMark() {
+  /** The lines with selected words in them. */
+  function offerSelection(by: "mouse" | "keyboard") {
     const selection = getSelection();
-    if (!selection?.toString().trim()) return;
+    if (!selection?.toString().trim()) return false;
     const range = selection.getRangeAt(0);
-    const element = Array.from(
+    const lines = Array.from(
       book.current?.querySelectorAll<HTMLElement>("[data-line]") ?? [],
-    ).find((line) => range.intersectsNode(line));
-    if (!element) return;
-    const box = range.getClientRects()[0] ?? range.getBoundingClientRect();
-    setPicked({
-      element,
-      // Kept clear of the edges of the window.
-      x: Math.min(Math.max(box.left + box.width / 2, 112), innerWidth - 112),
-      y: box.top > 120 ? box.top - 52 : box.bottom + 8,
+    ).filter((line) => {
+      if (!range.intersectsNode(line)) return false;
+      // A selection often ends just before the next line. That is not in it.
+      const inside = document.createRange();
+      inside.selectNodeContents(line);
+      if (range.compareBoundaryPoints(Range.START_TO_START, inside) > 0)
+        inside.setStart(range.startContainer, range.startOffset);
+      if (range.compareBoundaryPoints(Range.END_TO_END, inside) < 0)
+        inside.setEnd(range.endContainer, range.endOffset);
+      return inside.toString().trim();
     });
+    if (lines.length === 0) return false;
+    offer(
+      lines,
+      range.getClientRects()[0] ?? range.getBoundingClientRect(),
+      by,
+    );
+    return true;
   }
+
+  function letGoOfWords() {
+    getSelection()?.removeAllRanges();
+    setPicked(null);
+  }
+
+  function openPicked(where: "comment" | "line") {
+    if (!picked) return;
+    setLine({ keys: picked.keys, quote: picked.quote });
+    letGoOfWords();
+    setControls(false);
+    setSheet(where);
+  }
+
+  const allHighlighted = (keys: string[]) =>
+    keys.every((key) => marks.highlights.includes(key));
+
+  /** Highlights all of these lines, or clears them if they all are. */
+  function toggleHighlight(keys: string[]) {
+    const on = !allHighlighted(keys);
+    const changing = keys.filter(
+      (key) => marks.highlights.includes(key) !== on,
+    );
+    setFresh(on ? changing : []);
+    for (const key of changing)
+      act({ type: "highlight", book: slug, anchor: anchorOf(key), on });
+  }
+
   useEffect(() => {
     const dropped = () => {
-      if (!getSelection()?.toString()) setPicked(null);
+      if (!getSelection()?.toString())
+        setPicked((now) => (now?.by === "hold" ? now : null));
     };
     document.addEventListener("selectionchange", dropped);
     return () => document.removeEventListener("selectionchange", dropped);
@@ -622,6 +679,8 @@ export function Reader({
 
   function pointerDown(event: PointerEvent) {
     if (event.button !== 0) return;
+    // A tap beside the menu of a held line only closes it.
+    if (picked?.by === "hold") return setPicked(null);
     drag.current = {
       x: event.clientX,
       y: event.clientY,
@@ -632,11 +691,17 @@ export function Reader({
     const element = (event.target as HTMLElement).closest<HTMLElement>(
       "[data-line]",
     );
+    const { clientX: x, clientY: y } = event;
     if (element)
       hold.current = setTimeout(() => {
         drag.current = null;
         getSelection()?.removeAllRanges();
-        openLine(element);
+        // Where they pressed, as a line can begin on the page before.
+        const box = Array.from(element.getClientRects()).find(
+          ({ top, bottom, left, right }) =>
+            y >= top && y <= bottom && x >= left && x <= right,
+        );
+        offer([element], box ?? new DOMRect(x, y - 12, 0, 24), "hold");
       }, holdTime);
   }
 
@@ -675,7 +740,7 @@ export function Reader({
     const start = drag.current;
     drag.current = null;
     if (!start || !book.current) return;
-    if (event.pointerType === "mouse") offerToMark();
+    if (event.pointerType === "mouse") offerSelection("mouse");
     const x = event.clientX - start.x;
     if (start.moved) {
       const by = start.by ?? (x < 0 ? 1 : -1);
@@ -703,18 +768,12 @@ export function Reader({
       if (sheet || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement;
       if (target.matches("input, textarea, select")) return;
-      // With the keyboard: select some words, then press Enter.
-      const picked = getSelection();
-      if (event.key === "Enter" && picked?.toString()) {
-        const element =
-          picked.anchorNode?.parentElement?.closest<HTMLElement>("[data-line]");
-        if (element) {
-          event.preventDefault();
-          openLine(element);
-          return;
-        }
-      }
       const onButton = target.matches("button, a");
+      // With the keyboard: select some words, then press Enter.
+      if (event.key === "Enter" && !onButton && offerSelection("keyboard")) {
+        event.preventDefault();
+        return;
+      }
       if (
         ["ArrowRight", "PageDown"].includes(event.key) ||
         (event.key === " " && !event.shiftKey && !onButton)
@@ -727,7 +786,10 @@ export function Reader({
       ) {
         event.preventDefault();
         turn(-1);
-      } else if (event.key === "Escape") setControls(!controls);
+      } else if (event.key === "Escape") {
+        if (picked) letGoOfWords();
+        else setControls(!controls);
+      }
     };
   });
   useEffect(() => {
@@ -847,7 +909,7 @@ export function Reader({
           if (drag.current?.moved) letGo(drag.current.by !== null);
           drag.current = null;
         }}
-        className="absolute inset-0 touch-pinch-zoom"
+        className="absolute inset-0 touch-pinch-zoom pointer-coarse:select-none"
       >
         <CoverMorph slug={slug}>
           <div
@@ -922,19 +984,20 @@ export function Reader({
       </p>
 
       {picked && !sheet && (
-        <button
-          type="button"
-          // Pressing the button must not let go of the selected words.
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={() => {
-            getSelection()?.removeAllRanges();
-            openLine(picked.element);
+        <MarkMenu
+          key={picked.keys.join()}
+          x={picked.x}
+          y={picked.y}
+          highlighted={allHighlighted(picked.keys)}
+          focus={picked.by === "keyboard"}
+          onHighlight={() => {
+            toggleHighlight(picked.keys);
+            letGoOfWords();
           }}
-          style={{ left: picked.x, top: picked.y }}
-          className="fixed z-20 min-h-11 -translate-x-1/2 cursor-pointer rounded-control border border-line bg-surface px-4 text-sm font-medium whitespace-nowrap text-accent shadow-float transition-opacity duration-(--base) ease-glide starting:opacity-0"
-        >
-          {messages.marks.highlightOrComment}
-        </button>
+          onComment={() => openPicked("comment")}
+          onMore={() => openPicked("line")}
+          onClose={letGoOfWords}
+        />
       )}
 
       {problem && !sheet && (
@@ -1235,46 +1298,42 @@ export function Reader({
       </Sheet>
 
       <Sheet
-        open={sheet === "line"}
+        open={sheet === "line" || sheet === "comment"}
         onClose={() => setSheet(null)}
-        title={messages.marks.thisLine}
+        title={
+          sheet === "comment" ? messages.marks.comment : messages.marks.thisLine
+        }
         closeLabel={t.closeSheet}
       >
         {line && (
           <LineSheet
-            key={line.key}
+            key={`${sheet} ${line.keys[0]}`}
             quote={line.quote}
+            full={sheet === "line"}
             bookLanguage={language}
-            highlighted={marks.highlights.includes(line.key)}
-            comments={comments.filter(
-              (comment) => anchorKey(comment) === line.key,
+            highlighted={allHighlighted(line.keys)}
+            comments={comments.filter((comment) =>
+              line.keys.includes(anchorKey(comment)),
             )}
-            onHighlight={() => {
-              const on = !marks.highlights.includes(line.key);
-              setFresh(on ? line.key : null);
-              act({
-                type: "highlight",
-                book: slug,
-                anchor: anchorOf(line.key),
-                on,
-              });
-            }}
+            onHighlight={() => toggleHighlight(line.keys)}
             onComment={(text) =>
               act({
                 type: "addComment",
                 book: slug,
-                comment: { ...anchorOf(line.key), id: newId(), text },
+                comment: { ...anchorOf(line.keys[0]), id: newId(), text },
               })
             }
             onDelete={(id) => act({ type: "deleteComment", book: slug, id })}
           >
             <VoiceNotes
-              notes={voiceNotes.filter((note) => anchorKey(note) === line.key)}
+              notes={voiceNotes.filter((note) =>
+                line.keys.includes(anchorKey(note)),
+              )}
               onAdd={(note) =>
                 act({
                   type: "addVoice",
                   book: slug,
-                  note: { ...anchorOf(line.key), ...note },
+                  note: { ...anchorOf(line.keys[0]), ...note },
                 })
               }
               onTranscript={(id, text) =>

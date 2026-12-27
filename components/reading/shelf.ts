@@ -276,6 +276,8 @@ export function useShelf(username: string, onDevice: boolean, book?: string) {
   const [missing, setMissing] = useState(false);
   const [problem, setProblem] = useState<"" | "loadFailed" | "syncFailed">("");
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  /** Changes that are on screen but not saved yet. */
+  const waiting = useRef<Action[]>([]);
   const local = onDevice || missing || !db();
 
   // One thing at a time, so a reload never overtakes a save.
@@ -290,7 +292,8 @@ export function useShelf(username: string, onDevice: boolean, book?: string) {
       setRemote((now) => now ?? emptyShelf);
       return setProblem("loadFailed");
     }
-    setRemote(result);
+    // They may have marked something while this was loading.
+    setRemote(waiting.current.reduce(apply, result));
   }, [book]);
 
   const refresh = useCallback(() => {
@@ -312,8 +315,11 @@ export function useShelf(username: string, onDevice: boolean, book?: string) {
     if (local) return store((now) => apply(now, action));
     setProblem("");
     setRemote((now) => apply(now ?? emptyShelf, action));
+    waiting.current.push(action);
     next(async () => {
-      if (await send(action).catch(() => false)) return;
+      const saved = await send(action).catch(() => false);
+      waiting.current = waiting.current.filter((other) => other !== action);
+      if (saved) return;
       setProblem("syncFailed");
       await fetchShelf();
     });

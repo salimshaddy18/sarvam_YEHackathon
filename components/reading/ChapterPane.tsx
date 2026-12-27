@@ -7,8 +7,10 @@ import { sentences } from "./speech";
 export type LineMarks = {
   highlights: Set<string>;
   commented: Set<string>;
-  /** The line highlighted just now, so only it sweeps in. */
-  fresh: string | null;
+  /** The lines highlighted just now, so only they sweep in. */
+  fresh: string[];
+  /** The line they pressed and held, while its menu is open. */
+  held: string | null;
 };
 
 /**
@@ -25,7 +27,8 @@ function lines(number: number, text: string, marks: LineMarks) {
         data-line={key}
         className={[
           highlighted ? styles.highlight : "",
-          marks.fresh === key ? styles.sweep : "",
+          marks.fresh.includes(key) ? styles.sweep : "",
+          marks.held === key ? styles.held : "",
           marks.commented.has(key) ? styles.commented : "",
         ].join(" ")}
       >
@@ -99,6 +102,7 @@ export const ChapterPane = memo(function ChapterPane({
                       marks.commented.has(`${number}.${at}`)
                         ? styles.commented
                         : "",
+                      marks.held === `${number}.${at}` ? styles.held : "",
                     ].join(" ")}
                   >
                     {line}{" "}

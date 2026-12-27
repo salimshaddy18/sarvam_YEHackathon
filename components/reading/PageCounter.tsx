@@ -9,7 +9,8 @@ import { measureSides, type Sides } from "./sides";
 const noMarks: LineMarks = {
   highlights: new Set(),
   commented: new Set(),
-  fresh: null,
+  fresh: [],
+  held: null,
 };
 /** Letters laid out in one go. Small enough not to disturb a turning page. */
 const portion = 24_000;
