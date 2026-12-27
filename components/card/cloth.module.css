@@ -1,0 +1,128 @@
+/*
+ * How a reader's own book is bound: cloth on the front, leather on the spine
+ * and the two corners, foil for the lettering, and a ribbon. Each binding has
+ * colours of its own and looks the same in every theme, by day and by
+ * lamplight. The foil needs a contrast of 4.5 on the cloth.
+ */
+.book {
+  --foil: #f0d596;
+  --pages: #f3e8cd;
+}
+.book[data-ink="navy"] { --cloth: #22406a; --leather: #6f2638; --ribbon: #b8434f; }
+.book[data-ink="green"] { --cloth: #1f4d3a; --leather: #6e4224; --ribbon: #c98a35; }
+.book[data-ink="teal"] { --cloth: #184c53; --leather: #23303f; --ribbon: #cf7a4a; }
+.book[data-ink="plum"] { --cloth: #573a6b; --leather: #2d2342; --foil: #f3cfb4; --ribbon: #c77b8f; }
+.book[data-ink="wine"] { --cloth: #7a2d3f; --leather: #2a2f45; --ribbon: #d6a744; }
+.book[data-ink="rust"] { --cloth: #8f4026; --leather: #28443f; --foil: #f9e4b8; --ribbon: #3d7568; }
+.book[data-ink="mustard"] { --cloth: #d9ac4c; --leather: #5a2f20; --foil: #3b2114; --ribbon: #8f3a2c; }
+.book[data-ink="cream"] { --cloth: #efe2c6; --leather: #22406a; --foil: #22406a; --ribbon: #a63d4f; }
+.book[data-ink="sepia"] { --cloth: #544331; --leather: #2e2219; --ribbon: #7f9a6a; }
+.book[data-ink="black"] { --cloth: #302d33; --leather: #8a3030; --ribbon: #8a3030; }
+
+/* The whole book, seen a little from the right and from below. */
+.body {
+  --deep: 5cqw;
+  --board: color-mix(in srgb, var(--cloth) 62%, black);
+  position: relative;
+  padding: 0 var(--deep) var(--deep) 0;
+}
+.shadow {
+  position: absolute;
+  inset: var(--deep) 1cqw 0 var(--deep);
+  box-shadow:
+    0 0.6cqw 1.2cqw rgb(0 0 0 / 0.35),
+    1.5cqw 2.5cqw 6cqw rgb(0 0 0 / 0.3);
+}
+/* The thickness: the front board, the pages set back a little, the back board. */
+.side,
+.foot {
+  position: absolute;
+  inset: 0;
+}
+.side {
+  --from: calc(100% - var(--deep));
+  clip-path: polygon(calc(var(--from) - 2px) 0, var(--from) 0, 100% var(--deep), 100% 100%, var(--from) var(--from-y), calc(var(--from) - 2px) var(--from-y));
+  --from-y: calc(100% - var(--deep));
+  background:
+    linear-gradient(90deg, var(--board) 14%, rgb(0 0 0 / 0.5) 14%, transparent 42%, transparent 86%, var(--board) 86%) 100% 0 / var(--deep) 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--pages) 0 1px, color-mix(in srgb, var(--pages) 80%, #6b4f2c) 1px 2px);
+}
+.foot {
+  clip-path: polygon(0 calc(100% - var(--deep) - 2px), calc(100% - var(--deep)) calc(100% - var(--deep) - 2px), calc(100% - var(--deep)) calc(100% - var(--deep)), 100% 100%, var(--deep) 100%, 0 calc(100% - var(--deep)));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--leather) 70%, black) 7%, transparent 7%),
+    linear-gradient(var(--board) 14%, rgb(0 0 0 / 0.55) 14%, rgb(0 0 0 / 0.12) 46%, rgb(0 0 0 / 0.12) 86%, var(--board) 86%) 0 100% / 100% var(--deep) no-repeat,
+    repeating-linear-gradient(var(--pages) 0 1px, color-mix(in srgb, var(--pages) 74%, #6b4f2c) 1px 2px);
+}
+.ribbon {
+  position: absolute;
+  top: calc(100% - var(--deep) * 0.55);
+  right: 22%;
+  width: 3.6cqw;
+  height: 8cqw;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.25), transparent 35% 70%, rgb(0 0 0 / 0.2)), var(--ribbon);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+
+.cover {
+  --spine: 10.7%;
+  --corner: 15% 13.3%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px 2px 2px 4px;
+  color: var(--foil);
+  background-color: var(--cloth);
+  background-image: linear-gradient(90deg, var(--leather) var(--spine), transparent var(--spine));
+}
+/* Woven linen: long threads across and long threads down. */
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 var(--spine);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.75' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 0 0 0 0 0.5'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75 0.02' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px;
+  mix-blend-mode: soft-light;
+  opacity: 0.45;
+}
+/*
+ * On top: the leather corners, then the light. It falls from the top left, dips
+ * into the hinge where the cover bends, and catches the edges of the board.
+ */
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.1), transparent 38%, transparent 62%, rgb(0 0 0 / 0.2)),
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.38),
+      rgb(255 255 255 / 0.16) calc(var(--spine) * 0.32),
+      transparent calc(var(--spine) * 0.62),
+      rgb(0 0 0 / 0.3) calc(var(--spine) * 0.96),
+      var(--foil) var(--spine) calc(var(--spine) + 1px),
+      rgb(0 0 0 / 0.34) calc(var(--spine) + 1px),
+      rgb(255 255 255 / 0.1) calc(var(--spine) + 3%),
+      transparent calc(var(--spine) + 6%)
+    ),
+    linear-gradient(to top right, transparent 46%, rgb(0 0 0 / 0.3) 48%, var(--foil) 48.5% 51%, var(--leather) 51.5%) 100% 0 / var(--corner) no-repeat,
+    linear-gradient(to bottom right, transparent 46%, rgb(0 0 0 / 0.3) 48%, var(--foil) 48.5% 51%, var(--leather) 51.5%) 100% 100% / var(--corner) no-repeat;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset -1px -1px 1px rgb(0 0 0 / 0.35),
+    inset 0 0 1.2em rgb(0 0 0 / 0.16);
+}
+/* Foil is pressed into the cloth, so its lower edge catches the light. */
+.stamped {
+  filter: drop-shadow(0 -0.6px 0 rgb(0 0 0 / 0.45)) drop-shadow(0 0.6px 0 rgb(255 255 255 / 0.18));
+}
+/* The small ones to choose from show more of the leather. */
+.small {
+  --spine: 20%;
+  --corner: 34% 28%;
+  box-shadow: 1px 2px 3px rgb(0 0 0 / 0.35);
+}

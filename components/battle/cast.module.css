@@ -1,0 +1,28 @@
+/*
+ * The characters have colours of their own, like any emoji. They look the same
+ * in every theme and by lamplight, so this is the one place in Battle with
+ * fixed colour codes. All of them share the ink, paper and gold. Each has one
+ * main colour.
+ */
+.cast {
+  --ink: #2a211c;
+  --surface: #fffaf0;
+  --paper: #f4ecdf;
+  --line: #ddd0bd;
+  --muted: #7d6b5d;
+  --highlight: #f0bd4f;
+  --accent: #2f6f8f;
+}
+.cast[data-kind="laugh"] { --accent: #1f7a72; }
+.cast[data-kind="clap"] { --accent: #3465a4; }
+.cast[data-kind="heart"] { --accent: #b04a63; --highlight: #f08a8f; }
+.cast[data-kind="king"] { --accent: #6a4a9c; }
+.cast[data-kind="wow"] { --accent: #a5643a; --muted: #8a6347; }
+.cast[data-kind="fire"] { --accent: #b5533c; --highlight: #f5a742; }
+.cast[data-kind="cry"] { --accent: #3f7fb0; --highlight: #9fcbe6; }
+.cast[data-kind="worm"] { --accent: #568a3f; }
+.cast[data-kind="dragon"] { --accent: #2e7d57; }
+.cast[data-kind="quill"] { --accent: #a63d4f; }
+.cast[data-kind="ghost"] { --accent: #7466ad; --line: #d9d4ea; }
+.cast[data-kind="boom"] { --accent: #c25a35; }
+.cast[data-kind="mic"] { --accent: #35506e; }

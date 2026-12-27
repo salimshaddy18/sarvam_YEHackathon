@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { EmblemArt, inkClass } from "@/components/card/CoverArt";
+import { EmblemArt } from "@/components/card/CoverArt";
 import type { Book } from "@/lib/books";
 import type { Card } from "@/lib/card";
 import { useI18n } from "@/lib/i18n/client";
@@ -86,7 +86,7 @@ export function OpeningBook({
                   {card.made && (
                     <EmblemArt
                       emblem={card.emblem}
-                      className={`mx-auto mb-2 w-14 ${inkClass[card.ink]}`}
+                      className="mx-auto mb-2 w-14 text-accent"
                     />
                   )}
                   <span className="block text-sm text-muted">

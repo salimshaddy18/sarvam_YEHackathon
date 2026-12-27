@@ -33,6 +33,26 @@ Bottle green and brown-black ink on aged paper, like a cloth-bound classic. Use 
 - Dark is a choice people make with the lamp, the tube light at the top of every page after login. A cookie remembers it. It sets `data-theme="dark"` on `<html>`. Named colours switch by themselves, so support both.
 - Never show meaning by colour alone. Add a word or an icon.
 
+### Themes
+
+People pick a theme in their Profile. It changes the named colours of the whole app, and nothing else. The table above is Banyan, the default.
+
+| Theme | `accent` light | `accent` dark | Paper |
+|---|---|---|---|
+| Banyan | `#1F4D3A` | `#8CC5A8` | Warm cream |
+| Ocean | `#1B4D72` | `#94BBD8` | Pale blue |
+| Rose | `#8B3453` | `#DFA4B6` | Pale pink |
+| Jamun | `#52387A` | `#BCABDD` | Pale lilac |
+| Marigold | `#7F450F` | `#E3B36F` | Golden cream |
+
+- The theme and the lamp are separate. `data-palette` on `<html>` holds the theme, and `data-theme` stays `light` or `dark`. Every theme needs both versions.
+- A screen that uses only the named colours follows every theme by itself. A fixed colour code does not.
+- `danger` is the same in every theme.
+- Book spines and a reader's own book keep their own colours in every theme. The bindings a reader can choose from are in `components/card/cloth.module.css`.
+- The Battle characters have colours of their own, like any emoji, and look the same in every theme. They live in `components/battle/cast.module.css`, the only place in Battle with fixed colour codes.
+- Around the characters, Battle stays calm: one theme colour, its tints and plain paper. `highlight` is for small touches, such as a new best score or a streak, never for a large area.
+- To add a theme: its colours in `app/globals.css`, its name in `lib/theme.ts`, and its word in the four languages. Text needs a contrast of at least 4.5.
+
 ## Old paper
 
 The app should feel printed on old paper. You notice it when you look for it, never while you are reading.
@@ -120,6 +140,8 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. 
 ## Copy this into `app/globals.css`
 
 Person 2 adds this during setup. After that, everyone uses the names.
+
+This is Banyan. The other themes are in `app/globals.css`.
 
 ```css
 :root {

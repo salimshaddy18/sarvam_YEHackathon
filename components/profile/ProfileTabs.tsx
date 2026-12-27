@@ -1,10 +1,10 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/client";
 
-const tabs = ["you", "reading", "shelf", "friends"] as const;
+const tabs = ["you", "reading", "shelf", "friends", "awards", "theme"] as const;
 type Tab = (typeof tabs)[number];
 
 /**
@@ -12,10 +12,22 @@ type Tab = (typeof tabs)[number];
  * links can point at it and going back returns to it.
  */
 export function ProfileTabs(panels: Record<Tab, ReactNode>) {
-  const t = useI18n().messages.profile.tabs;
+  const { profile, battle } = useI18n().messages;
+  const names: Record<Tab, string> & { label: string } = {
+    ...profile.tabs,
+    awards: battle.awardsTitle,
+    theme: profile.theme.title,
+  };
   const wanted = useSearchParams().get("tab");
   const open = tabs.find((tab) => tab === wanted) ?? "you";
   const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
+
+  // On a phone the tabs are wider than the screen, so bring the open one in.
+  useEffect(() => {
+    const button = buttons.current[open];
+    const row = button?.parentElement;
+    if (row) row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+  }, [open]);
 
   const show = (tab: Tab) =>
     window.history.replaceState(
@@ -42,9 +54,9 @@ export function ProfileTabs(panels: Record<Tab, ReactNode>) {
     <>
       <div
         role="tablist"
-        aria-label={t.label}
+        aria-label={names.label}
         onKeyDown={onKeyDown}
-        className="mb-8 flex border-b border-line"
+        className="relative -mx-6 mb-8 flex overflow-x-auto border-b border-line px-6 [scrollbar-width:none] sm:mx-0 sm:px-0"
       >
         {tabs.map((tab) => (
           <button
@@ -59,12 +71,12 @@ export function ProfileTabs(panels: Record<Tab, ReactNode>) {
             aria-controls={`panel-${tab}`}
             tabIndex={tab === open ? 0 : -1}
             onClick={() => show(tab)}
-            className="group relative min-h-12 flex-auto cursor-pointer px-1 text-sm font-medium whitespace-nowrap text-muted aria-selected:text-accent sm:flex-none sm:px-6 sm:text-base"
+            className="group relative min-h-12 flex-none cursor-pointer px-3 text-sm -outline-offset-2 font-medium whitespace-nowrap text-muted aria-selected:text-accent sm:px-4 sm:text-base md:px-6"
           >
-            {t[tab]}
+            {names[tab]}
             <span
               aria-hidden
-              className="absolute inset-x-0 -bottom-px h-0.5 scale-x-0 bg-accent transition-transform duration-(--base) ease-glide group-aria-selected:scale-x-100"
+              className="absolute inset-x-0 bottom-0 h-0.5 scale-x-0 bg-accent transition-transform duration-(--base) ease-glide group-aria-selected:scale-x-100"
             />
           </button>
         ))}

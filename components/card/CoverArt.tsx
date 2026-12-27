@@ -77,12 +77,6 @@ const borders: Record<Frame, string[]> = {
   ],
 };
 
-export const inkClass = {
-  green: "text-accent",
-  black: "text-ink",
-  sepia: "text-muted",
-};
-
 export function EmblemArt({
   emblem,
   className = "",
