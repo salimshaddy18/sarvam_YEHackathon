@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { start, startTopic, startGuessing } from "@/app/(app)/battle/actions";
+import { start, startTelling, startTopic, startGuessing } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
 import { answerWays, roundSeconds, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
@@ -99,7 +99,7 @@ export function StartNow({
 }) {
   const t = useI18n().messages.battle;
   const [state, action, pending] = useActionState(
-    room.game === "guess" ? startGuessing : startTopic,
+    room.game === "guess" ? startGuessing : room.game === "story" ? startTelling : startTopic,
     {},
   );
   useEffect(() => {

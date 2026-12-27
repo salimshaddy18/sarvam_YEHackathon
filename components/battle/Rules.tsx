@@ -2,6 +2,7 @@
 
 import {
   Check,
+  Eye,
   Flame,
   Lightbulb,
   Lock,
@@ -10,9 +11,10 @@ import {
   Star,
   Timer,
   Users,
+  VenetianMask,
   type LucideIcon,
 } from "lucide-react";
-import { guessSeconds, partyMarks, partySeconds, type Room } from "@/lib/battle/shared";
+import { guessSeconds, partyMarks, partySeconds, storyMarks, storySeconds, storyTries, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 
@@ -44,6 +46,22 @@ export function PartyRules() {
         [Users, fill(t.rules.vote, { points: partyMarks.vote })],
         [Sparkles, fill(t.rules.ai, { points: partyMarks.ai })],
         [Star, t.rules.last],
+        [Lock, debate.rules.voice],
+      ]}
+    />
+  );
+}
+
+/** How to hide a word, and how to catch one. */
+export function StoryRules() {
+  const { story: t, debate } = useI18n().messages.battle;
+  return (
+    <RuleList
+      rules={[
+        [Timer, fill(t.rules.turn, { seconds: storySeconds })],
+        [VenetianMask, fill(t.rules.hide, { points: storyMarks.hidden })],
+        [Eye, fill(t.rules.spot, { points: storyMarks.caught, tries: storyTries })],
+        [Sparkles, fill(t.rules.ai, { points: storyMarks.ai })],
         [Lock, debate.rules.voice],
       ]}
     />

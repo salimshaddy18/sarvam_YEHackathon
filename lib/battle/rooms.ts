@@ -1,8 +1,9 @@
 import "server-only";
 import type { Language } from "../i18n/languages";
 import { getSupabase } from "../supabase/server";
-import type { Claim, PartyVerdict } from "./judge";
+import type { Claim, PartyVerdict, StoryClaim, StoryVerdict } from "./judge";
 import type { makeRounds } from "./prompts";
+import type { makeStory } from "./story";
 import { isEmote, isGame } from "./shared";
 import type {
   FriendScores,
@@ -10,6 +11,7 @@ import type {
   AnswerWay,
   Award,
   Battles,
+  Catch,
   Game,
   MyRoom,
   ReactionKind,
@@ -150,6 +152,7 @@ const serverKey = () => {
 };
 
 type Rounds = ReturnType<typeof makeRounds>;
+type Plot = ReturnType<typeof makeStory>;
 
 /** Starts Topic Battle, or starts it again. Returns null when it worked. */
 export async function startParty(code: string, rounds: Rounds): Promise<RoomError | null> {
@@ -164,18 +167,18 @@ export async function startParty(code: string, rounds: Rounds): Promise<RoomErro
   return result.data === "ok" ? null : (result.data as RoomError);
 }
 
-/** Asks for a rematch. "topic" means everyone is ready and it needs prompts. */
-export async function askRematch(
-  code: string,
-  rounds?: Rounds,
-): Promise<"ok" | "waiting" | "topic" | RoomError> {
+type RematchAnswer = "ok" | "waiting" | "topic" | "story" | RoomError;
+
+/** Asks for a rematch. The name of a game means that everyone is ready, and
+ * that it needs new prompts or a new story. */
+export async function askRematch(code: string, content?: Rounds | Plot): Promise<RematchAnswer> {
   const supabase = await getSupabase();
   const result = await supabase?.rpc("rematch", {
     p_code: code,
-    ...(rounds && { p_key: serverKey(), p_topic: rounds }),
+    ...(content && { p_key: serverKey(), p_topic: content }),
   });
   if (result?.error) console.error("rematch failed:", result.error.message);
-  return (result?.data as "ok" | "waiting" | "topic" | RoomError | null | undefined) ?? "failed";
+  return (result?.data as RematchAnswer | null | undefined) ?? "failed";
 }
 
 /** Adds to what this player said. Returns whether it counted. */
@@ -237,6 +240,75 @@ export async function saveParty(code: string, round: number, verdict: PartyVerdi
     p_verdict: verdict,
   });
   if (result?.error) console.error("save_party failed:", result.error.message);
+}
+
+/** Starts the story game, or starts it again. Returns null when it worked. */
+export async function startStory(code: string, story: Plot): Promise<RoomError | null> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("start_story", {
+    p_key: serverKey(),
+    p_code: code,
+    p_story: story,
+  });
+  if (result?.error) console.error("start_story failed:", result.error.message);
+  if (!result?.data) return "failed";
+  return result.data === "ok" ? null : (result.data as RoomError);
+}
+
+/** Adds to the story, if it is this player's turn. Returns whether it counted. */
+export async function addToStory(
+  code: string,
+  turn: number,
+  text: string,
+  typed: boolean,
+  language: Language,
+) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("say_story", {
+    p_key: serverKey(),
+    p_code: code,
+    p_turn: turn,
+    p_text: text,
+    p_typed: typed,
+    p_language: language,
+  });
+  if (result?.error) console.error("say_story failed:", result.error.message);
+  return result?.data === true;
+}
+
+/** Ends this player's turn early. Returns whether it worked. */
+export async function finishStoryTurn(code: string, turn: number) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("finish_story", { p_code: code, p_turn: turn });
+  if (result?.error) console.error("finish_story failed:", result.error.message);
+  return Boolean(result && !result.error);
+}
+
+/** "Caught you!" on one word of the story. */
+export async function catchWord(code: string, turn: number, spot: number): Promise<Catch> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("catch_story", { p_code: code, p_turn: turn, p_spot: spot });
+  if (result?.error) console.error("catch_story failed:", result.error.message);
+  return (result?.data as Catch | null | undefined) ?? "failed";
+}
+
+/** The story to review, or null if there is nothing to do right now. */
+export async function claimStory(code: string) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("claim_story", { p_key: serverKey(), p_code: code });
+  if (result?.error) console.error("claim_story failed:", result.error.message);
+  return (result?.data ?? null) as StoryClaim | null;
+}
+
+/** Saves the review. Null says the AI failed, so it can be tried again. */
+export async function saveStory(code: string, verdict: StoryVerdict | null) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("save_story", {
+    p_key: serverKey(),
+    p_code: code,
+    p_verdict: verdict,
+  });
+  if (result?.error) console.error("save_story failed:", result.error.message);
 }
 
 /** Returns whether it was sent. */

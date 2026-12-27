@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Lightbulb, MessagesSquare, Search } from "lucide-react";
+import { BookOpen, Lightbulb, MessagesSquare, Search, VenetianMask } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { host, solo } from "@/app/(app)/battle/actions";
 import { answerWays, games, type AnswerWay, type Game } from "@/lib/battle/shared";
@@ -16,6 +16,7 @@ import { useAct } from "./useAct";
 const covers = {
   scribble: Search,
   topic: MessagesSquare,
+  story: VenetianMask,
   guess: Lightbulb,
   book: BookOpen,
 };
@@ -203,7 +204,7 @@ export function Arena() {
         <div
           role="group"
           aria-label={t.arena.pickGame}
-          className="mx-auto mt-12 grid max-w-[880px] grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-8"
+          className="mx-auto mt-12 grid max-w-[1000px] grid-cols-2 gap-4 lg:grid-cols-5 lg:gap-6"
         >
           {games.map((option) => {
             const Icon = covers[option];
@@ -213,7 +214,7 @@ export function Arena() {
                 type="button"
                 aria-pressed={game === option}
                 onClick={() => setGame(option)}
-                className={`relative grid min-h-32 cursor-pointer place-items-center content-center gap-2 rounded-r-control rounded-l-[4px] px-2 py-6 lg:px-4 text-center lg:aspect-[300/380] lg:gap-6 bg-surface text-ink aria-pressed:bg-accent aria-pressed:text-on-accent ${css.cover}`}
+                className={`relative grid min-h-32 cursor-pointer last:odd:col-span-2 lg:last:odd:col-span-1 place-items-center content-center gap-2 rounded-r-control rounded-l-[4px] px-2 py-6 lg:px-4 text-center lg:aspect-[300/380] lg:gap-6 bg-surface text-ink aria-pressed:bg-accent aria-pressed:text-on-accent ${css.cover}`}
               >
                 <span aria-hidden className="absolute inset-2 rounded-[4px] border border-current opacity-30" />
                 <Icon aria-hidden strokeWidth={1.5} className="size-8 lg:size-16" />

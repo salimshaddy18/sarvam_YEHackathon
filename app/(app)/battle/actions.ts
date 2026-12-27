@@ -10,8 +10,10 @@ import {
   startGuess,
   startParty,
   startScribble,
+  startStory,
 } from "@/lib/battle/rooms";
 import { makeRounds } from "@/lib/battle/prompts";
+import { makeStory } from "@/lib/battle/story";
 import {
   inviteCookie,
   isAnswerWay,
@@ -37,13 +39,15 @@ export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
 export async function solo(_: RoomForm, form: FormData): Promise<RoomForm> {
   if (!(await requireUser()).id) return { error: "needAccount" };
   const way = form.get("way");
-  const code = await createRoom(way === "topic" ? "topic" : way === "guess" ? "guess" : "scribble");
+  const code = await createRoom(way === "topic" || way === "story" || way === "guess" ? way : "scribble");
   if (!code) return { error: "failed" };
   const error = way === "topic"
     ? await startParty(code, makeRounds())
-    : way === "guess"
-      ? await startGuess(code)
-      : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
+    : way === "story"
+      ? await startStory(code, makeStory())
+      : way === "guess"
+        ? await startGuess(code)
+        : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
   if (error) {
     await leaveRoom(code);
     return { error };
@@ -120,6 +124,14 @@ export async function startTopic(_: RoomForm, form: FormData): Promise<RoomForm>
   return error ? { error } : {};
 }
 
+/** A new opening, and a secret word for everyone. */
+export async function startTelling(_: RoomForm, form: FormData): Promise<RoomForm> {
+  await requireUser();
+  const code = toCode(form.get("code"));
+  const error = code ? await startStory(code, makeStory()) : "failed";
+  return error ? { error } : {};
+}
+
 /** Starts the same game again, once everyone who is here has asked for it. */
 export async function rematch(_: RoomForm, form: FormData): Promise<RoomForm> {
   await requireUser();
@@ -127,6 +139,7 @@ export async function rematch(_: RoomForm, form: FormData): Promise<RoomForm> {
   if (!code) return { error: "failed" };
   let answer = await askRematch(code);
   if (answer === "topic") answer = await askRematch(code, makeRounds());
+  else if (answer === "story") answer = await askRematch(code, makeStory());
   if (answer === "ok" || answer === "waiting") return {};
-  return { error: answer === "topic" ? "failed" : answer };
+  return { error: answer === "topic" || answer === "story" ? "failed" : answer };
 }

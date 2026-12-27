@@ -442,6 +442,31 @@ export type Database = {
         Args: { p_code: string; p_round: number; p_text: string };
         Returns: string;
       };
+      start_story: {
+        Args: { p_key: string; p_code: string; p_story: unknown };
+        Returns: string;
+      };
+      say_story: {
+        Args: {
+          p_key: string;
+          p_code: string;
+          p_turn: number;
+          p_text: string;
+          p_typed: boolean;
+          p_language: string;
+        };
+        Returns: boolean;
+      };
+      finish_story: { Args: { p_code: string; p_turn: number }; Returns: undefined };
+      catch_story: {
+        Args: { p_code: string; p_turn: number; p_spot: number };
+        Returns: string;
+      };
+      claim_story: { Args: { p_key: string; p_code: string }; Returns: unknown };
+      save_story: {
+        Args: { p_key: string; p_code: string; p_verdict: unknown };
+        Returns: boolean;
+      };
       start_party: {
         Args: { p_key: string; p_code: string; p_rounds: unknown };
         Returns: string;

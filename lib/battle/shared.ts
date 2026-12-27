@@ -3,7 +3,7 @@ import type { Language } from "../i18n/languages";
 // Safe to use in the browser. lib/battle/rooms.ts talks to the database.
 
 /** "scribble" is Book Hunt. Only its name on screen changed. */
-export const games = ["scribble", "topic", "guess", "book"] as const;
+export const games = ["scribble", "topic", "story", "guess", "book"] as const;
 export type Game = (typeof games)[number];
 export const isGame = (value: unknown): value is Game =>
   games.some((game) => game === value);
@@ -241,6 +241,59 @@ export type Party = {
   titles: Record<string, PartyTitle> | null;
 };
 
+type Texts = Record<Language, string>;
+/** Words that only this room's languages have. English is always there. */
+type SomeTexts = Partial<Texts>;
+
+export const storySeconds = 20;
+/** Points in the story game. private.story_points() adds them up. */
+export const storyMarks = { hidden: 20, caught: 10, ai: 10 } as const;
+export const storyTries = 2;
+
+/** The story game. Times are the server's clock, in milliseconds. */
+export type Story = {
+  /** Counted from 1. `turns` has the id of who speaks in each one. */
+  turn: number;
+  turns: string[];
+  /** "hear" is for reading what was just said, "guess" is the last chance to
+   * catch someone, and "judge" waits for the AI. */
+  phase: "ready" | "turn" | "settle" | "hear" | "twist" | "guess" | "judge" | "reveal";
+  changesAt: number;
+  /** The story is over, and someone's screen has to ask for the review. */
+  ready: boolean;
+  opening: Texts;
+  /** Comes after this turn. Null until then. */
+  twistAfter: number;
+  twist: Texts | null;
+  /** Your own secret word, and whether you have used it. Alone, there is a new
+   * one every turn. Null if you are only watching. */
+  word: Texts | null;
+  used: boolean;
+  /** Wrong guesses you may still make. */
+  tries: number;
+  /** What everyone has said. Its words are split at the spaces. */
+  parts: { turn: number; by: string; text: string }[];
+  /** Every right catch, and your own wrong ones. */
+  catches: { by: string; turn: number; spot: number; right: boolean }[];
+  /** Where the secret words are. Empty until the reveal, like the results. */
+  spots: { turn: number; spot: number }[];
+  /** The most points first. */
+  results: {
+    by: string;
+    words: Texts[];
+    used: number;
+    caughtBy: string | null;
+    sneak: number;
+    catches: number;
+    ai: number;
+    total: number;
+  }[];
+  title: SomeTexts | null;
+  review: SomeTexts | null;
+};
+/** What a tap on "Caught you!" came to. */
+export type Catch = "right" | "wrong" | "again" | "late" | "failed";
+
 export type Message = {
   id: number;
   text: string;
@@ -277,6 +330,8 @@ export type Room = {
   round: Round | null;
   /** Null unless this is a Topic Battle that has started. */
   party?: Party | null;
+  /** Null unless this is a story that has started. */
+  story?: Story | null;
   /** Null unless Guess the Book is being played. */
   guess?: Guess | null;
   /** The English names of the game's authors. Empty until it is over. */
@@ -309,6 +364,7 @@ export type Battles = {
   topic: number | null;
   /** Missing until the database file for it has run. */
   guess?: number | null;
+  story?: number | null;
   friends: { username: string; name: string; mine: number; theirs: number }[];
 };
 
@@ -327,7 +383,7 @@ export type PastGame = {
 };
 
 /** The best scores since Monday, of you and your friends. */
-export const ways = ["pick", "type", "topic", "guess"] as const;
+export const ways = ["pick", "type", "topic", "story", "guess"] as const;
 export type FriendScores = {
   friends: number;
   scores: (Pick<Player, "username" | "name" | "me" | "score"> & {

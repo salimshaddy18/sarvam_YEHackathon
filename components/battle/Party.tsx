@@ -1,8 +1,7 @@
 "use client";
 
-import { Check, Mic, Sparkles, Users } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Check, Sparkles, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   partySeconds,
   playerName,
@@ -16,10 +15,9 @@ import { Avatar } from "./Avatar";
 import { EmoteArt, Scraps } from "./Emote";
 import css from "./fun.module.css";
 import { prepare, useHost } from "./host";
-import { Listening } from "./Listening";
 import { CountUp, signedPoints } from "./Points";
-import { record } from "./recorder";
 import { chirp, isMuted, play } from "./sound";
+import { Answer, PickWay, useJudge, useTalk, type Talking } from "./Talking";
 import { TimeBar, useTimeLeft } from "./TimeBar";
 
 /** Finds a player's name and seat. Null for someone who left. */
@@ -52,22 +50,18 @@ export function Party({
   const { number, of, kind, phase, changesAt, ready } = party;
   const left = useTimeLeft(changesAt, offset);
   const me = room.players.find((player) => player.me)?.id ?? "";
-  const mic = useTalk({ code, party, offset, left, refresh, me });
+  const mic = useTalk({
+    code,
+    number,
+    phase: phase === "talk" || phase === "settle" ? phase : null,
+    done: party.done.includes(me),
+    changesAt,
+    offset,
+    left,
+    refresh,
+  });
 
-  // Every screen asks for the points. The server lets one through.
-  const [asked, setAsked] = useState(0);
-  useEffect(() => {
-    if (!ready) return;
-    let timer: ReturnType<typeof setTimeout>;
-    fetch(`/battle/${code}/judge`, { method: "POST" })
-      .catch(() => {})
-      .finally(() => {
-        refresh();
-        // If the AI failed, this asks again.
-        timer = setTimeout(() => setAsked((times) => times + 1), 1500);
-      });
-    return () => clearTimeout(timer);
-  }, [ready, code, refresh, asked]);
+  useJudge(code, ready, refresh);
 
   return (
     <>
@@ -108,117 +102,6 @@ export function Party({
   );
 }
 
-type Talking = ReturnType<typeof useTalk>;
-
-/** The microphone or the keyboard, and sending what they said. */
-function useTalk({
-  code,
-  party,
-  offset,
-  left,
-  refresh,
-  me,
-}: {
-  code: string;
-  party: State;
-  offset: number;
-  left: number | null;
-  refresh: () => void;
-  me: string;
-}) {
-  const { number, phase, changesAt } = party;
-  const [way, setWay] = useState<"talk" | "type" | null>(null);
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const [problem, setProblem] = useState<"allowMic" | "notHeard" | null>(null);
-  /** The last round this player ended here, before the server knows. */
-  const [closed, setClosed] = useState(0);
-  const typed = useRef<HTMLTextAreaElement>(null);
-  const stop = useRef<(() => Promise<void>) | null>(null);
-  const finished = closed >= number || party.done.includes(me);
-  const open = phase === "talk" && !finished && left !== 0;
-
-  // Leaving the game turns the microphone off.
-  useEffect(
-    () => () => stream?.getTracks().forEach((track) => track.stop()),
-    [stream],
-  );
-
-  const turnOn = async () => {
-    setProblem(null);
-    try {
-      setStream(stream ?? (await navigator.mediaDevices.getUserMedia({ audio: true })));
-      setWay("talk");
-    } catch {
-      setProblem("allowMic");
-    }
-  };
-
-  const post = useCallback(
-    async (what: "audio" | "text", value: Blob | string) => {
-      const body = new FormData();
-      body.set("round", String(number));
-      body.set(what, value);
-      const ok = await fetch(`/battle/${code}/speak`, { method: "POST", body }).then(
-        (response) => response.ok,
-        () => false,
-      );
-      setProblem(ok ? null : "notHeard");
-      refresh();
-      return ok;
-    },
-    [code, number, refresh],
-  );
-
-  const recording = open && way === "talk" && stream !== null;
-  useEffect(() => {
-    if (!recording || !stream) return;
-    const end = record(stream, async (audio) => void (await post("audio", audio)));
-    stop.current = end;
-    return () => void end();
-  }, [recording, stream, post]);
-
-  const sendTyped = useCallback(async () => {
-    const text = typed.current?.value.trim();
-    return text ? post("text", text) : true;
-  }, [post]);
-
-  // Whatever is typed when the time runs out still counts, once.
-  const typing = open && way === "type";
-  const late = useRef<{ number: number; sent: Promise<boolean> } | null>(null);
-  useEffect(() => {
-    if (!typing || late.current?.number === number) return;
-    const timer = setTimeout(
-      () => (late.current = { number, sent: sendTyped() }),
-      Math.max(0, changesAt - Date.now() - offset - 150),
-    );
-    return () => clearTimeout(timer);
-  }, [typing, sendTyped, changesAt, offset, number]);
-
-  const sayDone = useCallback(async () => {
-    await fetch(`/battle/${code}/done`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ round: number }),
-    }).catch(() => {});
-    refresh();
-  }, [code, number, refresh]);
-
-  // Once the last words are in, nobody has to wait for more.
-  const settling = phase === "settle";
-  useEffect(() => {
-    if (settling) Promise.all([stop.current?.(), late.current?.sent]).then(sayDone);
-  }, [settling, sayDone]);
-
-  const finish = async () => {
-    if (way === "type" && !(await sendTyped())) return;
-    setClosed(number);
-    if (way === "talk") await stop.current?.();
-    await sayDone();
-  };
-
-  return { way, stream, problem, typed, finished, turnOn, type: () => setWay("type"), finish };
-}
-
 /** Your prompt, and twenty seconds to answer it. */
 function Talk({
   room,
@@ -235,21 +118,9 @@ function Talk({
   const { battle } = messages;
   const t = battle.party;
   const { kind, phase, number, topic, mine } = party;
-  const { way, stream, problem, typed, finished, turnOn, type, finish } = mic;
+  const { way, problem, finished } = mic;
   const seconds = left === null ? "" : Math.ceil(left / 1000);
   const waiting = phase === "settle" || finished;
-
-  const pickWay = (
-    <div className="mt-6 grid gap-2 sm:grid-cols-2">
-      <Button type="button" onClick={turnOn} className="gap-2">
-        <Mic aria-hidden size={20} strokeWidth={1.5} />
-        {battle.debate.useMic}
-      </Button>
-      <Button type="button" variant="quiet" onClick={type}>
-        {battle.debate.typeInstead}
-      </Button>
-    </div>
-  );
 
   return (
     <>
@@ -283,37 +154,14 @@ function Talk({
               seconds: partySeconds,
             })}
           </p>
-          {!way && pickWay}
+          {!way && <PickWay mic={mic} />}
         </>
       )}
 
       {phase === "talk" && !waiting && (
         <>
           <TimeBar left={left} seconds={partySeconds} />
-          {!way ? (
-            pickWay
-          ) : (
-            <>
-              {way === "talk" ? (
-                stream && <Listening stream={stream}>{t.listening}</Listening>
-              ) : (
-                <textarea
-                  key={number}
-                  ref={typed}
-                  aria-label={t.yourAnswer}
-                  placeholder={t.yourAnswer}
-                  autoFocus
-                  readOnly={left === 0}
-                  maxLength={600}
-                  rows={3}
-                  className="mt-4 w-full rounded-control border border-muted bg-surface px-4 py-3 text-ink"
-                />
-              )}
-              <Button type="button" onClick={finish} disabled={left === 0} className="mt-4 w-full">
-                {battle.debate.finish}
-              </Button>
-            </>
-          )}
+          <Answer mic={mic} number={number} left={left} label={t.yourAnswer} />
         </>
       )}
 

@@ -113,6 +113,17 @@ const backs: Record<Game, (words: Words) => React.ReactNode> = {
       <Shout x={306} y={51} className="fill-on-accent">{no}</Shout>
     </>
   ),
+  // A page full of lines, with one word that does not belong
+  story: () => (
+    <>
+      <path className={wood} d="M108 20H312V34H108ZM108 238H312V252H108Z" />
+      <path className="fill-surface" d="M118 34H302V238H118Z" />
+      <path strokeWidth={5} opacity={0.35} d="M138 62H282M138 86H252M138 158H282M138 182H230M138 206H270" />
+      <path className="fill-highlight" d="M160 104H262V140H160Z" transform="rotate(-4 211 122)" />
+      <path strokeWidth={5} d="M174 124Q182 112 190 124T206 124 222 124 238 124 250 120" />
+      <path strokeWidth={5} opacity={0.35} d="M138 122H150M272 122H284" />
+    </>
+  ),
   // A wrapped parcel nobody has opened
   guess: () => (
     <>
@@ -146,6 +157,14 @@ const fronts: Record<Game, React.ReactNode> = {
       <Figure kind="mug" x={26} y={92} size={142} />
       <Mirror x={394}>
         <Figure kind="clock" x={0} y={92} size={142} />
+      </Mirror>
+    </>
+  ),
+  story: (
+    <>
+      <Figure kind="paper" x={8} y={112} size={132} />
+      <Mirror x={412}>
+        <Figure kind="lamp" x={0} y={104} size={136} />
       </Mirror>
     </>
   ),

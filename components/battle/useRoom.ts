@@ -42,7 +42,7 @@ export function useRoom(first: Room) {
         setNow({ room: next, offset: next.now - Date.now() });
         setLost(false);
         // Ask right when the next round starts, so nobody sees it late.
-        const game = next.status === "playing" && (next.round ?? next.party ?? next.guess);
+        const game = next.status === "playing" && (next.round ?? next.party ?? next.story ?? next.guess);
         if (game)
           wait = Math.min(
             1000,

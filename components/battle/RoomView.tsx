@@ -18,11 +18,12 @@ import { PlayerList } from "./PlayerList";
 import { EmoteButton, useStickers } from "./Reactions";
 import { ReadNext, type Shelved } from "./ReadNext";
 import { Rematch } from "./Rematch";
-import { GuessRules, PartyRules, Rules } from "./Rules";
+import { GuessRules, PartyRules, Rules, StoryRules } from "./Rules";
 import { Scribble } from "./Scribble";
 import { ShareResult } from "./ShareResult";
 import { SoundButton } from "./SoundButton";
 import { StartForm, StartNow } from "./StartForm";
+import { Telling, WholeStory } from "./Telling";
 import { Unlocks } from "./Unlocks";
 import { useRoom } from "./useRoom";
 import { Versus } from "./Versus";
@@ -103,6 +104,13 @@ export function RoomView({
             offset={offset}
             refresh={refresh}
           />
+        ) : playing && room.story ? (
+          <Telling
+            room={room}
+            story={room.story}
+            offset={offset}
+            refresh={refresh}
+          />
         ) : playing && room.guess ? (
           <Guessing
             room={room}
@@ -137,6 +145,7 @@ export function RoomView({
             {!alone && <Chat room={room} refresh={refresh} send={send} hush={hush} awards={awards} />}
             {finished && top > 0 && <ShareResult room={room} />}
             {room.status === "finished" && <Moments room={room} />}
+            {room.status === "finished" && <WholeStory room={room} />}
             {room.status === "finished" && (
               <ReadNext library={library} authors={room.authors} />
             )}
@@ -153,6 +162,7 @@ export function RoomView({
           <Rules typing={room.typing} voice={room.voice} />
         )}
         {room.game === "topic" && room.status === "waiting" && <PartyRules />}
+        {room.game === "story" && room.status === "waiting" && <StoryRules />}
         {room.game === "guess" && room.status === "waiting" && <GuessRules />}
         <Leave code={room.code} />
       </div>

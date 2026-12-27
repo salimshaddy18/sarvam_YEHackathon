@@ -2,7 +2,7 @@ import Link from "next/link";
 import { buttonStyle } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getMyAwards, getMyBattles } from "@/lib/battle/rooms";
-import { playerName } from "@/lib/battle/shared";
+import { playerName, ways } from "@/lib/battle/shared";
 import { fill } from "@/lib/i18n/languages";
 import { getMessages } from "@/lib/i18n/server";
 import type { User } from "@/lib/session";
@@ -38,7 +38,7 @@ export async function Scores({ user, away = false }: { user: User; /** Shown out
         {t.errors.failed}
       </p>
     );
-  if (record.pick === null && record.type === null && record.topic == null && record.guess == null)
+  if (record.pick === null && record.type === null && record.topic == null && record.guess == null && record.story == null)
     return (
       <EmptyState kind="clock" text={profile.noGames}>
         {away && (
@@ -52,10 +52,10 @@ export async function Scores({ user, away = false }: { user: User; /** Shown out
   return (
     <>
       <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {(["pick", "type", "topic", "guess"] as const).map((way) => (
+        {ways.map((way) => (
           <div key={way}>
             <dt className="text-sm text-muted">
-              {way === "topic" || way === "guess" ? t.games[way].name : way === "type" ? t.naming : t.pick}
+              {way === "type" ? t.naming : way === "pick" ? t.pick : t.games[way].name}
             </dt>
             <dd className="font-serif text-title font-medium text-accent tabular-nums">
               {record[way] ?? "–"}
