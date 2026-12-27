@@ -225,6 +225,7 @@ export const en = {
     endText: "That was the last page of {title}.",
     findNext: "Find your next book",
     failed: "The next pages did not load. Check your connection and try again.",
+    more: "More",
     summary: "Chapter summary",
     thisChapter: "This chapter",
     chapterBefore: "The one before",

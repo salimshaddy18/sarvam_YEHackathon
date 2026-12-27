@@ -226,6 +226,7 @@ export const mr: Messages = {
     endText: "हे {title} चं शेवटचं पान होतं.",
     findNext: "पुढचं पुस्तक निवडा",
     failed: "पुढची पानं उघडली नाहीत. इंटरनेट तपासून पुन्हा प्रयत्न करा.",
+    more: "आणखी पर्याय",
     summary: "प्रकरणाचा सारांश",
     thisChapter: "हे प्रकरण",
     chapterBefore: "मागचं प्रकरण",

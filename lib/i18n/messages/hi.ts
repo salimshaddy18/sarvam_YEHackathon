@@ -226,6 +226,7 @@ export const hi: Messages = {
     endText: "यह {title} का आख़िरी पन्ना था।",
     findNext: "अगली किताब चुनें",
     failed: "अगले पन्ने नहीं खुले। इंटरनेट देखकर फिर कोशिश कीजिए।",
+    more: "और विकल्प",
     summary: "अध्याय का सार",
     thisChapter: "यह अध्याय",
     chapterBefore: "पिछला अध्याय",
