@@ -547,6 +547,13 @@ export const en = {
     failed: "That did not work. Please try again.",
   },
   habit: {
+    weave: "Each day you read weaves a row in the colour of its book. Read longer, and the row grows wider.",
+    bookmark: "Your bookmark for {month}",
+    companion: "You spent the most time with",
+    longestDay: "Your longest day",
+    save: "Save my bookmark",
+    saveHint: "Print it, and use it in a real book.",
+    saveFailed: "The bookmark could not be saved. Try again.",
     week: "Your week",
     days: "Reading days",
     run: "{days} in a row",

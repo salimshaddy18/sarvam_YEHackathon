@@ -19,20 +19,19 @@ export async function getReadingDays(user: User): Promise<ReadingDay[] | null> {
     .limit(1000)) ?? { data: null };
   if (!data) return null;
 
-  const days = new Map<string, { seconds: number; books: string[] }>();
+  const days = new Map<string, { seconds: number[]; books: string[] }>();
   for (const { day, book, seconds } of data) {
-    const known = days.get(day) ?? { seconds: 0, books: [] };
-    known.seconds += seconds;
+    const known = days.get(day) ?? { seconds: [], books: [] };
+    known.seconds.push(seconds);
     known.books.push(book);
     days.set(day, known);
   }
-  return [...days]
-    .filter(([, { seconds }]) => seconds >= leastSeconds)
-    .map(([day, { seconds, books }]) => ({
-      day,
-      minutes: Math.floor(seconds / 60),
-      books,
-    }));
+  return [...days].flatMap(([day, { seconds, books }]) => {
+    const total = seconds.reduce((sum, each) => sum + each, 0);
+    return total < leastSeconds
+      ? []
+      : [{ day, minutes: Math.floor(total / 60), books, seconds }];
+  });
 }
 
 /** Adds to today. Returns whether it was saved. */

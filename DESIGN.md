@@ -68,6 +68,7 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | Book covers | None. A scan of a real early edition, in its true proportions. Never add our own text to it |
 
 - Reading days are shown as covers, not flames or badges. In the Library, the last seven stand on a small shelf. In Profile, a month is a page of covers. A missed day is simply empty: never red, and never a telling-off.
+- The month also weaves a bookmark (`components/habit/Bookmark.tsx`): a row in the colour of each day's book, wider for longer reading. A missed day is a thin plain row. Its threads are in `lib/books/threads.ts` and look the same in every theme, like book spines. A new book gets its two colours there.
 - Use only these two classes. Do not add paper photos, torn edges, burns, stains, curled corners or fake leather. They look like a costume, not a good book.
 - Small print details are welcome: a thin double line under a chapter title, a large first letter at the start of a chapter, and page numbers at the bottom: centred on a single page, in the outer corners of an open book.
 - The texture never moves by itself. When a page turns, it moves with the page.

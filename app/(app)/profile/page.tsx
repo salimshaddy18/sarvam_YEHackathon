@@ -55,9 +55,9 @@ export default async function ProfilePage() {
           reading={
             <>
               {days && (
-                <Section id="reading-days" title={messages.habit.days}>
+                <section aria-labelledby="reading-days" className="py-8">
                   <MonthPage days={days} today={today()} books={books} />
-                </Section>
+                </section>
               )}
               <ReadingRows user={user} progress={progress} />
             </>
