@@ -1254,6 +1254,79 @@
   78% { transform: translateY(-10px) rotate(8deg); }
   100% { opacity: 1; transform: none; }
 }
+/* The crew (crew.tsx) shares one short story: hop, act, blink. */
+:is(.live, .tile:hover, .tile:focus-visible) {
+  .crew-body { animation: crew-body 2600ms ease-in-out both; }
+  .crew-eyes { animation: crew-eyes 2600ms linear both; }
+  .crew-wave { animation: crew-wave 2600ms ease-in-out both; }
+  .crew-punch { animation: crew-punch 2600ms ease-in-out both; }
+  .crew-puff { animation: crew-puff 2600ms ease-out both; }
+  .crew-glow { animation: crew-glow 2600ms ease-in-out both; }
+  .crew-tick { animation: crew-tick 2600ms ease-in-out both; }
+  .crew-drift { animation: crew-drift 2600ms ease-in-out both; }
+  .crew-tap { animation: crew-tap 2600ms ease-in-out both; }
+  .crew-tear { animation: crew-tear 2600ms ease-in both; }
+  .crew-puff-late { animation: crew-puff 2600ms ease-out 300ms both; }
+  .crew-ring { animation: crew-ring 130ms linear 300ms 12 alternate; }
+}
+@keyframes crew-body {
+  0%, 100% { transform: none; }
+  8% { transform: scale(1.06, 0.9); }
+  18% { transform: translateY(-9px) scale(0.95, 1.07) rotate(-3deg); }
+  28% { transform: scale(1.06, 0.92); }
+  38% { transform: translateY(-4px) rotate(3deg); }
+  48% { transform: scale(1.02, 0.97); }
+  60% { transform: rotate(-2deg); }
+  74% { transform: rotate(1.5deg); }
+}
+@keyframes crew-eyes {
+  0%, 48%, 54%, 80%, 86%, 100% { transform: none; }
+  51%, 83% { transform: scaleY(0.1); }
+}
+@keyframes crew-wave {
+  0%, 12%, 100% { transform: none; }
+  26%, 46%, 66% { transform: rotate(16deg); }
+  36%, 56%, 76% { transform: rotate(-14deg); }
+}
+@keyframes crew-punch {
+  0%, 16%, 40%, 64%, 100% { transform: none; }
+  28%, 52% { transform: translate(-6px, -8px); }
+}
+@keyframes crew-puff {
+  0% { opacity: 0; transform: translateY(10px) scale(0.4); }
+  25% { opacity: 1; transform: translateY(-3px) scale(1.15); }
+  50% { opacity: 0.5; transform: translateY(-6px) scale(0.9); }
+  75%, 100% { opacity: 1; transform: none; }
+}
+@keyframes crew-glow {
+  0%, 14%, 24% { opacity: 0; }
+  18%, 30%, 100% { opacity: 0.3; }
+}
+@keyframes crew-ring {
+  from { transform: rotate(-6deg); }
+  to { transform: none; }
+}
+@keyframes crew-tick {
+  0%, 30%, 60%, 100% { transform: none; }
+  15%, 45% { transform: rotate(10deg); }
+  22%, 52% { transform: rotate(-10deg); }
+}
+@keyframes crew-drift {
+  0%, 100% { transform: none; }
+  50% { transform: translateX(4px); }
+}
+@keyframes crew-tap {
+  0%, 30%, 44%, 58%, 100% { transform: none; }
+  37%, 51% { transform: translateY(-3px); }
+}
+@keyframes crew-tear {
+  0%, 20% { opacity: 0; transform: scale(0.3); }
+  40% { opacity: 1; transform: none; }
+  62% { opacity: 0; transform: translateY(24px); }
+  63%, 78% { opacity: 0; transform: scale(0.3); }
+  100% { opacity: 1; transform: none; }
+}
+
 .fall {
   animation: fall var(--time) linear var(--wait) both;
 }
@@ -1263,9 +1336,64 @@
   100% { opacity: 0; transform: translate(var(--x), 105vh) rotate(var(--turn)); }
 }
 
+/* ---- An achievement unlocks ---- */
+.notice {
+  --from: translateY(-140%);
+  animation: notice 8s var(--glide) both;
+}
+@keyframes notice {
+  0% { opacity: 0; transform: var(--from); }
+  6%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: var(--from); }
+}
+@media (min-width: 1280px) {
+  .notice {
+    --from: translateX(120%);
+  }
+}
+/* It stays for as long as someone is on it. */
+.notice[data-open]:hover,
+.notice[data-open]:focus-within {
+  animation-play-state: paused;
+}
+.rattle {
+  animation: rattle 1000ms linear both;
+}
+@keyframes rattle {
+  0%, 12%, 28%, 36%, 52%, 60% { transform: none; }
+  16%, 40%, 64%, 76%, 88% { transform: translateX(-4px) rotate(-7deg); }
+  22%, 46%, 70%, 82%, 94% { transform: translateX(4px) rotate(7deg); }
+  100% { transform: scale(0.8); }
+}
+.free {
+  animation: free 520ms cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+@keyframes free {
+  0% { opacity: 0; transform: scale(0.3); }
+  40% { opacity: 1; }
+  100% { transform: none; }
+}
+.ring {
+  animation: ring 700ms var(--glide) both;
+}
+@keyframes ring {
+  0% { opacity: 1; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+.shine {
+  animation: shine 900ms var(--glide) 120ms both;
+}
+@keyframes shine {
+  0% { opacity: 0.9; transform: translateX(-120%) skewX(-20deg); }
+  100% { opacity: 0; transform: translateX(340%) skewX(-20deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pop {
     animation: fade 2800ms linear both !important;
+  }
+  .notice {
+    animation: fade 8s linear both !important;
   }
   .scrap,
   .fall {

@@ -1,9 +1,10 @@
 "use client";
 
-import { Lock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   isEmote,
+  isLegend,
   isReaction,
   emotes,
   phrases,
@@ -18,112 +19,132 @@ import {
 import { useI18n } from "@/lib/i18n/client";
 import { Avatar } from "./Avatar";
 import daylight from "./daylight.module.css";
-import { EmoteArt, Lettering } from "./Emote";
+import { EmoteArt, Lettering, Scraps } from "./Emote";
 import css from "./fun.module.css";
 import { chirp } from "./sound";
 
 export type SendSticker = (kind: Sticker) => void;
+/** Whether this player turned emotes off, to see and to send, and a way to switch it. */
+export type Hush = { on: boolean; toggle: () => void };
 
-/** The cast, ready to send. `all` also shows what is still locked. */
-export function EmoteTray({
+/** One button for every emote and phrase. Tap one, and everybody sees it. */
+export function EmoteButton({
   send,
+  hush,
   awards,
-  guest = false,
-  all = false,
+  playing = false,
 }: {
   send: SendSticker;
+  hush: Hush;
   awards: Award[];
-  /** Tells guests to make an account instead of how to win one. */
-  guest?: boolean;
-  all?: boolean;
+  /** During a game it sits across from the sound button, clear of the books. */
+  playing?: boolean;
 }) {
   const t = useI18n().messages.battle;
-  const [hint, setHint] = useState("");
-  const shut = awards.filter(({ have, need }) => have < need);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   // The special ones first: they were earned, so they should be seen.
-  const open: Emote[] = [
-    ...awards.filter((award) => !shut.includes(award)).map((award) => award.emote),
+  const cast: Emote[] = [
+    ...awards.filter(({ have, need }) => have >= need).map(({ emote }) => emote),
     ...emotes,
   ];
-  return (
-    <>
-      <div
-        role="group"
-        aria-label={t.react}
-        className={
-          all
-            ? "grid grid-cols-6 justify-items-center gap-1"
-            : "flex snap-x overflow-x-auto [scrollbar-width:none]"
-        }
-      >
-        {open.map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            aria-label={t.reactions[kind]}
-            onClick={() => {
-              setHint("");
-              send(kind);
-            }}
-            className={`grid size-12 shrink-0 cursor-pointer snap-start place-items-center transition-transform duration-(--fast) ease-glide active:scale-90 ${all ? "" : "mx-auto"} ${css.tile}`}
-          >
-            <EmoteArt kind={kind} className="size-10" />
-          </button>
-        ))}
-        {all &&
-          shut.map(({ emote }) => (
-            <button
-              key={emote}
-              type="button"
-              aria-label={`${t.reactions[emote]}. ${t.locked}`}
-              onClick={() =>
-                setHint(
-                  guest
-                    ? t.awardsGuest
-                    : `${t.awards[emote].name}: ${t.awards[emote].how}`,
-                )
-              }
-              className="relative grid size-12 cursor-pointer place-items-center"
-            >
-              <EmoteArt kind={emote} className="size-10 opacity-40 grayscale" />
-              <span className="absolute right-0 bottom-0 grid size-5 place-items-center rounded-full border border-line bg-surface text-muted">
-                <Lock aria-hidden size={12} strokeWidth={1.5} />
-              </span>
-            </button>
-          ))}
-      </div>
-      {all && (
-        <p role="status" className="text-center text-sm text-muted">
-          {hint}
-        </p>
-      )}
-    </>
-  );
-}
 
-/** Things people say all the time. Each player reads them in their language. */
-export function PhraseRow({
-  send,
-  all = false,
-}: {
-  send: SendSticker;
-  all?: boolean;
-}) {
-  const t = useI18n().messages.battle;
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  const HushIcon = hush.on ? Eye : EyeOff;
+
+  const pick = (kind: Sticker) => {
+    setOpen(false);
+    button.current?.focus({ preventScroll: true });
+    send(kind);
+  };
+
   return (
     <div
-      className={`mt-2 flex gap-2 ${all ? "-mx-3 overflow-x-auto px-3 [scrollbar-width:none]" : "flex-wrap justify-center"}`}
+      ref={box}
+      className={
+        playing ? "sticky top-2 z-20 h-0" : "relative z-20 shrink-0"
+      }
     >
-      {(all ? quickPhrases : phrases).map((kind) => (
-        <button
-          key={kind}
-          type="button"
-          onClick={() => send(kind)}
-          className="min-h-11 shrink-0 cursor-pointer rounded-full border border-line bg-surface px-4 text-sm font-medium transition-transform duration-(--fast) ease-glide hover:-rotate-2 hover:border-muted active:scale-90"
+      <button
+        ref={button}
+        type="button"
+        aria-label={t.react}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={`relative grid size-12 cursor-pointer place-items-center rounded-full border border-line bg-surface transition-transform duration-(--fast) ease-glide active:scale-90 ${playing ? "-translate-y-3" : ""}`}
+      >
+        <EmoteArt kind="laugh" className="size-9" />
+        {hush.on && (
+          <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-accent text-on-accent">
+            <EyeOff role="img" aria-label={t.emotesOff} size={16} strokeWidth={1.5} />
+          </span>
+        )}
+      </button>
+      {open && (
+        <div
+          role="group"
+          aria-label={t.react}
+          className={`rise absolute left-0 w-80 max-w-[calc(100vw-3rem)] rounded-sheet border border-line bg-surface p-3 shadow-float ${playing ? "top-12" : "bottom-full mb-2"}`}
         >
-          {t.reactions[kind]}
-        </button>
-      ))}
+          {hush.on ? (
+            <p className="px-3 pt-1 text-center text-sm text-balance">{t.emotesOff}</p>
+          ) : (
+            <>
+              <div className="grid grid-cols-6 justify-items-center">
+                {cast.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    aria-label={t.reactions[kind]}
+                    onClick={() => pick(kind)}
+                    className={`grid size-12 cursor-pointer place-items-center transition-transform duration-(--fast) ease-glide active:scale-90 ${css.tile} legend-tile`}
+                  >
+                    <EmoteArt kind={kind} className="size-11" />
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2 flex flex-wrap justify-center gap-2">
+                {(playing ? phrases : quickPhrases).map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() => pick(kind)}
+                    className="min-h-11 cursor-pointer rounded-full border border-line px-3 text-sm font-medium transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-90"
+                  >
+                    {t.reactions[kind]}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={hush.toggle}
+            className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 border-t border-line pt-2 text-sm font-medium text-muted transition-colors duration-(--fast) hover:text-ink"
+          >
+            <HushIcon aria-hidden size={20} strokeWidth={1.5} className="shrink-0" />
+            {hush.on ? t.turnOnEmotes : t.turnOffEmotes}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -192,12 +213,13 @@ function Pop({
     <div
       className={`absolute flex max-w-60 flex-col ${mine ? "items-end" : "items-start"} ${spots[mine ? "mine" : "theirs"][lane % 2]} ${css.pop} ${kind ? "" : css.long}`}
     >
+      {isLegend(kind) && <Scraps count={20} far={110} />}
       {kind ? (
         <StickerView
           kind={kind}
           live
           // These two reach out to the side, so they face into the screen.
-          className={`size-24 lg:size-36 ${mine && (kind === "dragon" || kind === "quill") ? "-scale-x-100" : ""}`}
+          className={`${isLegend(kind) ? "m-3 size-28 lg:m-10 lg:size-52" : "size-24 lg:size-36"} ${mine && (kind === "dragon" || kind === "quill") ? "-scale-x-100" : ""}`}
         />
       ) : (
         <span className="line-clamp-4 rounded-sheet rounded-bl-[2px] border-2 border-ink bg-surface px-4 py-2 font-medium break-words shadow-float">
@@ -213,8 +235,8 @@ function Pop({
 }
 
 /**
- * Sends stickers and shows everyone's. During a game they fly past. Before and
- * after one they also stay in the chat, so nobody misses them.
+ * Sends stickers and shows everyone's. They fly past and are gone. The phrases
+ * that only exist outside a game go through the chat.
  */
 export function useStickers(room: Room, refresh: () => void) {
   const { battle: t, auth } = useI18n().messages;
@@ -222,23 +244,33 @@ export function useStickers(room: Room, refresh: () => void) {
   const [failed, setFailed] = useState(false);
   // Messages from before you came in do not pop up again.
   const [seen] = useState(room.messages.at(-1)?.id ?? 0);
-  const playing = room.status === "playing";
+  // Turning them off lasts as long as this room. Ones that came meanwhile stay hidden.
+  const [hidden, setHidden] = useState(false);
+  const [missed, setMissed] = useState({ reaction: 0, message: 0 });
+  const toggle = () => {
+    setHidden(!hidden);
+    setMissed({
+      reaction: Math.max(0, ...room.reactions.map(({ id }) => id)),
+      message: room.messages.at(-1)?.id ?? 0,
+    });
+  };
 
   const send: SendSticker = async (kind) => {
+    if (hidden) return;
     chirp(kind);
     setMine((now) => [...now, { id: (now.at(-1)?.id ?? 0) + 1, kind }].slice(-1));
-    const inGame = playing && isReaction(kind);
-    const sent = await fetch(`/battle/${room.code}/${inGame ? "react" : "chat"}`, {
+    const flies = isReaction(kind);
+    const sent = await fetch(`/battle/${room.code}/${flies ? "react" : "chat"}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(inGame ? { kind } : { text: `:${kind}:` }),
+      body: JSON.stringify(flies ? { kind } : { text: `:${kind}:` }),
       signal: AbortSignal.timeout(8000),
     }).then(
       (response) => response.ok,
       () => false,
     );
     setFailed(!sent);
-    if (sent && !inGame) refresh();
+    if (sent && !flies) refresh();
   };
 
   const seatOf = (test: (player: Room["players"][number]) => boolean) =>
@@ -246,12 +278,15 @@ export function useStickers(room: Room, refresh: () => void) {
   const flying = room.reactions.flatMap(({ id, kind, by }) => {
     const seat = seatOf((player) => player.id === by);
     const player = room.players[seat];
-    return player.id === by && !player.me
+    return player.id === by && !player.me && !hidden && id > missed.reaction
       ? [{ key: `r${id}`, seat, kind: kind as Sticker | null, text: "", name: playerName(player, auth.guestName) }]
       : [];
   });
   const said = room.messages.slice(-2).flatMap((message) =>
-    message.me || message.id <= seen
+    message.me ||
+    message.id <= seen ||
+    // What they type still comes through.
+    (stickerOf(message.text) && (hidden || message.id <= missed.message))
       ? []
       : [
           {
@@ -265,7 +300,14 @@ export function useStickers(room: Room, refresh: () => void) {
   );
 
   // One at a time from each player: a new one takes the place of the last.
-  const latest = new Map([...said, ...flying].map((item) => [item.seat, item]));
+  // Words get a lane of their own, or old ones would pop up again when an emote
+  // leaves.
+  const latest = (items: typeof said) => [
+    ...new Map(items.map((item) => [item.seat, item])).values(),
+  ];
+  // With two players, your friend always has the first lane.
+  const me = seatOf((player) => player.me);
+  const laneOf = (seat: number) => (seat > me ? seat - 1 : seat);
 
   const layer = (
     <>
@@ -284,8 +326,11 @@ export function useStickers(room: Room, refresh: () => void) {
             seat={seatOf((player) => player.me)}
           />
         ))}
-        {[...latest.values()].map(({ key, ...item }) => (
-          <Pop key={key} lane={item.seat} {...item} />
+        {latest(flying).map(({ key, ...item }) => (
+          <Pop key={key} lane={laneOf(item.seat)} {...item} />
+        ))}
+        {latest(said).map(({ key, ...item }) => (
+          <Pop key={key} lane={laneOf(item.seat) + 1} {...item} />
         ))}
       </div>
       {/* The chat reads out its own messages. */}
@@ -306,5 +351,5 @@ export function useStickers(room: Room, refresh: () => void) {
       </p>
     </>
   );
-  return { send, layer };
+  return { send, layer, hush: { on: hidden, toggle } };
 }

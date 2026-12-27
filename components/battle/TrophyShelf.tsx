@@ -6,12 +6,13 @@ import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import css from "./arena.module.css";
 import { EmoteArt } from "./Emote";
-import fun from "./fun.module.css";
 import { useAct } from "./useAct";
 
 /** The special emotes on a shelf. The ones still to be won are shadows. */
 export function TrophyShelf({ awards, guest }: { awards: Award[]; guest: boolean }) {
-  const t = useI18n().messages.battle;
+  const { language, messages } = useI18n();
+  const t = messages.battle;
+  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
   const [chosen, setChosen] = useState<Special>();
   const { perform, as } = useAct();
   const award = awards.find(({ emote }) => emote === chosen);
@@ -21,7 +22,7 @@ export function TrophyShelf({ awards, guest }: { awards: Award[]; guest: boolean
       <div className="mx-auto max-w-[960px]">
         <h2 className="font-serif text-title font-medium">{t.arena.trophies}</h2>
         <p className="mt-1 text-muted">{guest ? t.awardsGuest : t.awardsAbout}</p>
-        <ul className={`mt-8 grid grid-cols-4 gap-x-2 gap-y-6 px-2 lg:grid-cols-8 ${css.shelf}`}>
+        <ul className={`mt-8 grid grid-cols-4 gap-x-2 gap-y-6 px-2 lg:grid-cols-7 ${css.shelf}`}>
           {awards.map(({ emote, have, need }) => {
             const open = have >= need;
             const seen = as(emote);
@@ -33,15 +34,15 @@ export function TrophyShelf({ awards, guest }: { awards: Award[]; guest: boolean
                   aria-label={`${t.awards[emote].name}. ${open ? t.unlocked : t.locked}`}
                   onClick={() => {
                     setChosen(emote);
-                    if (open) perform(emote, emote);
+                    perform(emote, emote);
                   }}
                   className={`mx-auto block aspect-square w-full max-w-28 cursor-pointer ${css.trophy}`}
                 >
                   <EmoteArt
-                    key={open ? seen.key : Number(chosen === emote)}
-                    live={open && seen.live}
+                    key={seen.key}
+                    live={seen.live}
                     kind={emote}
-                    className={`size-full ${open ? "" : `${css.shadow} ${chosen === emote ? fun.shake : ""}`}`}
+                    className={`size-full ${open || seen.live ? "" : css.shadow}`}
                   />
                 </button>
               </li>
@@ -55,7 +56,7 @@ export function TrophyShelf({ awards, guest }: { awards: Award[]; guest: boolean
               <p className="text-muted">
                 {award.have >= award.need ? t.arena.yours : t.awards[award.emote].how}
                 {award.have < award.need && !guest && (
-                  <span className="ml-2 whitespace-nowrap tabular-nums">({fill(t.progress, award)})</span>
+                  <span className="ml-2 whitespace-nowrap tabular-nums">({fill(t.progress, { have: number.format(award.have), need: number.format(award.need) })})</span>
                 )}
               </p>
             </>

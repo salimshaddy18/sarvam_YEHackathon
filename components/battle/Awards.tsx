@@ -18,7 +18,7 @@ function Bar({ part, className = "" }: { part: number; className?: string }) {
 
 const part = ({ have, need }: Award) => Math.min(1, have / need);
 
-/** Every achievement on a card of its own, with the emote it unlocks. */
+/** Every achievement on a card of its own. Anyone can watch the emote it unlocks. */
 export function Awards({
   awards,
   guest,
@@ -27,8 +27,10 @@ export function Awards({
   /** Guests can look, but only accounts unlock anything. */
   guest: boolean;
 }) {
-  const t = useI18n().messages.battle;
+  const { language, messages } = useI18n();
+  const t = messages.battle;
   const { perform, as } = useAct();
+  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
   const won = awards.filter((award) => part(award) === 1).length;
 
   return (
@@ -56,6 +58,7 @@ export function Awards({
           .map((award) => {
             const { emote, have, need } = award;
             const open = part(award) === 1;
+            const seen = as(emote);
             const Mark = open ? Check : Lock;
             return (
               <li
@@ -67,23 +70,24 @@ export function Awards({
                 >
                   <Mark role="img" aria-label={open ? t.unlocked : t.locked} size={16} strokeWidth={1.5} />
                 </span>
-                {open ? (
-                  <button
-                    type="button"
-                    aria-label={t.reactions[emote]}
-                    onClick={() => perform(emote, emote)}
-                    className={`size-24 cursor-pointer ${css.trophy}`}
-                  >
-                    <EmoteArt key={as(emote).key} live={as(emote).live} kind={emote} className="size-full" />
-                  </button>
-                ) : (
-                  <EmoteArt kind={emote} className="size-24 opacity-40 grayscale" />
-                )}
+                <button
+                  type="button"
+                  aria-label={t.reactions[emote]}
+                  onClick={() => perform(emote, emote)}
+                  className={`size-24 cursor-pointer ${css.trophy}`}
+                >
+                  <EmoteArt
+                    key={seen.key}
+                    live={seen.live}
+                    kind={emote}
+                    className={`size-full ${open || seen.live ? "" : "opacity-40 grayscale"}`}
+                  />
+                </button>
                 <h3 className="mt-4 font-serif text-section font-medium text-balance">{t.awards[emote].name}</h3>
                 <p className="mt-1 mb-4 text-sm text-balance text-muted">{t.awards[emote].how}</p>
                 {!open && !guest && (
                   <p className="mt-auto w-full text-sm text-muted tabular-nums">
-                    {fill(t.progress, { have, need })}
+                    {fill(t.progress, { have: number.format(have), need: number.format(need) })}
                     <Bar part={part(award)} className="mt-1" />
                   </p>
                 )}

@@ -380,6 +380,10 @@ export type Database = {
       leave_room: { Args: { p_code: string }; Returns: undefined };
       /** A Room from lib/battle/shared.ts, or null. */
       room_state: { Args: { p_code: string }; Returns: unknown };
+      rematch: {
+        Args: { p_code: string; p_key?: string; p_topic?: unknown };
+        Returns: string;
+      };
       start_scribble: {
         Args: { p_code: string; p_seconds: number; p_typing: boolean; p_voice?: boolean };
         Returns: string;
@@ -423,10 +427,13 @@ export type Database = {
       };
       /** Battles from lib/battle/shared.ts, or null. */
       my_battles: { Args: never; Returns: unknown };
+      my_history: { Args: never; Returns: unknown };
       /** FriendScores from lib/battle/shared.ts. */
       friend_scores: { Args: never; Returns: unknown };
       /** Award[] from lib/battle/shared.ts. */
       my_awards: { Args: never; Returns: unknown };
+      /** Award[] too: the legendary ones. */
+      my_legends: { Args: never; Returns: unknown };
       my_rooms: {
         Args: never;
         Returns: {

@@ -38,7 +38,7 @@ export function Winner({ room }: { room: Room }) {
         </div>
       )}
       <EmoteArt
-        kind={top === 0 ? "cry" : alone || mine ? "laugh" : "clap"}
+        kind={top === 0 ? "paper" : alone || mine ? "trophy" : "mug"}
         live
         className="mb-2 size-24 lg:size-32"
       />

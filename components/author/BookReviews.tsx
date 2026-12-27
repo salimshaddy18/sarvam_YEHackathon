@@ -6,6 +6,7 @@ import { BookSheet } from "@/components/reading/BookSheet";
 import { useShelf } from "@/components/reading/shelf";
 import { noMarks } from "@/components/reading/storage";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Sheet } from "@/components/ui/Sheet";
 import type { Review } from "@/lib/books/feedback";
 import { averageOf } from "@/lib/books/shared";
@@ -74,9 +75,9 @@ export function BookReviews({
         </p>
       ) : (
         reviews.length === 0 && (
-          <p className="mt-2 text-muted">
-            {isMyBook ? t.noReviewsShort : t.noReviews}
-          </p>
+          <div className="mt-4">
+            <EmptyState kind="mug" text={isMyBook ? t.noReviewsShort : t.noReviews} />
+          </div>
         )
       )}
       {problem && (

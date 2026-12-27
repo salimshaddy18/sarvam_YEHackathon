@@ -5,24 +5,25 @@ import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { leave } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
-import { playerName, type Award, type Room, type Special } from "@/lib/battle/shared";
+import { playerName, type Award, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Buildup } from "./Buildup";
 import { Chat } from "./Chat";
 import { CodeTiles } from "./CodeTiles";
 import { Debate } from "./Debate";
-import { EmoteArt, Scraps } from "./Emote";
+import { EmoteArt } from "./Emote";
 import { Finale } from "./Finale";
-import css from "./fun.module.css";
 import { PlayerList } from "./PlayerList";
-import { EmoteTray, PhraseRow, useStickers } from "./Reactions";
+import { EmoteButton, useStickers } from "./Reactions";
 import { ReadNext, type Shelved } from "./ReadNext";
+import { Rematch } from "./Rematch";
 import { DebateRules, Rules } from "./Rules";
 import { Scribble } from "./Scribble";
 import { ShareResult } from "./ShareResult";
 import { SoundButton } from "./SoundButton";
 import { StartForm, StartNow } from "./StartForm";
+import { Unlocks } from "./Unlocks";
 import { useRoom } from "./useRoom";
 import { Verdicts } from "./Verdicts";
 import { Versus } from "./Versus";
@@ -33,14 +34,16 @@ export function RoomView({
   first,
   library,
   awards,
+  user,
 }: {
   first: Room;
   library: Shelved[];
   awards: Award[];
+  user: string;
 }) {
   const { battle: t, auth } = useI18n().messages;
   const { room, offset, lost, refresh } = useRoom(first);
-  const { send, layer } = useStickers(room, refresh);
+  const { send, layer, hush } = useStickers(room, refresh);
   const playing = room.status === "playing";
   const router = useRouter();
   // A finished game may have unlocked something, so ask for the awards again.
@@ -48,12 +51,6 @@ export function RoomView({
   useEffect(() => {
     if (finished) router.refresh();
   }, [finished, router]);
-  const [before] = useState(awards);
-  const fresh = awards.filter(
-    ({ emote, have, need }) =>
-      have >= need &&
-      before.some((old) => old.emote === emote && old.have < old.need),
-  );
   const alone = room.players.length < 2;
   const host = room.players.find((player) => player.host);
   const canStart =
@@ -62,6 +59,8 @@ export function RoomView({
     Boolean(host?.me) &&
     // Someone who played alone can go again. Others wait for a friend.
     (!alone || finished);
+  // Without its database file, only the host can start the next game.
+  const canRematch = finished && room.players[0]?.again !== undefined;
   // The AI may have failed to score a debate. Then there is no winner.
   const scored = room.game !== "topic" || Boolean(room.debate?.verdict);
 
@@ -75,6 +74,7 @@ export function RoomView({
   );
   const building = finished && scored && stage === "build";
   const top = Math.max(...room.players.map((player) => player.score));
+  const curtain = finished && scored && top > 0 && stage === "finale";
 
   const waitingFor =
     room.game === "book"
@@ -83,18 +83,18 @@ export function RoomView({
         ? finished
           ? ""
           : t.needFriends
-        : host && !host.me
+        : host && !host.me && !canRematch
           ? fill(t.waitingFor, { name: playerName(host, auth.guestName) })
           : "";
 
   return (
     <div className="lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
       {layer}
-      {finished && scored && top > 0 && stage === "finale" && (
-        <Finale room={room} onDone={next} />
-      )}
+      {curtain && <Finale room={room} onDone={next} />}
+      <Unlocks awards={awards} user={user} hold={playing || building || curtain} />
       {room.status === "waiting" && room.players.length === 2 && <Versus room={room} />}
       <div className="relative min-w-0">
+        {playing && !alone && <EmoteButton send={send} hush={hush} awards={awards} playing />}
         <SoundButton />
         {playing && room.round ? (
           <Scribble
@@ -103,8 +103,6 @@ export function RoomView({
             library={library}
             offset={offset}
             refresh={refresh}
-            react={alone ? undefined : send}
-            awards={awards}
           />
         ) : playing && room.debate ? (
           <Debate
@@ -112,8 +110,6 @@ export function RoomView({
             debate={room.debate}
             offset={offset}
             refresh={refresh}
-            react={alone ? undefined : send}
-            awards={awards}
           />
         ) : building ? (
           <Buildup room={room} onDone={next} />
@@ -125,28 +121,19 @@ export function RoomView({
                   <Winner key={stage} room={room} />
                 ) : (
                   <div className="text-center">
-                    <EmoteArt kind="cry" live className="size-32" />
+                    <EmoteArt kind="paper" live className="size-32" />
                     <h1 className="font-serif text-title font-medium text-balance">
                       {t.debate.notJudged}
                     </h1>
-                  </div>
-                )}
-                {fresh.map(({ emote }) => (
-                  <Unlocked key={emote} emote={emote} />
-                ))}
-                {!alone && (
-                  <div className="mx-auto mt-6 max-w-96 lg:hidden">
-                    <EmoteTray send={send} awards={awards} />
-                    <PhraseRow send={send} />
                   </div>
                 )}
               </>
             ) : (
               <div className="text-center">
                 <div className="mb-2 flex items-end justify-center">
-                  <EmoteArt kind="fire" live className="size-20 lg:size-28" />
-                  <EmoteArt kind="wow" live className="-mx-1 size-24 lg:size-32" />
-                  <EmoteArt kind="laugh" live className="size-20 lg:size-28" />
+                  <EmoteArt kind="pencil" live className="size-20 lg:size-28" />
+                  <EmoteArt kind="lamp" live className="-mx-1 size-24 lg:size-32" />
+                  <EmoteArt kind="mug" live className="size-20 lg:size-28" />
                 </div>
                 <h1 className="font-serif text-title font-medium text-balance">
                   {t.games[room.game].name}
@@ -154,18 +141,20 @@ export function RoomView({
                 <p className="mt-2 text-balance text-muted">{t.games[room.game].about}</p>
               </div>
             )}
-            {canStart &&
+            {canRematch && <Rematch room={room} refresh={refresh} />}
+            {canStart && !canRematch &&
               (room.game === "scribble" ? (
                 <StartForm room={room} onStart={refresh} />
               ) : (
                 <StartNow room={room} onStart={refresh} />
               ))}
+            {!alone && <Chat room={room} refresh={refresh} send={send} hush={hush} awards={awards} />}
             {finished && scored && top > 0 && <ShareResult room={room} />}
             {room.status === "finished" && <Verdicts room={room} />}
             {room.status === "finished" && (
               <ReadNext library={library} authors={room.authors} />
             )}
-            <Invite code={room.code} main={!canStart} />
+            <Invite code={room.code} main={!canStart && !canRematch} />
           </>
         )}
         <p role="status" className="min-h-5 text-center text-sm text-muted">
@@ -177,36 +166,12 @@ export function RoomView({
         <PlayerList
           room={building && room.debate ? { ...room, debate: { ...room.debate, verdict: null } } : room}
         />
-        {/* After a game alone there is nobody to talk to. */}
-        {!playing && !(alone && room.status === "finished") && (
-          <Chat room={room} refresh={refresh} sticker={send} awards={awards} />
-        )}
         {room.game === "scribble" && room.status === "waiting" && (
           <Rules typing={room.typing} voice={room.voice} />
         )}
         {room.game === "topic" && room.status === "waiting" && <DebateRules />}
         <Leave code={room.code} />
       </div>
-    </div>
-  );
-}
-
-/** A new emote, won in the game that just ended. */
-function Unlocked({ emote }: { emote: Special }) {
-  const t = useI18n().messages.battle;
-  return (
-    <div
-      role="status"
-      className={`relative mt-6 flex items-center gap-4 rounded-sheet border-2 border-accent bg-surface p-4 ${css.stamp}`}
-    >
-      <Scraps count={24} far={140} />
-      <EmoteArt kind={emote} live className="size-24 shrink-0" />
-      <p className="min-w-0">
-        <span className="block text-sm">{t.newEmote}</span>
-        <span className="block font-serif text-section font-medium">
-          {t.awards[emote].name}
-        </span>
-      </p>
     </div>
   );
 }

@@ -12,8 +12,15 @@ export const isGame = (value: unknown): value is Game =>
 export const emotes = ["laugh", "clap", "heart", "wow", "fire", "cry"] as const;
 /** Special ones. Each is unlocked by the achievement with the same name. */
 export const specials = ["ghost", "quill", "boom", "worm", "dragon", "king", "mic"] as const;
-export type Special = (typeof specials)[number];
+/** The hardest ones. private.legends() has the rules. */
+export const legends = ["phoenix", "kraken", "robot", "wizard", "whale", "sun"] as const;
+export type Special = (typeof specials)[number] | (typeof legends)[number];
 export type Emote = (typeof emotes)[number] | Special;
+/**
+ * The characters for everything else: empty screens, waiting, scenes, results.
+ * Emotes are never used there, so an emote you unlock stays special.
+ */
+export type Crew = "lamp" | "mug" | "clock" | "globe" | "trophy" | "paper" | "pencil" | "eraser";
 /** How far someone is with one achievement. private.awards() has the rules. */
 export type Award = { emote: Special; have: number; need: number };
 /** What people can say with one tap during a game. */
@@ -33,9 +40,11 @@ const isOneOf =
   <T extends string>(list: readonly T[]) =>
   (value: unknown): value is T =>
     list.some((item) => item === value);
-export const isEmote = isOneOf<Emote>([...emotes, ...specials]);
-export const isReaction = isOneOf<ReactionKind>([...emotes, ...specials, ...phrases]);
-const isSticker = isOneOf<Sticker>([...emotes, ...specials, ...quickPhrases]);
+export const isEmote = isOneOf<Emote>([...emotes, ...specials, ...legends]);
+export const isReaction = isOneOf<ReactionKind>([...emotes, ...specials, ...legends, ...phrases]);
+const isSticker = isOneOf<Sticker>([...emotes, ...specials, ...legends, ...quickPhrases]);
+
+export const isLegend = isOneOf<(typeof legends)[number]>(legends);
 
 /** In the chat a sticker is a message like ":laugh:". Null for plain text. */
 export function stickerOf(text: string) {
@@ -75,6 +84,10 @@ export type Player = {
   perfect: boolean;
   /** Null until the game is over. */
   stats: Stats | null;
+  /** Wants a rematch, and how many games they have won in this room. Missing
+   * until the database file for it has run. */
+  again?: boolean;
+  wins?: number;
 };
 
 /** Remembers the room of an invite link while someone logs in. */
@@ -201,6 +214,20 @@ export type Battles = {
   type: number | null;
   topic: number | null;
   friends: { username: string; name: string; mine: number; theirs: number }[];
+};
+
+/** One game you finished. */
+export type PastGame = {
+  id: string;
+  game: Game;
+  players: number;
+  score: number;
+  /** In India, like 2026-12-27. */
+  day: string;
+  /** Only with two players, and never for a guest. */
+  rival: { username: string; name: string; score: number } | null;
+  /** Null when you played alone, or if nobody knows. */
+  result: "won" | "lost" | "draw" | null;
 };
 
 /** The best scores since Monday, of you and your friends. */

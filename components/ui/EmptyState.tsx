@@ -1,0 +1,38 @@
+import type { ReactNode } from "react";
+import { EmoteArt } from "@/components/battle/Emote";
+import type { Crew } from "@/lib/battle/shared";
+
+/**
+ * A place with nothing in it yet: a character, what will appear here, and at
+ * most one thing to do. `tall` is for a whole screen, the other for a section.
+ */
+export function EmptyState({
+  kind,
+  title,
+  text,
+  tall = false,
+  children,
+}: {
+  kind: Crew;
+  title?: string;
+  text: string;
+  tall?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <div
+      className={
+        tall
+          ? "mx-auto flex max-w-120 flex-col items-center py-8 text-center"
+          : "flex items-center gap-4"
+      }
+    >
+      <EmoteArt kind={kind} live className={tall ? "size-32" : "size-20 shrink-0"} />
+      <div className={tall ? "mt-4" : "min-w-0"}>
+        {title && <h2 className="font-serif text-section font-medium text-balance">{title}</h2>}
+        <p className="text-pretty text-muted">{text}</p>
+        {children && <div className={tall ? "mt-6" : "mt-3"}>{children}</div>}
+      </div>
+    </div>
+  );
+}

@@ -34,7 +34,7 @@ export function Versus({ room }: { room: Room }) {
         setStage("on");
         play("drum");
         timers.push(
-          setTimeout(() => chirp("dragon"), 1200),
+          setTimeout(() => chirp(null), 1200),
           setTimeout(() => setStage("leaving"), 3600),
         );
       }),
@@ -50,7 +50,7 @@ export function Versus({ room }: { room: Room }) {
   if (!stage) return null;
   // Everyone stands at the left on their own screen, with the same fighter on both.
   const both = room.players
-    .map((player, seat) => ({ ...player, kind: seat ? ("quill" as const) : ("dragon" as const) }))
+    .map((player, seat) => ({ ...player, kind: seat ? ("eraser" as const) : ("pencil" as const) }))
     .toSorted((a, b) => Number(b.me) - Number(a.me));
 
   return (

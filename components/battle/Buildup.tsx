@@ -96,7 +96,7 @@ export function Buildup({ room, onDone }: { room: Room; onDone: () => void }) {
       </div>
       {!alone && step >= drum && (
         <p role="status" className={`mt-6 font-serif text-title font-medium text-balance ${css.shake}`}>
-          <EmoteArt kind="wow" live className="mr-2 size-16 align-middle" />
+          <EmoteArt kind="clock" live className="mr-2 size-16 align-middle" />
           {t.andWinner}
         </p>
       )}

@@ -92,23 +92,23 @@ export function Arena() {
             {t.title}
           </h1>
 
-          {(["dragon", "quill"] as const).map((kind) => (
+          {(["pencil", "eraser"] as const).map((kind) => (
             <button
               key={kind}
               type="button"
-              aria-label={t.reactions[kind]}
+              aria-label={t.arena[kind]}
               onClick={() => perform(kind, kind)}
-              className={`${css.fighter} ${kind === "quill" ? css.right : ""}`}
+              className={`${css.fighter} ${kind === "eraser" ? css.right : ""}`}
             >
               {acting === kind && (
                 <span aria-hidden className={`rounded-sheet bg-surface px-3 py-1 font-serif font-medium ${css.say}`}>
-                  {kind === "dragon" ? t.arena.roar : t.reactions.quill}
+                  {t.arena[kind]}
                 </span>
               )}
               <EmoteArt
                 key={as(kind).key} live={as(kind).live}
                 kind={kind}
-                className={`size-full ${kind === "quill" ? "-scale-x-100" : ""}`}
+                className={`size-full ${kind === "eraser" ? "-scale-x-100" : ""}`}
               />
             </button>
           ))}

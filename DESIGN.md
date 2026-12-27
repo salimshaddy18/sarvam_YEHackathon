@@ -48,6 +48,9 @@ People pick a theme in their Profile. It changes the named colours of the whole 
 - The theme and the lamp are separate. `data-palette` on `<html>` holds the theme, and `data-theme` stays `light` or `dark`. Every theme needs both versions.
 - A screen that uses only the named colours follows every theme by itself. A fixed colour code does not.
 - `danger` is the same in every theme.
+- An empty screen uses `components/ui/EmptyState.tsx`: one character, what will appear here, and at most one button.
+- Characters come in two groups that never mix. The emotes (`components/battle/cast.tsx`) appear only as emotes and achievements. The crew (`components/battle/crew.tsx`) is for empty screens, waiting, scenes and results. A new achievement gets a new emote, drawn for it alone. The six legendary ones (`components/battle/legends.tsx`) are the only emotes that may burst out of their box.
+- News of an unlocked achievement (`components/battle/Unlocks.tsx`) slides in at the top on phones and in the bottom right corner on wide screens. It never covers a running round, and leaves by itself.
 - Book spines and a reader's own book keep their own colours in every theme. The bindings a reader can choose from are in `components/card/cloth.module.css`.
 - The Battle characters have colours of their own, like any emoji, and look the same in every theme. They live in `components/battle/cast.module.css`, the only place in Battle with fixed colour codes.
 - Around the characters, Battle stays calm: one theme colour, its tints and plain paper. `highlight` is for small touches, such as a new best score or a streak, never for a large area.

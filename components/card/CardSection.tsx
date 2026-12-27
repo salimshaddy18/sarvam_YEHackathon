@@ -5,6 +5,7 @@ import { BookLink } from "@/components/library/BookLink";
 import { Cover } from "@/components/library/Cover";
 import { Section } from "@/components/profile/Section";
 import { buttonStyle } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
 import { getAllBooks } from "@/lib/books/library";
@@ -233,10 +234,11 @@ export async function ReadingRows({ user, progress }: Props) {
     <>
       {reading.length === 0 && (
         <Section id="reading" title={t.reading}>
-          <p className="mb-4 text-muted">{words.empty}</p>
-          <Link href="/library" className={buttonStyle("quiet")}>
-            {words.emptyAction}
-          </Link>
+          <EmptyState kind="lamp" text={words.empty}>
+            <Link href="/library" className={buttonStyle("quiet")}>
+              {words.emptyAction}
+            </Link>
+          </EmptyState>
         </Section>
       )}
       <Row

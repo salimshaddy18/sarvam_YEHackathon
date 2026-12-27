@@ -66,7 +66,7 @@ export function Finale({ room, onDone }: { room: Room; onDone: () => void }) {
       <FallingPages />
       <div role="status" className="relative flex max-w-full flex-col items-center">
         {alone ? (
-          <EmoteArt kind="king" live className="size-40 lg:size-56" />
+          <EmoteArt kind="trophy" live className="size-40 lg:size-56" />
         ) : (
           <div className="flex justify-center gap-4">
             {winners.slice(0, 3).map((player) => (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { getFriendScores } from "@/lib/battle/rooms";
 import { getMessages } from "@/lib/i18n/server";
 import { Podium } from "./Podium";
@@ -13,7 +14,9 @@ export async function Leaderboard() {
       <h2 className="font-serif text-title font-medium">{t.weekTitle}</h2>
       <p className="mt-1 text-sm text-muted">{t.weekAbout}</p>
       {week.scores.length === 0 ? (
-        <p className="mt-4">{t.weekEmpty}</p>
+        <div className="mt-4">
+          <EmptyState kind="trophy" text={t.weekEmpty} />
+        </div>
       ) : (
         <Podium scores={week.scores} />
       )}

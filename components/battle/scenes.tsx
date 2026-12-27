@@ -92,7 +92,7 @@ const Shout = ({ x, y, className, children }: { x: number; y: number; className:
 type Words = { yes: string; no: string };
 
 const backs: Record<Game, (words: Words) => React.ReactNode> = {
-  // The cat detective at a crowded shelf
+  // The lamp at a crowded shelf
   scribble: () => (
     <>
       <rect x={62} y={24} width={296} height={226} rx={6} className={wood} />
@@ -125,21 +125,21 @@ const backs: Record<Game, (words: Words) => React.ReactNode> = {
 };
 
 const fronts: Record<Game, React.ReactNode> = {
-  scribble: <Figure kind="worm" x={206} y={78} size={196} />,
+  scribble: <Figure kind="lamp" x={206} y={78} size={196} />,
   topic: (
     <>
-      <Figure kind="mic" x={26} y={92} size={142} />
+      <Figure kind="mug" x={26} y={92} size={142} />
       <Mirror x={394}>
-        <Figure kind="laugh" x={0} y={92} size={142} />
+        <Figure kind="clock" x={0} y={92} size={142} />
       </Mirror>
     </>
   ),
   book: (
     <>
-      <Figure kind="heart" x={26} y={92} size={126} />
-      <Figure kind="king" x={148} y={104} size={126} />
+      <Figure kind="mug" x={26} y={92} size={126} />
+      <Figure kind="clock" x={148} y={104} size={126} />
       <Mirror x={396}>
-        <Figure kind="clap" x={0} y={92} size={126} />
+        <Figure kind="globe" x={0} y={92} size={126} />
       </Mirror>
     </>
   ),

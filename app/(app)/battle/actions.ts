@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
+  askRematch,
   createRoom,
   getRoom,
   joinRoom,
@@ -124,4 +125,19 @@ export async function startDebate(
   if (!topic) return { error: "aiAway" };
   const error = await startTopic(room.code, topic);
   return error ? { error } : {};
+}
+
+/** Starts the same game again, once everyone who is here has asked for it. */
+export async function rematch(_: RoomForm, form: FormData): Promise<RoomForm> {
+  await requireUser();
+  const code = toCode(form.get("code"));
+  if (!code) return { error: "failed" };
+  let answer = await askRematch(code);
+  if (answer === "topic") {
+    const topic = await pickTopic();
+    if (!topic) return { error: "aiAway" };
+    answer = await askRematch(code, topic);
+  }
+  if (answer === "ok" || answer === "waiting") return {};
+  return { error: answer === "topic" ? "failed" : answer };
 }

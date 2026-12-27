@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties } from "react";
 import { FrameArt } from "@/components/card/CoverArt";
 import { rowPoints, type Round, type Verdict } from "@/lib/battle/shared";
 import { frames } from "@/lib/card";
@@ -19,7 +19,6 @@ export function PickBooks({
   over,
   streak,
   send,
-  children,
 }: {
   round: Round;
   choices: string[];
@@ -27,8 +26,6 @@ export function PickBooks({
   /** Right answers in a row, from earlier rounds too. */
   streak?: number;
   send: (text: string) => Promise<Verdict>;
-  /** Shown right under the books, where a thumb can reach it. */
-  children?: ReactNode;
 }) {
   const { language, messages } = useI18n();
   const t = messages.battle;
@@ -136,7 +133,6 @@ export function PickBooks({
           );
         })}
       </ul>
-      {children}
       <p className="mt-2 flex min-h-8 flex-wrap items-center justify-center gap-2 text-center font-medium">
         {fill(t.found, { found })}
         {row > 1 && (

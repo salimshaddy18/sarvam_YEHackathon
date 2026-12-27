@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Emote } from "@/lib/battle/shared";
+import type { Crew, Emote } from "@/lib/battle/shared";
 import { chirp } from "./sound";
 
 /**
@@ -17,7 +17,7 @@ export function useAct() {
   }, [act]);
   return {
     acting: act.id,
-    perform: (id: string, kind: Emote) => {
+    perform: (id: string, kind: Emote | Crew) => {
       setAct(({ turn }) => ({ id, turn: turn + 1 }));
       chirp(kind);
     },

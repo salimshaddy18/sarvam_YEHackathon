@@ -6,6 +6,7 @@ import { useState } from "react";
 import { flushSync } from "react-dom";
 import { WeekShelf, type Habit } from "@/components/habit/WeekShelf";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
 import { searchable, type Genre } from "@/lib/books/shared";
@@ -174,19 +175,14 @@ export function LibraryBrowser({
               ))}
             </ul>
           ) : (
-            <div className="py-12 text-center">
-              <h2 className="font-serif text-section font-medium">
-                {t.emptyTitle}
-              </h2>
-              <p className="mt-2 text-muted">{t.emptyText}</p>
+            <EmptyState tall kind="globe" title={t.emptyTitle} text={t.emptyText}>
               <Button
                 variant="quiet"
-                className="mt-6"
                 onClick={() => change({ search: "", genre: null })}
               >
                 {t.emptyAction}
               </Button>
-            </div>
+            </EmptyState>
           )}
         </section>
       ) : (

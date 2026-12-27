@@ -23,7 +23,7 @@ export async function generateMetadata({
 export default async function RoomPage({
   params,
 }: PageProps<"/battle/[code]">) {
-  await requireUser();
+  const user = await requireUser();
   const typed = (await params).code;
   const code = toCode(typed);
   if (!code) notFound();
@@ -59,7 +59,7 @@ export default async function RoomPage({
             <JoinForm code={code} />
           </>
         ) : (
-          <RoomView first={room} library={library} awards={awards} />
+          <RoomView first={room} library={library} awards={awards} user={user.id ?? ""} />
         )}
       </main>
     </PageTransition>

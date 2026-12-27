@@ -73,7 +73,7 @@ export default async function ProfilePage() {
             <>
               <Friends username={user.username} onDevice={onDevice} />
               <Section id="games" title={profile.games}>
-                <Scores user={user} />
+                <Scores user={user} away />
               </Section>
               <OtherReaders />
             </>

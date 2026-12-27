@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/Button";
 import {
   playerName,
   turnSeconds,
-  type Award,
   type Debate as State,
   type Room,
   type Turn,
@@ -15,10 +14,8 @@ import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { EmoteArt } from "./Emote";
 import css from "./fun.module.css";
-import type { SendSticker } from "./Reactions";
 import { Listening } from "./Listening";
 import { record } from "./recorder";
-import { Tray } from "./Scribble";
 import { TimeBar, useTimeLeft } from "./TimeBar";
 
 /** A Topic Battle while it is played: talk, read, reply, wait for the scores. */
@@ -27,16 +24,11 @@ export function Debate({
   debate,
   offset,
   refresh,
-  react,
-  awards,
 }: {
   room: Room;
   debate: State;
   offset: number;
   refresh: () => void;
-  /** Sends a sticker. Missing when nobody else is here. */
-  react?: SendSticker;
-  awards: Award[];
 }) {
   const { language, messages } = useI18n();
   const { battle, auth } = messages;
@@ -198,7 +190,7 @@ export function Debate({
       {phase === "ready" && (
         <>
           <div className="mt-4 flex items-end justify-center gap-4">
-            <EmoteArt kind="laugh" live className="size-20" />
+            <EmoteArt kind="pencil" live className="size-20" />
             <p
               role="timer"
               aria-label={fill(battle.startsIn, { seconds })}
@@ -208,7 +200,7 @@ export function Debate({
                 {seconds}
               </span>
             </p>
-            <EmoteArt kind="fire" live className="size-20" />
+            <EmoteArt kind="eraser" live className="size-20" />
           </div>
           <p className="mt-2 text-center text-balance text-muted">
             {way === "talk" ? t.micReady : way === "type" ? t.typeReady : alone ? t.howLongAlone : t.howLong}
@@ -235,7 +227,7 @@ export function Debate({
           )}
           {finished ? (
             <div className="mt-6 text-center">
-              <EmoteArt kind="clap" live className="size-24" />
+              <EmoteArt kind="mug" live className="size-24" />
               <p role="status" className="text-muted">
                 {name && fill(t.waiting, { name })}
               </p>
@@ -269,7 +261,6 @@ export function Debate({
               {wordsOf(me?.id, turn)}
             </p>
           )}
-          {finished && react && <Tray send={react} awards={awards} />}
         </>
       )}
 
@@ -284,24 +275,22 @@ export function Debate({
               <Quote name={t.rival} text={debate.rival} />
             ) : (
               <div className="mt-4 text-center">
-                <EmoteArt kind="wow" live className="size-24" />
+                <EmoteArt kind="globe" live className="size-24" />
                 <p role="status" className="text-muted">
                   {t.rivalThinks}
                 </p>
               </div>
             ))}
           <Quote name={battle.you} text={wordsOf(me?.id, 1)} />
-          {react && <Tray send={react} awards={awards} />}
         </>
       )}
 
       {phase === "judge" && (
         <div className="mt-6 text-center">
-          <EmoteArt kind="wow" live className="size-32" />
+          <EmoteArt kind="globe" live className="size-32" />
           <p role="status" className="mt-2 font-serif text-section font-medium text-balance">
             {alone ? t.judgingAlone : t.judging}
           </p>
-          {react && <Tray send={react} awards={awards} />}
         </div>
       )}
 

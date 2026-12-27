@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import {
   playerName,
-  type Award,
   type Room,
   type Round,
   type Verdict,
@@ -21,7 +20,6 @@ import { Listening } from "./Listening";
 import { PickBooks } from "./PickBooks";
 import { CountUp, signedPoints } from "./Points";
 import type { Shelved } from "./ReadNext";
-import { EmoteTray, PhraseRow, type SendSticker } from "./Reactions";
 import { record } from "./recorder";
 import { Rivals } from "./Rivals";
 import { RoundCount } from "./RoundCount";
@@ -39,17 +37,12 @@ export function Scribble({
   library,
   offset,
   refresh,
-  react,
-  awards,
 }: {
   room: Room;
   round: Round;
   library: Shelved[];
   offset: number;
   refresh: () => void;
-  /** Sends a sticker. Missing when nobody else is here. */
-  react?: SendSticker;
-  awards: Award[];
 }) {
   const { language, messages } = useI18n();
   const t = messages.battle;
@@ -107,7 +100,7 @@ export function Scribble({
                 {seconds}
               </span>
             </ClothBook>
-            <EmoteArt kind="fire" live className="-ml-6 size-24 self-end" />
+            <EmoteArt kind="clock" live className="-ml-6 size-24 self-end" />
           </div>
           {room.voice &&
             (mic.way ? (
@@ -127,7 +120,7 @@ export function Scribble({
             seconds={room.seconds}
             done={room.typing && round.mine.some((mine) => mine.right)}
           />
-          {react && <Rivals room={room} />}
+          {room.players.length > 1 && <Rivals room={room} />}
           {round.choices ? (
             <PickBooks
               key={round.number}
@@ -136,9 +129,7 @@ export function Scribble({
               over={left === 0}
               streak={room.players.find((player) => player.me)?.streak}
               send={async (title) => (await answer(title)).verdict}
-            >
-              {react && <Tray send={react} awards={awards} />}
-            </PickBooks>
+            />
           ) : (
             <NameBook
               key={round.number}
@@ -149,7 +140,6 @@ export function Scribble({
               mic={room.voice ? mic : undefined}
             />
           )}
-          {react && !round.choices && <Tray send={react} awards={awards} />}
         </>
       ) : (
         <p
@@ -176,19 +166,11 @@ export function Scribble({
           room={room}
           round={round}
           library={library}
-          react={react}
-          awards={awards}
         />
       )}
     </>
   );
 }
-
-export const Tray = (props: { send: SendSticker; awards: Award[] }) => (
-  <div className="mx-auto mt-2 max-w-96">
-    <EmoteTray {...props} />
-  </div>
-);
 
 /** Say or type one book from memory. The first right one ends the round. */
 function NameBook({
@@ -243,7 +225,7 @@ function NameBook({
   if (done)
     return (
       <div role="status" className="mt-6 text-center">
-        <EmoteArt kind="clap" live className="size-24" />
+        <EmoteArt kind="mug" live className="size-24" />
         <p className="font-serif text-section font-medium text-balance break-words">
           {fill(t.verdicts.right, { book: right?.text ?? heard?.text ?? "" })}
         </p>
@@ -397,14 +379,10 @@ function Reveal({
   room,
   round,
   library,
-  react,
-  awards,
 }: {
   room: Room;
   round: Round;
   library: Shelved[];
-  react?: SendSticker;
-  awards: Award[];
 }) {
   const { language, messages } = useI18n();
   const { battle: t, auth } = messages;
@@ -440,12 +418,6 @@ function Reveal({
               {t.perfect}
             </span>
           </p>
-        )}
-        {react && (
-          <>
-            <Tray send={react} awards={awards} />
-            <PhraseRow send={react} />
-          </>
         )}
       </div>
       {round.named.length === 0 ? (

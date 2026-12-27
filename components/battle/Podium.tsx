@@ -9,9 +9,9 @@ import fun from "./fun.module.css";
 import { useAct } from "./useAct";
 
 const steps = [
-  { kind: "king", order: "order-2", block: "bg-accent pb-16 text-on-accent" },
-  { kind: "heart", order: "order-1", block: "bg-accent/25 pb-8" },
-  { kind: "clap", order: "order-3", block: "bg-accent/12" },
+  { kind: "trophy", order: "order-2", block: "bg-accent pb-16 text-on-accent" },
+  { kind: "mug", order: "order-1", block: "bg-accent/25 pb-8" },
+  { kind: "lamp", order: "order-3", block: "bg-accent/12" },
 ] as const;
 
 /** The three best of the week on their steps, and everyone else below. */
@@ -52,7 +52,7 @@ export function Podium({ scores }: { scores: FriendScores["scores"] }) {
             <li key={score.username} className={`min-w-0 text-center ${order}`}>
               <button
                 type="button"
-                aria-label={t.reactions[kind]}
+                aria-label={t.arena.dance}
                 onClick={() => perform(kind, kind)}
                 className={`mx-auto -mb-1 block aspect-square w-full max-w-32 cursor-pointer ${css.trophy}`}
               >

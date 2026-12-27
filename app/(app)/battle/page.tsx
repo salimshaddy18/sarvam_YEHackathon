@@ -7,6 +7,7 @@ import { JoinForm } from "@/components/battle/JoinForm";
 import { Leaderboard } from "@/components/battle/Leaderboard";
 import { Scores } from "@/components/battle/Record";
 import { TrophyShelf } from "@/components/battle/TrophyShelf";
+import { Unlocks } from "@/components/battle/Unlocks";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getMyAwards, getMyRooms } from "@/lib/battle/rooms";
 import { inviteCookie, toCode } from "@/lib/battle/shared";
@@ -31,6 +32,7 @@ export default async function BattlePage() {
 
   return (
     <PageTransition>
+      {user.id && <Unlocks awards={awards} user={user.id} />}
       <main className={css.page}>
         {rooms === null && (
           <p role="alert" className="px-6 py-4 text-center text-danger">

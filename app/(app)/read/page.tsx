@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Cover } from "@/components/library/Cover";
 import { CoverMorph } from "@/components/library/CoverMorph";
 import { buttonStyle } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { RelaySection } from "@/components/reading/relay/RelaySection";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -33,16 +34,15 @@ export default async function ReadingPage() {
           {t.title}
         </h1>
         {open.length === 0 ? (
-          <div className="mt-4 text-center">
-            <p className="text-muted">{t.empty}</p>
+          <EmptyState tall kind="lamp" text={t.empty}>
             <Link
               href="/library"
               transitionTypes={["back"]}
-              className={`mt-8 ${buttonStyle("primary")}`}
+              className={buttonStyle("primary")}
             >
               {t.emptyAction}
             </Link>
-          </div>
+          </EmptyState>
         ) : (
           <ul className="mt-8 grid gap-4">
             {open.map(({ book, page }) => {

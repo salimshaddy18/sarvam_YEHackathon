@@ -72,7 +72,7 @@ export function ShareResult({ room }: { room: Room }) {
   return (
     <>
       <span ref={art} className={`${daylight.day} sr-only`}>
-        <EmoteArt kind={mine ? "king" : beat ? "fire" : "laugh"} />
+        <EmoteArt kind={mine || beat ? "trophy" : "mug"} />
       </span>
       <Button type="button" variant="quiet" onClick={make} className="mt-4 w-full gap-2">
         <Share2 aria-hidden size={20} strokeWidth={1.5} />

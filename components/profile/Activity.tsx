@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Cover } from "@/components/library/Cover";
 import { useShelf } from "@/components/reading/shelf";
+import { buttonStyle } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import type { ShelfBook } from "./authors";
@@ -18,7 +20,7 @@ export function Activity({
   onDevice: boolean;
   books: ShelfBook[];
 }) {
-  const { profile: t, marks } = useI18n().messages;
+  const { profile: t, marks, reading } = useI18n().messages;
   const { shelf, problem } = useShelf(username, onDevice);
   if (!shelf)
     return <div aria-hidden className="mb-8 h-24 rounded-control bg-line" />;
@@ -45,7 +47,11 @@ export function Activity({
       )}
       <Section id="liked" title={t.likedBooks}>
         {liked.length === 0 ? (
-          <p className="text-muted">{t.noLiked}</p>
+          <EmptyState kind="lamp" text={t.noLiked}>
+            <Link href="/library" className={buttonStyle("quiet")}>
+              {reading.emptyAction}
+            </Link>
+          </EmptyState>
         ) : (
           <ul className="flex flex-wrap gap-4 sm:gap-6">
             {liked.map(({ book }) => (
@@ -63,7 +69,7 @@ export function Activity({
       </Section>
       <Section id="favourites" title={t.favouriteAuthors}>
         {authors.length === 0 ? (
-          <p className="text-muted">{t.noAuthors}</p>
+          <EmptyState kind="globe" text={t.noAuthors} />
         ) : (
           <ul className="flex flex-wrap gap-2">
             {authors.map((book) => (
@@ -81,7 +87,7 @@ export function Activity({
       </Section>
       <Section id="your-reviews" title={t.yourReviews}>
         {reviewed.length === 0 ? (
-          <p className="text-muted">{t.noReviews}</p>
+          <EmptyState kind="mug" text={t.noReviews} />
         ) : (
           <ul className="grid gap-6">
             {reviewed.map(({ book, review }) => (

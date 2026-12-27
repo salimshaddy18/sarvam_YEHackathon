@@ -4,11 +4,11 @@ import css from "./fun.module.css";
 // The richer drawings. Light comes from the top left: `lit` lays a pale layer
 // over a colour and `dim` a dark one, so depth never needs a new colour.
 
-const out = "stroke-ink";
-const lit = (opacity = 0.2) => ({ className: "fill-surface", stroke: "none", opacity });
-const dim = (opacity = 0.25) => ({ className: "fill-ink", stroke: "none", opacity });
+export const out = "stroke-ink";
+export const lit = (opacity = 0.2) => ({ className: "fill-surface", stroke: "none", opacity });
+export const dim = (opacity = 0.25) => ({ className: "fill-ink", stroke: "none", opacity });
 /** The point a part turns around, inside its own box. */
-const at = (x: number, y: number): CSSProperties => ({ transformOrigin: `${x}% ${y}%` });
+export const at = (x: number, y: number): CSSProperties => ({ transformOrigin: `${x}% ${y}%` });
 
 const Tear = ({ className }: { className: string }) => (
   <g className={className}>
@@ -18,14 +18,14 @@ const Tear = ({ className }: { className: string }) => (
 );
 
 /** A fist, at 37 73. */
-const Fist = () => (
+export const Fist = () => (
   <>
     <path d="M31 68Q34 64 38 67 44 66 44 70 47 72 44 75 44 79 39 79 32 81 30 77Z" className={`fill-surface ${out}`} strokeWidth="2" />
     <path d="M39 71h4M39 75h4" className={out} strokeWidth="1.5" />
   </>
 );
 
-const Arm = ({ d, sleeve = "stroke-accent" }: { d: string; sleeve?: string }) => (
+export const Arm = ({ d, sleeve = "stroke-accent" }: { d: string; sleeve?: string }) => (
   <>
     <path d={d} className={`fill-none ${out}`} strokeWidth="8" />
     <path d={d} className={`fill-none ${sleeve}`} strokeWidth="4" />
@@ -33,14 +33,14 @@ const Arm = ({ d, sleeve = "stroke-accent" }: { d: string; sleeve?: string }) =>
 );
 
 /** The same part on both sides, turned around the upright line at `x`. */
-const Both = ({ x, children }: { x: number; children: React.ReactNode }) => (
+export const Both = ({ x, children }: { x: number; children: React.ReactNode }) => (
   <>
     <g>{children}</g>
     <g transform={`translate(${2 * x} 0) scale(-1 1)`}>{children}</g>
   </>
 );
 
-const Eye = ({ x, y, r = 7.5, look = 0 }: { x: number; y: number; r?: number; look?: number }) => (
+export const Eye = ({ x, y, r = 7.5, look = 0 }: { x: number; y: number; r?: number; look?: number }) => (
   <>
     <circle cx={x} cy={y} r={r} className={`fill-surface ${out}`} strokeWidth="2" />
     <circle cx={x + look} cy={y} r={r * 0.55} className="fill-ink" stroke="none" />
@@ -327,28 +327,51 @@ export const king = (
   <g transform="translate(6 12) scale(0.87)">
     <ellipse cx="52" cy="96" rx="44" ry="4" {...dim(0.18)} />
     <g className={css["king-cape"]} style={at(50, 0)}>
-      <path d="M26 26Q4 56 4 92 52 98 100 92 100 56 82 26Z" className={`fill-muted ${out}`} />
+      <path d="M26 26Q4 56 4 92 52 98 100 92 100 56 82 26Z" className={`fill-accent ${out}`} />
       <path d="M30 28Q12 60 15 90L4 91Q5 58 26 26Z" {...lit(0.18)} />
       <path d="M82 30Q90 58 88 91L100 90Q98 56 82 28Z" {...dim(0.3)} />
       <path d="M4 86Q52 92 100 86V93Q52 100 4 93Z" className={`fill-surface ${out}`} strokeWidth="2" />
       <path d="M10 89v2M21 90v2M88 90v2M96 89v2" className={out} strokeWidth="2.5" />
     </g>
-    <Boots />
+    <ellipse cx="34" cy="92" rx="11" ry="5.5" className={`fill-highlight ${out}`} strokeWidth="2.5" />
+    <ellipse cx="60" cy="92" rx="11" ry="5.5" className={`fill-highlight ${out}`} strokeWidth="2.5" />
+    <path d="M31 90v4M37 90v4M57 90v4M63 90v4" className={out} strokeWidth="1.5" />
     <g className={`${css["king-body"]} ${css.feet}`}>
-      <Tome ribbon={css["king-ribbon"]}>
-        <path d="M37 25q5-3 11 1M57 26q5-4 11-1" className={`fill-none stroke-highlight ${css["king-brows"]}`} />
+      <path d="M26 72Q20 90 28 91H66Q74 90 68 72Z" className={`fill-highlight ${out}`} />
+      <path d="M36 74Q34 88 47 89 60 88 58 74Z" {...lit(0.45)} />
+      <g className={css["king-hip"]}>
+        <Arm d="M27 76Q4 72 6 84 12 92 24 88" sleeve="stroke-highlight" />
+        <g transform="translate(-9 14)"><Fist /></g>
+      </g>
+      {/* The mane, then the ears and face on top of it */}
+      <path d="M47 4Q58 0 65 9 77 9 78 21 88 27 84 38 91 48 82 56 82 68 70 70 63 80 53 75 47 82 41 75 31 80 24 70 12 68 12 56 3 48 10 38 6 27 16 21 17 9 29 9 36 0 47 4Z" className={`fill-muted ${out}`} />
+      <path d="M29 12Q14 20 13 40 12 56 22 66 18 44 29 12Z" {...lit(0.18)} />
+      <path d="M78 34Q82 58 62 74 78 70 80 56 86 46 78 34Z" {...dim(0.28)} />
+      <path d="M17 34l6 3M15 48l7-1M22 62l5-4M77 34l-6 3M79 48l-7-1M72 62l-5-4M39 72l2-5M55 72l-2-5" className={out} strokeWidth="2" opacity=".5" />
+      <Both x={47}>
+        <circle cx="24" cy="23" r="7.5" className={`fill-highlight ${out}`} strokeWidth="2.5" />
+        <circle cx="24.5" cy="23.5" r="3.5" className="fill-muted" stroke="none" />
+      </Both>
+      <path d="M47 17Q71 17 71 41 71 67 47 67T23 41Q23 17 47 17Z" className={`fill-highlight ${out}`} strokeWidth="2.5" />
+      <path d="M69 44Q68 65 48 65 62 60 64 40Z" {...dim(0.16)} />
+      <g transform="translate(-5 1)">
+        <path d="M37 25q5-3 11 1M57 26q5-4 11-1" className={`fill-none ${out} ${css["king-brows"]}`} strokeWidth="2.5" />
         <g className={css["king-eyes"]}>
           <Eye x={42} y={35} look={1} />
           <Eye x={62} y={35} look={1} />
         </g>
-        <Chalk d="M43 56Q55 63 64 52" />
-        <path d="M61 50q4 0 5 3" className="fill-none stroke-surface" strokeWidth="2" />
+      </g>
+      <path d="M47 50Q40 46 34 51 31 59 39 62 44 63 47 60 50 63 55 62 63 59 60 51 54 46 47 50Z" className={`fill-surface ${out}`} strokeWidth="2" />
+      <path d="M40 47H54Q54 51 47 54 40 51 40 47Z" className={`fill-ink ${out}`} strokeWidth="1.5" />
+      <path d="M47 53V57Q42 61 38 57M47 57Q54 62 60 54" className={`fill-none ${out}`} strokeWidth="2.2" />
+      <path d="M38 53h.1M37 56h.1M55 53h.1" className={out} strokeWidth="1.8" />
+      <g transform="translate(-5 1)">
         <g className={css["king-shades"]}>
           <path d="M29 28H75V34H72Q71 46 62 46 54 46 53 36H51Q50 46 42 46 33 46 32 34H29Z" className={`fill-ink ${out}`} />
           <path d="M35 32H49L48 36Q42 33 35 36ZM55 32H69L69 36Q62 33 56 36Z" {...lit(0.25)} />
           <path d="M37 41L44 32M58 41L65 32" className={`stroke-surface ${css["king-gleam"]}`} strokeWidth="2.5" />
         </g>
-      </Tome>
+      </g>
       <g className={css["king-crown"]}>
         <path d="M23 6L19-13 33-3 47-17 61-3 75-13 71 6Q47 13 23 6Z" className={`fill-highlight ${out}`} />
         <path d="M61-3L75-13 71 6Q64 9 55 10 61 4 61-3Z" {...dim(0.2)} />
@@ -361,10 +384,6 @@ export const king = (
         <circle cx="47" cy="-18" r="3.5" className={`fill-accent ${out}`} strokeWidth="2" />
         <circle cx="75" cy="-14" r="3" className={`fill-surface ${out}`} strokeWidth="2" />
       </g>
-      <g className={css["king-hip"]}>
-        <Arm d="M19 48Q-2 54 6 65 11 71 20 69" />
-        <g transform="translate(-13 -4)"><Fist /></g>
-      </g>
     </g>
     <g className={css["king-staff"]}>
       <path d="M97 34V93" className={out} strokeWidth="7" />
@@ -372,7 +391,7 @@ export const king = (
       <circle cx="97" cy="27" r="7.5" className={`fill-accent ${out}`} strokeWidth="2.5" />
       <path d="M92 25Q93 21 97 21" className="fill-none stroke-surface" strokeWidth="1.5" />
       <path d="M90 34H104" className={out} strokeWidth="5" />
-      <Arm d="M85 52Q92 62 97 60" />
+      <Arm d="M69 77Q88 80 97 62" sleeve="stroke-highlight" />
       <path d="M92 54Q97 51 103 55 105 59 103 65 97 69 92 65 90 59 92 54Z" className={`fill-surface ${out}`} strokeWidth="2" />
       <path d="M98 57H104M98 61H104" className={out} strokeWidth="1.5" />
     </g>
@@ -714,37 +733,60 @@ export const mic = (
   // Drawn a little smaller, to leave room for the headphones and the arm.
   <g transform="translate(-4 11) scale(0.87)">
     <ellipse cx="60" cy="96" rx="46" ry="4" {...dim(0.18)} />
-    <Boots left={css["mic-foot"]} />
+    <path d="M30 74L4 88 8 95 34 92Z" className={`fill-muted ${out}`} />
+    <path d="M30 82L8 92" className={out} strokeWidth="1.5" />
+    <g className={css["mic-foot"]} style={at(100, 100)}>
+      <path d="M38 88V93M38 93L29 96M38 93L37 97M38 93L45 96" className={out} strokeWidth="5.5" />
+      <path d="M38 88V93M38 93L29 96M38 93L37 97M38 93L45 96" className="stroke-highlight" strokeWidth="2.5" />
+    </g>
+    <path d="M58 88V93M58 93L51 96M58 93L59 97M58 93L67 96" className={out} strokeWidth="5.5" />
+    <path d="M58 88V93M58 93L51 96M58 93L59 97M58 93L67 96" className="stroke-highlight" strokeWidth="2.5" />
     <g className={`${css["mic-body"]} ${css.feet}`}>
-      <path d="M22 34Q18-5 48-5T76 34" className={`fill-none ${out}`} strokeWidth="9" />
-      <path d="M22 34Q18-5 48-5T76 34" className="fill-none stroke-highlight" strokeWidth="4.5" />
-      <Tome>
-        <Cheeks />
+      <path d="M45 4Q30-2 30-14 40-13 43-6 43-17 52-20 56-12 53-6 58-15 68-14 67-1 52 5Z" className={`fill-highlight ${out}`} strokeWidth="2.5" />
+      <path d="M48 0Q74 1 75 34 82 90 48 90 14 90 21 34 22 1 48 0Z" className={`fill-accent ${out}`} />
+      <path d="M26 30Q27 8 44 3 34 12 32 34 28 60 34 84 18 74 26 30Z" {...lit(0.18)} />
+      <path d="M72 40Q78 84 52 88 68 78 67 42Z" {...dim(0.26)} />
+      <ellipse cx="48" cy="75" rx="15" ry="13" className="fill-highlight" stroke="none" />
+      <path d="M41 71q3 3 6 0M50 71q3 3 6 0M45 78q3 3 6 0" className={`fill-none ${out}`} strokeWidth="1.5" opacity=".5" />
+      <path d="M18 34Q16-6 48-6T78 34" className={`fill-none ${out}`} strokeWidth="9" />
+      <path d="M18 34Q16-6 48-6T78 34" className="fill-none stroke-surface" strokeWidth="4.5" />
+      {/* The bare white cheeks of a macaw */}
+      <path d="M48 26Q38 18 28 25 23 40 32 48 42 50 48 42 54 50 64 48 73 40 68 25 58 18 48 26Z" className={`fill-surface ${out}`} strokeWidth="2" />
+      <path d="M28 43l5 1M30 46.5l4 .5M68 43l-5 1M66 46.5l-4 .5" className="stroke-accent" strokeWidth="1.5" />
+      <g transform="translate(-4 0)">
         <Eye x={42} y={32} look={2.5} />
         <Eye x={62} y={32} look={2.5} />
         {/* Heavy lids: it knows it was good */}
         <g className={css["mic-lids"]}>
           <path d="M34 32Q34 24 42 24T50 32ZM54 32Q54 24 62 24T70 32Z" className={`fill-accent ${out}`} strokeWidth="2" />
         </g>
-        <path d="M35 21L48 23" className="stroke-highlight" />
-        <path d="M57 19Q63 13 70 17" className={`fill-none stroke-highlight ${css["mic-brow"]}`} />
-        <g className={css["mic-smirk"]}><Chalk d="M43 51Q56 57 64 46" /></g>
-        <g className={`${css["mic-mouth"]} ${css.top}`}>
-          <path d="M43 46Q53 43 63 46 64 60 53 60T43 46Z" className={`fill-ink ${out}`} />
-          <path d="M47 56Q53 50 59 56 53 60 47 56Z" className="fill-highlight" stroke="none" />
-        </g>
-      </Tome>
+        <path d="M35 19L47 21" className={out} strokeWidth="2.5" />
+        <path d="M57 18Q63 12 70 16" className={`fill-none ${out} ${css["mic-brow"]}`} strokeWidth="2.5" />
+      </g>
+      <g className={css["mic-smirk"]}>
+        <path d="M42 53Q44 62 52 60L55 52Z" className={`fill-muted ${out}`} strokeWidth="2" />
+        <path d="M58 53Q64 53 66 47" className={`fill-none ${out}`} strokeWidth="2.2" />
+      </g>
+      <g className={`${css["mic-mouth"]} ${css.top}`}>
+        <path d="M38 47Q36 70 48 71 60 70 58 47Z" className={`fill-ink ${out}`} strokeWidth="2.5" />
+        <path d="M42 64Q48 57 54 64 48 70 42 64Z" className="fill-highlight" stroke="none" />
+      </g>
+      <path d="M37 45Q39 37 48 37T59 45Q60 54 51 61 47 63 48 57 38 55 37 45Z" className={`fill-highlight ${out}`} strokeWidth="2.5" />
+      <path d="M41 45Q43 40 48 40" className="fill-none stroke-surface" strokeWidth="2" />
+      <path d="M44 45h.1M52 45h.1" className={out} strokeWidth="2.2" />
       {[17, 79].map((x) => (
         <g key={x}>
           <rect x={x - 6} y="25" width="12" height="22" rx="5" className={`fill-muted ${out}`} strokeWidth="2.5" />
           <path d={`M${x - 2} 30V42`} className="stroke-surface" strokeWidth="1.5" opacity=".6" />
         </g>
       ))}
-      <Arm d="M19 54Q4 62 12 71 20 77 32 74" />
-      <Fist />
+      <path d="M22 51Q4 62 8 84L17 80 20 88 27 80 33 82Q38 60 22 51Z" className={`fill-muted ${out}`} strokeWidth="2.5" />
+      <path d="M22 51Q8 60 9 72 20 78 33 70 32 58 22 51Z" className={`fill-highlight ${out}`} strokeWidth="2" />
+      <path d="M22 51Q10 57 11 63 20 68 31 61 28 54 22 51Z" className={`fill-accent ${out}`} strokeWidth="2" />
       <g className={css["mic-arm"]} style={at(0, 90)}>
-        <Arm d="M84 57Q96 58 103 44" />
-        <path d="M98 45Q93 39 96 36L105 38 113 34Q117 35 115 38L109 41 117 41Q120 43 117 45L110 46 115 49Q116 52 112 52 101 54 98 45Z" className={`fill-surface ${out}`} strokeWidth="2" />
+        <path d="M73 52Q88 52 98 40L113 31Q119 33 113 39L120 40Q122 46 114 47L118 52Q115 58 106 56 94 72 75 70Z" className={`fill-muted ${out}`} strokeWidth="2.5" />
+        <path d="M73 52Q87 52 96 42 106 46 104 57 92 70 75 70Z" className={`fill-highlight ${out}`} strokeWidth="2" />
+        <path d="M73 52Q82 52 88 48 96 54 93 64 85 70 75 70Z" className={`fill-accent ${out}`} strokeWidth="2" />
       </g>
     </g>
     <path d="M88 82L82 77M97 76L96 69M114 78L119 72M120 88L127 86" className={`stroke-highlight ${css["mic-thud"]}`} />

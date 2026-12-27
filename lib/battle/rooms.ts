@@ -1,7 +1,9 @@
 import "server-only";
 import { getSupabase } from "../supabase/server";
+import { isEmote, isGame } from "./shared";
 import type {
   FriendScores,
+  PastGame,
   AnswerWay,
   Award,
   Battles,
@@ -62,7 +64,8 @@ export async function getMyRooms(): Promise<MyRoom[] | null> {
   const supabase = await getSupabase();
   const result = await supabase?.rpc("my_rooms");
   if (result?.error) console.error("my_rooms failed:", result.error.message);
-  return (result?.data as MyRoom[] | null | undefined) ?? null;
+  // A game that this version does not have yet is left out.
+  return (result?.data as MyRoom[] | null | undefined)?.filter(({ game }) => isGame(game)) ?? null;
 }
 
 /** Starts Book Hunt, or starts it again. Returns null when it worked. */
@@ -124,6 +127,20 @@ export async function startTopic(
   if (result?.error) console.error("start_topic failed:", result.error.message);
   if (!result?.data) return "failed";
   return result.data === "ok" ? null : (result.data as RoomError);
+}
+
+/** Asks for a rematch. "topic" means everyone is ready and it needs a question. */
+export async function askRematch(
+  code: string,
+  topic?: Debate["topic"],
+): Promise<"ok" | "waiting" | "topic" | RoomError> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("rematch", {
+    p_code: code,
+    ...(topic && { p_key: serverKey(), p_topic: topic }),
+  });
+  if (result?.error) console.error("rematch failed:", result.error.message);
+  return (result?.data as "ok" | "waiting" | "topic" | RoomError | null | undefined) ?? "failed";
 }
 
 /** Adds to what this player said. Returns whether it counted. */
@@ -233,6 +250,14 @@ export async function getMyBattles(): Promise<Battles | null> {
   return (result?.data as Battles | null | undefined) ?? null;
 }
 
+/** Your last games, newest first, or none if we could not ask. */
+export async function getMyHistory(): Promise<PastGame[]> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("my_history");
+  if (result?.error) console.error("my_history failed:", result.error.message);
+  return ((result?.data as PastGame[] | null | undefined) ?? []).filter(({ game }) => isGame(game));
+}
+
 /** This week's best scores among friends. Null if we could not ask. */
 export async function getFriendScores(): Promise<FriendScores | null> {
   const supabase = await getSupabase();
@@ -244,7 +269,12 @@ export async function getFriendScores(): Promise<FriendScores | null> {
 /** Achievements, or none if we could not ask. */
 export async function getMyAwards(): Promise<Award[]> {
   const supabase = await getSupabase();
-  const result = await supabase?.rpc("my_awards");
-  if (result?.error) console.error("my_awards failed:", result.error.message);
-  return (result?.data as Award[] | null | undefined) ?? [];
+  if (!supabase) return [];
+  // The legendary ones have a database file of their own, which may not have run.
+  const results = await Promise.all([supabase.rpc("my_awards"), supabase.rpc("my_legends")]);
+  return results.flatMap(({ data, error }) => {
+    if (error) console.error("Achievements failed:", error.message);
+    // One that this version does not have yet is left out.
+    return ((data as Award[] | null) ?? []).filter(({ emote }) => isEmote(emote));
+  });
 }

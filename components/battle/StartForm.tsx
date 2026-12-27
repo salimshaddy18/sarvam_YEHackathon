@@ -14,9 +14,12 @@ const option =
 export function StartForm({
   room,
   onStart,
+  quiet = false,
 }: {
   room: Room;
   onStart: () => void;
+  /** For when something else is the main button. */
+  quiet?: boolean;
 }) {
   const t = useI18n().messages.battle;
   const [state, action, pending] = useActionState(start, {});
@@ -71,7 +74,7 @@ export function StartForm({
           ))}
         </div>
       </fieldset>
-      <Button disabled={pending} className="mt-4 w-full">
+      <Button disabled={pending} variant={quiet ? "quiet" : "primary"} className="mt-4 w-full">
         {room.status === "finished" ? t.playAgain : t.start}
       </Button>
       {state.error && (
@@ -87,9 +90,12 @@ export function StartForm({
 export function StartNow({
   room,
   onStart,
+  quiet = false,
 }: {
   room: Room;
   onStart: () => void;
+  /** For when something else is the main button. */
+  quiet?: boolean;
 }) {
   const t = useI18n().messages.battle;
   const [state, action, pending] = useActionState(startDebate, {});
@@ -100,7 +106,7 @@ export function StartNow({
   return (
     <form action={action} className="mt-8">
       <input type="hidden" name="code" value={room.code} />
-      <Button disabled={pending} className="w-full">
+      <Button disabled={pending} variant={quiet ? "quiet" : "primary"} className="w-full">
         {pending
           ? t.debate.choosing
           : room.status === "finished"

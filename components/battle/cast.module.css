@@ -16,7 +16,7 @@
 .cast[data-kind="laugh"] { --accent: #1f7a72; }
 .cast[data-kind="clap"] { --accent: #3465a4; }
 .cast[data-kind="heart"] { --accent: #b04a63; --highlight: #f08a8f; }
-.cast[data-kind="king"] { --accent: #6a4a9c; }
+.cast[data-kind="king"] { --accent: #6a4a9c; --muted: #a5602f; }
 .cast[data-kind="wow"] { --accent: #a5643a; --muted: #8a6347; }
 .cast[data-kind="fire"] { --accent: #b5533c; --highlight: #f5a742; }
 .cast[data-kind="cry"] { --accent: #3f7fb0; --highlight: #9fcbe6; }
@@ -25,4 +25,20 @@
 .cast[data-kind="quill"] { --accent: #a63d4f; }
 .cast[data-kind="ghost"] { --accent: #7466ad; --line: #d9d4ea; }
 .cast[data-kind="boom"] { --accent: #c25a35; }
-.cast[data-kind="mic"] { --accent: #35506e; }
+.cast[data-kind="mic"] { --accent: #cf4436; --muted: #2f6db0; }
+/* The legendary ones. They may use more colours than the rest. See legends.tsx. */
+.cast[data-kind="phoenix"] { --accent: #e0402a; --muted: #f5822a; --highlight: #ffc23d; --line: #ffe48f; }
+.cast[data-kind="kraken"] { --accent: #7b3fb8; --muted: #1f7f9c; --highlight: #ff7ab0; --line: #86e6dc; }
+.cast[data-kind="robot"] { --accent: #3d5590; --muted: #dd4438; --highlight: #3fe3d2; --line: #a9bcda; }
+.cast[data-kind="wizard"] { --accent: #4632a8; --muted: #c34fd6; --highlight: #ffd65c; --line: #8fd6ff; }
+.cast[data-kind="whale"] { --accent: #3150b8; --muted: #7a35b5; --highlight: #ff8fd0; --line: #7fe6f5; }
+.cast[data-kind="sun"] { --accent: #ff8a24; --muted: #dd3a2c; --highlight: #ffcc3f; --line: #ffe99a; }
+/* The crew. See crew.tsx. */
+.cast[data-kind="lamp"] { --accent: #3c7d63; }
+.cast[data-kind="mug"] { --accent: #c96f4a; --muted: #7a4a30; }
+.cast[data-kind="clock"] { --accent: #b8493f; }
+.cast[data-kind="globe"] { --accent: #4f94b8; --line: #a9c98a; --muted: #5f7f4a; }
+.cast[data-kind="trophy"] { --accent: #e0a02f; --highlight: #f8d477; }
+.cast[data-kind="paper"] { --accent: #7fb6d8; }
+.cast[data-kind="pencil"] { --accent: #f0b23c; --highlight: #ee9a93; --line: #f0d3a4; }
+.cast[data-kind="eraser"] { --accent: #4a6fa5; --highlight: #f2a3a0; }

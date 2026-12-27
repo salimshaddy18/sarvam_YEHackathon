@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { db, missingTable, myId } from "@/components/reading/db";
 import { useStored } from "@/components/reading/storage";
 import { buttonStyle } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Section } from "./Section";
@@ -214,7 +215,7 @@ export function Friends({
           {status.message}
         </p>
         {social.friends.length === 0 ? (
-          <p className="text-muted">{t.noFriends}</p>
+          <EmptyState kind="lamp" text={t.noFriends} />
         ) : (
           <ul className="-mt-4 divide-y divide-line">
             {social.friends.map((friend) => (

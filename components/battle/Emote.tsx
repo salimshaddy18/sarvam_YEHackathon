@@ -1,10 +1,13 @@
 import type { CSSProperties } from "react";
-import type { Emote } from "@/lib/battle/shared";
+import { isLegend, type Crew, type Emote } from "@/lib/battle/shared";
 import colours from "./cast.module.css";
 import * as cast from "./cast";
+import * as crew from "./crew";
 import css from "./fun.module.css";
+import * as legends from "./legends";
 
-// cast.tsx draws the characters, and fun.module.css makes them move.
+// cast.tsx draws the emotes, legends.tsx the hardest ones to earn, and crew.tsx
+// everyone else. fun.module.css and legends.module.css make them move.
 
 const line = {
   strokeWidth: 3,
@@ -12,10 +15,11 @@ const line = {
   strokeLinejoin: "round",
 } as const;
 
-const drawings: Record<Emote, React.ReactNode> = cast;
+type Kind = Emote | Crew;
+const drawings: Record<Kind, React.ReactNode> = { ...cast, ...crew, ...legends };
 
 /** A character inside a bigger drawing. A parent with css.live plays it. */
-export function Figure({ kind, x, y, size }: { kind: Emote; x: number; y: number; size: number }) {
+export function Figure({ kind, x, y, size }: { kind: Crew; x: number; y: number; size: number }) {
   return (
     <svg x={x} y={y} width={size} height={size} viewBox="-4 -4 108 108" data-kind={kind} className={`overflow-visible ${css.cast} ${colours.cast}`} {...line}>
       {drawings[kind]}
@@ -29,14 +33,14 @@ export function EmoteArt({
   live = false,
   className = "",
 }: {
-  kind: Emote;
+  kind: Kind;
   live?: boolean;
   className?: string;
 }) {
   return (
     <span
       aria-hidden
-      className={`inline-block ${live ? css.live : ""} ${className}`}
+      className={`inline-block ${live ? (isLegend(kind) ? "legend-live" : css.live) : ""} ${className}`}
     >
       <svg viewBox="-4 -4 108 108" data-kind={kind} className={`size-full overflow-visible ${css.cast} ${colours.cast}`} {...line}>
         {drawings[kind]}
