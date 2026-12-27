@@ -13,6 +13,8 @@ import {
 } from "@/lib/habit";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
+import { nextReward } from "@/lib/streak";
+import { useNextReward } from "./useNextReward";
 import { DayCover, titlesOf, type HabitBook } from "./DayCover";
 
 export type Habit = {
@@ -36,6 +38,7 @@ export function WeekShelf({
     const day = addDays(today, index - 6);
     return { day, read: days.find((each) => each.day === day) };
   });
+  const next = useNextReward(nextReward(days, today));
   const minutes = week[6].read?.minutes ?? 0;
   const progress =
     goal && minutes < goal
@@ -65,6 +68,7 @@ export function WeekShelf({
         ) : (
           <p className="mt-2 text-muted">{t.start}</p>
         )}
+        {next && <p className="mt-1 text-sm text-muted">{next}</p>}
         {progress && (
           <div className="mt-4">
             <p className="mb-2 text-sm font-medium">{progress}</p>

@@ -17,6 +17,14 @@ export const emblems = [
   "tree",
   "key",
 ] as const;
+/** Earned by reading many days in a row. lib/streak.ts says how many. */
+export const rewardEmblems = [
+  "candle",
+  "sun",
+  "butterfly",
+  "comet",
+  "crown",
+] as const;
 /** This or that. People pick at most one from each pair. */
 export const quirkPairs = [
   ["happy", "haunting"],
@@ -61,7 +69,8 @@ export const mostGenres = 3;
 export const nameLength = 30;
 export const lineLength = 80;
 
-export type Emblem = (typeof emblems)[number];
+export type RewardEmblem = (typeof rewardEmblems)[number];
+export type Emblem = (typeof emblems)[number] | RewardEmblem;
 export type Quirk = (typeof quirkPairs)[number][number];
 export type Frame = (typeof frames)[number];
 export type Ink = (typeof inks)[number];
@@ -109,7 +118,7 @@ export function toCard(value: unknown): Card {
     ),
     belovedBook: line(from.belovedBook, lineLength),
     motto: line(from.motto, lineLength),
-    emblem: one(emblems, from.emblem) ?? "lamp",
+    emblem: one([...emblems, ...rewardEmblems], from.emblem) ?? "lamp",
     frame: one(frames, from.frame) ?? "lines",
     ink: one(inks, from.ink) ?? inks[0],
     moment: one(moments, from.moment) ?? null,

@@ -3,6 +3,7 @@ import { endSession } from "@/app/login/actions";
 import { YourBooks } from "@/components/author/YourBooks";
 import { Achievements, Scores } from "@/components/battle/Record";
 import { CardSection, ReadingRows } from "@/components/card/CardSection";
+import { RewardRow } from "@/components/habit/RewardRow";
 import { MonthPage } from "@/components/habit/MonthPage";
 import { AddedBooks } from "@/components/library/AddedBooks";
 import { Activity } from "@/components/profile/Activity";
@@ -59,6 +60,7 @@ export default async function ProfilePage() {
                   <MonthPage days={days} today={today()} books={books} />
                 </section>
               )}
+              {days && <RewardRow days={days} />}
               <ReadingRows user={user} progress={progress} />
             </>
           }

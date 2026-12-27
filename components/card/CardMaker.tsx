@@ -30,6 +30,7 @@ import {
   quirkPairs,
   titleOf,
   type Card,
+  type RewardEmblem,
 } from "@/lib/card";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
@@ -94,10 +95,13 @@ function Choice({
 /** Asks one thing at a time, while the answers turn into a book beside it. */
 export function CardMaker({
   first,
+  rewards,
   fallbackName,
   books,
 }: {
   first: Card;
+  /** The streak emblems they have earned. */
+  rewards: RewardEmblem[];
   /** Stands on the card until they type a name. */
   fallbackName: string;
   books: MakerBook[];
@@ -310,7 +314,7 @@ export function CardMaker({
         <fieldset>
           <legend className="text-sm font-medium">{t.emblem}</legend>
           <div className="mt-2 grid grid-cols-4 gap-2">
-            {emblems.map((emblem) => (
+            {[...emblems, ...rewards].map((emblem) => (
               <Choice
                 key={emblem}
                 name="emblem"
