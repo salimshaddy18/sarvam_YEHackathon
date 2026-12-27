@@ -1,9 +1,14 @@
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { Cover } from "@/components/library/Cover";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getAllBooks } from "@/lib/books/library";
 import { fill } from "@/lib/i18n/languages";
 import { getMessages } from "@/lib/i18n/server";
 import type { User } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
+import { getRelays } from "./relays";
+import { RelaySteps } from "./RelaySteps";
 import { StartRelay } from "./StartRelay";
 
 type Name = { username: string };
@@ -17,32 +22,26 @@ export async function RelaySection({
   /** Books already open, offered first. */
   reading: string[];
 }) {
-  const messages = await getMessages();
-  const t = messages.relay;
-  const me = user.id;
-  const supabase = me ? await getSupabase() : null;
-
-  const heading = (
+  const t = (await getMessages()).relay;
+  const relays = await getRelays(user);
+  const supabase = relays && (await getSupabase());
+  const intro = (
     <>
       <h2 className="font-serif text-section font-medium">{t.title}</h2>
-      <p className="mt-2 text-muted">{t.pitch}</p>
+      <div className="mt-4">
+        <RelaySteps />
+      </div>
     </>
   );
-  if (!me || !supabase)
+  if (!relays || !supabase)
     return (
-      <section className="mt-12">
-        {heading}
-        <p className="mt-2 text-muted">{t.needAccount}</p>
-      </section>
+      <>
+        {intro}
+        <p className="mt-6 text-muted">{t.needAccount}</p>
+      </>
     );
 
-  const [relays, links, books] = await Promise.all([
-    supabase
-      .from("relays")
-      .select(
-        "id, book, chapter, chapters, creator, partner, teacher, stage, from:profiles!relays_creator_fkey(username), to:profiles!relays_partner_fkey(username)",
-      )
-      .order("updated_at", { ascending: false }),
+  const [links, books] = await Promise.all([
     supabase
       .from("friendships")
       .select(
@@ -51,9 +50,6 @@ export async function RelaySection({
       .eq("status", "accepted"),
     getAllBooks(),
   ]);
-  // Until the migration is run there is nothing to show.
-  if (relays.error) return null;
-
   const friends = (
     (links.data ?? []) as unknown as {
       requester: string;
@@ -62,66 +58,100 @@ export async function RelaySection({
       to: Name;
     }[]
   ).map((link) =>
-    link.requester === me
+    link.requester === user.id
       ? { id: link.addressee, name: link.to.username }
       : { id: link.requester, name: link.from.username },
   );
-  const first = (slug: string) => (reading.includes(slug) ? 0 : 1);
+  // The book read last comes first, and books not opened yet at the end.
+  const first = (slug: string) =>
+    reading.includes(slug) ? reading.indexOf(slug) : reading.length;
+  const start = (
+    <StartRelay
+      main={relays.length === 0 && reading.length > 0}
+      books={[...books]
+        .sort((a, b) => first(a.slug) - first(b.slug))
+        .map(({ slug, title, author, cover }) => ({
+          slug,
+          title,
+          author,
+          cover,
+        }))}
+      friends={friends}
+    />
+  );
 
   return (
-    <section className="mt-12">
-      {heading}
-      <ul className="mt-2 divide-y divide-line">
-        {(
-          relays.data as unknown as (Omit<
-            NonNullable<typeof relays.data>[number],
-            "from" | "to"
-          > & { from: Name; to: Name })[]
-        ).map((relay) => {
-          const title =
-            books.find(({ slug }) => slug === relay.book)?.title ?? relay.book;
-          const other = (relay.creator === me ? relay.to : relay.from).username;
-          const alone = relay.creator === relay.partner;
-          const listener =
-            relay.teacher === relay.creator ? relay.partner : relay.creator;
-          const mine =
-            (relay.stage === "explain" && relay.teacher === me) ||
-            (relay.stage === "answer" && listener === me);
-          return (
-            <li key={relay.id}>
-              <Link
-                href={`/read/relay/${relay.id}`}
-                className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 py-2"
-              >
-                <span className="min-w-0">
-                  <span className="font-medium text-accent">{title}</span>
-                  <span className="block text-sm text-muted">
-                    {alone ? t.practice : fill(t.withName, { name: other })}
-                    {" · "}
-                    {fill(t.chapterOf, {
-                      n: relay.chapter + 1,
-                      total: relay.chapters,
-                    })}
-                  </span>
-                </span>
-                <span className="text-sm font-medium">
-                  {relay.stage === "done"
-                    ? t.finished
-                    : mine
-                      ? t.yourTurn
-                      : fill(t.waiting, { name: other })}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <StartRelay
-        books={[...books]
-          .sort((a, b) => first(a.slug) - first(b.slug))
-          .map(({ slug, title }) => ({ slug, title }))}
-        friends={friends}
-      />
-    </section>
+    <>
+      {intro}
+      {relays.length === 0 ? (
+        <div className="mt-6">{start}</div>
+      ) : (
+        <>
+          <ul className="mt-6 grid grid-cols-1 gap-4">
+            {relays.map((relay) => {
+              const book = books.find(({ slug }) => slug === relay.book);
+              const done = relay.stage === "done";
+              const place = fill(t.chapterOf, {
+                n: relay.chapter + 1,
+                total: relay.chapters,
+              });
+              return (
+                <li key={relay.id}>
+                  <Link
+                    href={`/read/relay/${relay.id}`}
+                    className={`flex items-center gap-4 rounded-control border p-4 transition-transform duration-(--fast) ease-glide active:scale-[0.98] ${relay.turn ? "border-accent bg-surface" : "border-line hover:border-muted"}`}
+                  >
+                    {book && (
+                      <span className="w-16 shrink-0">
+                        <Cover book={book} />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-serif text-section font-medium break-words">
+                        {book?.title ?? relay.book}
+                      </span>
+                      <span className="mt-1 mb-2 block text-sm text-muted">
+                        {relay.other === null
+                          ? t.practice
+                          : fill(t.withName, { name: relay.other })}
+                        {" · "}
+                        {place}
+                      </span>
+                      <ProgressBar
+                        value={done ? 1 : relay.chapter / relay.chapters}
+                        label={place}
+                      />
+                      <span
+                        className={`mt-2 block text-sm font-medium ${relay.turn ? "text-accent" : "text-muted"}`}
+                      >
+                        {done
+                          ? t.finished
+                          : relay.turn === "explain"
+                            ? t.turnExplain
+                            : relay.turn === "answer"
+                              ? t.turnQuiz
+                              : fill(t.waiting, { name: relay.other ?? "" })}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <details className="group mt-4">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium text-accent [&::-webkit-details-marker]:hidden">
+              {t.another}
+              <ChevronDown
+                aria-hidden
+                size={20}
+                strokeWidth={1.5}
+                className="transition-transform duration-(--base) ease-glide group-open:rotate-180"
+              />
+            </summary>
+            <div className="mt-2">{start}</div>
+          </details>
+        </>
+      )}
+    </>
   );
 }

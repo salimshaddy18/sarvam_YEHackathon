@@ -110,6 +110,7 @@ export const en = {
     cover: "Cover of {title}",
   },
   reading: {
+    more: "More books ({count})",
     finished: "Finished",
     noFinished: "Books you finish will rest here.",
     title: "What are you reading?",
@@ -118,7 +119,12 @@ export const en = {
   },
   relay: {
     title: "Reading relay",
-    pitch: "Explain a chapter aloud. Your friend listens and takes a short quiz. Pass, and the next chapter opens.",
+    stepExplain: "Explain a chapter aloud",
+    stepQuiz: "Your friend takes a quiz",
+    stepNext: "The next chapter opens",
+    turnExplain: "Your turn to explain",
+    turnQuiz: "Your turn to take the quiz",
+    another: "Start another relay",
     needAccount: "Make an account or continue as a guest to start a relay.",
     book: "Book",
     partner: "Read with",
