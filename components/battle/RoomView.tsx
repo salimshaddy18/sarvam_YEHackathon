@@ -1,5 +1,6 @@
 "use client";
 
+import { Swords } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { leave } from "@/app/(app)/battle/actions";
@@ -24,6 +25,7 @@ import { SoundButton } from "./SoundButton";
 import { StartForm, StartNow } from "./StartForm";
 import { useRoom } from "./useRoom";
 import { Verdicts } from "./Verdicts";
+import { Versus } from "./Versus";
 import { Winner } from "./Winner";
 
 /** One room, from waiting for friends to the winner. */
@@ -91,6 +93,7 @@ export function RoomView({
       {finished && scored && top > 0 && stage === "finale" && (
         <Finale room={room} onDone={next} />
       )}
+      {room.status === "waiting" && room.players.length === 2 && <Versus room={room} />}
       <div className="relative min-w-0">
         <SoundButton />
         {playing && room.round ? (
@@ -194,7 +197,7 @@ function Unlocked({ emote }: { emote: Special }) {
   return (
     <div
       role="status"
-      className={`relative mt-6 flex items-center gap-4 rounded-sheet border-2 border-ink bg-highlight p-4 text-ink ${css.stamp}`}
+      className={`relative mt-6 flex items-center gap-4 rounded-sheet border-2 border-accent bg-surface p-4 ${css.stamp}`}
     >
       <Scraps count={24} far={140} />
       <EmoteArt kind={emote} live className="size-24 shrink-0" />
@@ -231,9 +234,18 @@ function Invite({ code, main }: { code: string; main: boolean }) {
 
   return (
     <div className="mt-8 text-center">
-      <p className="text-sm text-muted">{t.code}</p>
-      <div className="mt-2">
-        <CodeTiles code={code} />
+      <div
+        className="mx-auto flex w-fit max-w-full -rotate-1 rounded-sheet border-2 border-muted bg-surface"
+      >
+        <div className="min-w-0 p-4">
+          <p className="text-sm font-medium">{t.code}</p>
+          <div className="mt-2">
+            <CodeTiles code={code} />
+          </div>
+        </div>
+        <div className="grid w-16 shrink-0 place-items-center border-l-2 border-dashed border-muted text-accent">
+          <Swords aria-hidden size={32} strokeWidth={1.5} />
+        </div>
       </div>
       <Button
         type="button"

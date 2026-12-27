@@ -4,11 +4,11 @@ import { frames } from "@/lib/card";
 
 const cloths = [
   "bg-accent text-on-accent",
-  "bg-ink text-paper",
-  "bg-muted text-paper",
+  "bg-accent/25 text-ink",
+  "bg-surface text-ink",
 ];
 
-/** The three cloths of our book covers, taken in turn. */
+/** The theme colour, its tint and plain paper, taken in turn. */
 export const clothOf = (index: number) => cloths[index % cloths.length];
 
 /** A small cloth-bound book with anything stamped on its cover. */

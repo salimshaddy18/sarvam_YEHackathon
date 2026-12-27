@@ -42,8 +42,16 @@ export async function drawResult(result: {
   canvas.height = height;
   const pen = canvas.getContext("2d")!;
   // The character is always in daylight colours, so the picture is too.
-  const page = getComputedStyle(result.art);
-  const colour = (name: string) => page.getPropertyValue(`--${name}`).trim();
+  // The character has colours of its own, so ask what is around it.
+  const frame = result.art.parentElement!;
+  const ink = frame.style;
+  /** A colour of the theme, worked out by the browser so the canvas can use it. */
+  const colour = (name: string) => {
+    ink.color = `var(--${name})`;
+    const { color } = getComputedStyle(frame);
+    ink.color = "";
+    return color;
+  };
   const serif = getComputedStyle(document.querySelector("h1")!).fontFamily;
   const sans = getComputedStyle(document.body).fontFamily;
   pen.textAlign = "center";

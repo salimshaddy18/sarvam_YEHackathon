@@ -1,0 +1,32 @@
+/*
+ * The drawn stage, which needs dark lines on light paper in every theme. The
+ * characters on it have colours of their own, in cast.module.css.
+ *
+ * Nothing here knows the name of a theme. A light theme passes straight
+ * through. In a dark one, each colour keeps its hue and gets the lightness it
+ * has by day. A theme only has to set the colours in DESIGN.md and its
+ * color-scheme.
+ */
+body:has(.day) {
+  --page-paper: var(--paper);
+  --page-surface: var(--surface);
+  --page-ink: var(--ink);
+  --page-muted: var(--muted);
+  --page-line: var(--line);
+  --page-accent: var(--accent);
+  --page-on-accent: var(--on-accent);
+  --page-highlight: var(--highlight);
+  --page-danger: var(--danger);
+}
+.day {
+  /* By night the ink is the colour of paper, so the paper is made from it. */
+  --paper: light-dark(var(--page-paper), oklch(from var(--page-ink) 0.94 c h));
+  --surface: light-dark(var(--page-surface), oklch(from var(--page-ink) 0.97 calc(c * 0.7) h));
+  --line: light-dark(var(--page-line), oklch(from var(--page-ink) 0.86 calc(c * 1.4) h));
+  --ink: light-dark(var(--page-ink), oklch(from var(--page-ink) 0.26 c h));
+  --muted: light-dark(var(--page-muted), oklch(from var(--page-muted) 0.46 c h));
+  --accent: light-dark(var(--page-accent), oklch(from var(--page-accent) 0.38 c h));
+  --on-accent: light-dark(var(--page-on-accent), oklch(1 0 0));
+  --highlight: light-dark(var(--page-highlight), oklch(from var(--page-highlight) 0.89 calc(c * 1.4) h));
+  --danger: light-dark(var(--page-danger), oklch(from var(--page-danger) 0.44 calc(c * 1.4) h));
+}

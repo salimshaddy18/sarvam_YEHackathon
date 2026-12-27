@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { join } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/TextField";
 import { useI18n } from "@/lib/i18n/client";
+import css from "./arena.module.css";
 
 /** Type a code, or just agree when a friend's link already has it. */
 export function JoinForm({ code }: { code?: string }) {
@@ -30,25 +30,71 @@ export function JoinForm({ code }: { code?: string }) {
       </form>
     );
 
+  return <Ticket action={action} pending={pending} error={error} />;
+}
+
+/** A ticket with four boxes for the code. Its stub tears off when you join. */
+function Ticket({
+  action,
+  pending,
+  error,
+}: {
+  action: (form: FormData) => void;
+  pending: boolean;
+  error?: string;
+}) {
+  const t = useI18n().messages.battle;
+  const [code, setCode] = useState("");
   return (
-    <form action={action} noValidate className="mt-12 lg:mt-8">
-      <h2 className="font-serif text-section font-medium">{t.joinTitle}</h2>
-      <div className="mt-4">
-        <TextField
-          name="code"
-          label={t.code}
-          hint={t.codeHint}
-          error={error}
-          defaultValue={state.code}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          maxLength={8}
-        />
-      </div>
-      <Button variant="quiet" disabled={pending} className="mt-4 w-full">
-        {pending ? t.joining : t.join}
-      </Button>
-    </form>
+    <section>
+      <h2 className="font-serif text-title font-medium">{t.joinTitle}</h2>
+      <form action={action} noValidate className="mt-6 flex">
+        <div className="min-w-0 flex-1 rounded-l-sheet border-2 border-r-0 border-muted bg-surface p-3 lg:p-6">
+          <label htmlFor="code" className="font-medium">
+            {t.code}
+          </label>
+          <div className="relative mt-2 rounded-control outline-offset-4 has-focus-visible:outline-2 has-focus-visible:outline-accent">
+            <div aria-hidden className="grid grid-cols-4 gap-2">
+              {[0, 1, 2, 3].map((place) => (
+                <span
+                  key={place}
+                  className={`grid h-16 place-items-center rounded-control border-2 bg-paper font-serif text-title font-medium ${place === code.length ? "border-accent" : "border-line"}`}
+                >
+                  {code[place]}
+                </span>
+              ))}
+            </div>
+            {/* One real field on top, so pasting and screen readers just work. */}
+            <input
+              id="code"
+              name="code"
+              value={code}
+              onChange={(event) =>
+                setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4))
+              }
+              aria-invalid={error ? true : undefined}
+              aria-describedby="code-note"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              className="absolute inset-0 size-full cursor-text opacity-0"
+            />
+          </div>
+        </div>
+        <button
+          disabled={pending}
+          className={`w-28 shrink-0 cursor-pointer rounded-r-sheet border-2 border-muted bg-surface px-1 font-serif text-accent text-sm font-medium text-balance sm:text-base lg:w-32 lg:text-section ${css.stub} ${pending ? css.torn : ""}`}
+        >
+          {pending ? t.joining : t.join}
+        </button>
+      </form>
+      <p
+        id="code-note"
+        role={error ? "alert" : undefined}
+        className={`mt-2 text-sm ${error ? "text-danger" : "text-muted"}`}
+      >
+        {error ?? t.codeHint}
+      </p>
+    </section>
   );
 }

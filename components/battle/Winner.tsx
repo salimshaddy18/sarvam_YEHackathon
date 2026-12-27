@@ -52,7 +52,7 @@ export function Winner({ room }: { room: Room }) {
       </h1>
       {beat > 0 && room.best ? (
         <div
-          className={`relative mx-auto mt-4 w-fit max-w-full rounded-sheet border-2 border-ink bg-highlight px-6 py-4 text-ink ${css.stamp}`}
+          className={`relative mx-auto mt-4 w-fit max-w-full rounded-sheet border-2 border-accent bg-surface px-6 py-4 ${css.stamp}`}
         >
           <Scraps count={24} far={140} />
           <p className="font-serif text-section font-medium text-balance">{t.beatBest}</p>

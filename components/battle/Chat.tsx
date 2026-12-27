@@ -65,7 +65,7 @@ export function Chat({
 
   return (
     <section className="mt-8 overflow-hidden rounded-sheet border border-line bg-surface">
-      <h2 className="flex items-center gap-3 bg-accent px-4 py-2 font-serif text-section font-medium text-on-accent">
+      <h2 className="flex items-center gap-3 border-b border-line px-4 py-2 font-serif text-section font-medium">
         <EmoteArt kind="wow" className="size-10 shrink-0" />
         {t.chat}
       </h2>
