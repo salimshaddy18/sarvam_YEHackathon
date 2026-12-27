@@ -113,6 +113,7 @@ export async function getSummaryVoice(
         pace,
         temperature,
         output_audio_codec: "mp3",
+        speech_sample_rate: 48000,
       }),
     ),
   );

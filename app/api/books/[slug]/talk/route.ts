@@ -1,9 +1,11 @@
 import { fail, sarvamKey } from "@/app/read/sarvam";
-import { getCharacters } from "@/lib/books/characters";
+import { getBooks } from "@/lib/books";
+import { getCharacters, introduce } from "@/lib/books/characters";
 import { getAllBooks } from "@/lib/books/library";
 import { answer, type Said } from "@/lib/books/talk";
 import { getBookText } from "@/lib/books/text";
 import { isLanguage } from "@/lib/i18n/languages";
+import { messagesIn } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
 import { getUser } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
@@ -17,21 +19,18 @@ function readSaid(value: unknown): Said[] | null {
     mine: one?.mine === true,
     text: typeof one?.text === "string" ? one.text.trim() : "",
   }));
-  // The model wants the reader to speak first and last, in turns.
-  while (said.length > 0 && !said[0].mine) said.shift();
-  return said.length > 0 &&
-    said.every(
-      ({ mine, text }, index) =>
-        text &&
-        text.length <= (mine ? 500 : 1200) &&
-        mine === (index % 2 === 0),
-    ) &&
-    said.at(-1)!.mine
+  // They take turns, and the reader spoke last. An empty talk asks for a greeting.
+  return said.every(
+    ({ mine, text }, index) =>
+      text &&
+      text.length <= (mine ? 500 : 1200) &&
+      mine === ((said.length - index) % 2 === 1),
+  )
     ? said
     : null;
 }
 
-/** One answer from the book, or from one of its characters. */
+/** One answer or greeting from the book, or from one of its characters. */
 export async function POST(
   request: Request,
   { params }: RouteContext<"/api/books/[slug]/talk">,
@@ -49,8 +48,8 @@ export async function POST(
   ]);
   const book = books.find((known) => known.slug === slug);
   if (!user || !book || !text) return fail("no-book", 404);
-  const person =
-    who === null ? null : (await getCharacters(book))?.[Number(who)];
+  const people = await getCharacters(book);
+  const person = who === null ? null : people?.[Number(who)];
   if (person === undefined) return fail("no-person", 400);
 
   // The local test account is not in the database, so nobody counts for it.
@@ -62,11 +61,27 @@ export async function POST(
     if (!data) return fail("enough", 429);
   }
 
+  const shown = await introduce(book, people ?? [], language, key);
+  const messages = messagesIn(language);
+  const title = getBooks(language, messages).find(
+    (known) => known.slug === slug,
+  )?.title;
+  const spellings =
+    language === book.textLanguage
+      ? []
+      : [
+          ...(title ? [`${book.originalTitle} = ${title}`] : []),
+          ...shown.map(({ name }, index) => `${people![index].name} = ${name}`),
+        ];
+
   const reply = await answer({
     book,
     text,
     page: (await getProgress(user))[slug] ?? 0,
     who: person,
+    spokenName: person ? shown[Number(who)]?.name : undefined,
+    spellings,
+    words: messages.talk.words,
     language,
     said,
     key,

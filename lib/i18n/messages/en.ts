@@ -562,6 +562,11 @@ export const en = {
       noMic: "We can't use your microphone. Allow it in your browser, or type instead.",
     },
     words: {
+      // Said instead of an answer, when a reader may be in danger.
+      care: "I am so sorry you feel this way. I am an AI, so this is not a game now: you matter, and you do not have to face this alone. Please talk to someone you trust right away. You can also call Tele-MANAS on 14416, free, day and night. If you are a child and someone is hurting you, call 1098.",
+      aiCharacter: "Truthfully? I am an AI playing {name}. But ask me anything about the story.",
+      aiBook: "Truthfully? I am an AI speaking for this book. But ask me anything about the story.",
+      later: "Ah, who knows what comes next? Read on, and then we will talk about it.",
       helloBook: "Hello! I am {title}. I have been waiting for someone to talk to. What would you like to know?",
       helloCharacter: "Hello, I am {name}. What would you like to ask me?",
       askBook: ["What are you about?", "Who should I meet in your pages?", "Why should I read you?"],

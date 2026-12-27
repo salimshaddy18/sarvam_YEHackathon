@@ -2,6 +2,7 @@ import { fail, sarvamKey } from "@/app/read/sarvam";
 import { getBooks } from "@/lib/books";
 import { getCharacters, introduce } from "@/lib/books/characters";
 import { getAllBooks } from "@/lib/books/library";
+import { soundsOf } from "@/lib/books/sounds";
 import { isLanguage } from "@/lib/i18n/languages";
 import { messagesIn } from "@/lib/i18n/server";
 
@@ -28,11 +29,11 @@ export async function POST(
     book.title;
   const people = await getCharacters(book);
   const shown = people && (await introduce(book, people, language, key));
+  const sounds = soundsOf(people ?? []);
   return Response.json({
     words: messages.talk.words,
     title,
     people:
-      people &&
-      shown?.map((one, index) => ({ ...one, voice: people[index].voice })),
+      people && shown?.map((one, index) => ({ ...one, sound: sounds[index] })),
   });
 }

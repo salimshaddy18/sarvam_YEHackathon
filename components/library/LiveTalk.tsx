@@ -3,7 +3,6 @@
 import { Hand, Mic, MicOff, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ask } from "@/components/reading/sarvam-client";
-import type { Mood } from "@/components/reading/voices";
 import type { Book } from "@/lib/books";
 import type { Said } from "@/lib/books/talk";
 import { useI18n } from "@/lib/i18n/client";
@@ -19,7 +18,7 @@ import { startLive, type Live, type LivePhase } from "./live";
 export function LiveTalk({
   book,
   name,
-  mood,
+  sound,
   language,
   hello,
   said,
@@ -29,7 +28,8 @@ export function LiveTalk({
   book: Pick<Book, "slug" | "title" | "author" | "cover">;
   /** Who they are talking to. */
   name: string;
-  mood: Mood;
+  /** The voice they speak with. */
+  sound: string;
   language: Language;
   /** Said aloud first, when the talk is new. */
   hello: string;
@@ -54,7 +54,7 @@ export function LiveTalk({
   const [first] = useState({
     slug: book.slug,
     language,
-    mood,
+    sound,
     hello: said.length === 0 ? hello : null,
   });
 
@@ -78,7 +78,8 @@ export function LiveTalk({
             text,
             language: first.language,
             from: first.language,
-            mood: first.mood,
+            mood: first.sound,
+            live: true,
           })
         ).audio,
       onPhase: setPhase,

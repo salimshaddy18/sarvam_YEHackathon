@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ask } from "@/components/reading/sarvam-client";
 import { chunks } from "@/components/reading/speech";
-import type { Mood } from "@/components/reading/voices";
 import type { Language } from "@/lib/i18n/languages";
 
 /** A moment of silence. Phones only let a page speak if a tap starts it. */
@@ -25,9 +24,9 @@ function clipOf(id: string, load: () => Promise<Clip>) {
   return clip;
 }
 
-/** A short text in its own language. */
+/** A short text in its own language. `sound` is a mood, or a character's voice. */
 export const speak =
-  (text: string, language: Language, mood: Mood = "warm") =>
+  (text: string, language: Language, sound: string = "warm") =>
   async () => {
     // Sarvam takes about 1000 letters at a time.
     const parts = await Promise.all(
@@ -36,7 +35,7 @@ export const speak =
           text: part,
           language,
           from: language,
-          mood,
+          mood: sound,
         }),
       ),
     );

@@ -3,11 +3,10 @@
 import { ArrowUp, AudioLines, Square, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ask } from "@/components/reading/sarvam-client";
-import type { Mood } from "@/components/reading/voices";
+import { moodOf } from "@/components/reading/voices";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import type { Book } from "@/lib/books";
-import type { CharacterVoice } from "@/lib/books/characters";
 import type { Said } from "@/lib/books/talk";
 import { useI18n } from "@/lib/i18n/client";
 import {
@@ -21,7 +20,7 @@ import { BookBuddy } from "./BookBuddy";
 import { LiveTalk } from "./LiveTalk";
 import { speak, useVoice } from "./useVoice";
 
-type Person = { name: string; who: string; voice: CharacterVoice };
+type Person = { name: string; who: string; sound: string };
 type Cast = {
   /** The title in the language of the talk. */
   title: string;
@@ -30,20 +29,36 @@ type Cast = {
   people: Person[] | null;
 };
 
-const moodOfVoice: Record<CharacterVoice, Mood> = {
-  woman: "warm",
-  man: "man",
-  girl: "story",
-  boy: "story",
-};
+type TalkingBook = Pick<Book, "slug" | "title" | "author" | "cover" | "genres">;
+
 const longest = 500;
 
+/** Greetings are kept while the app is open, so each is asked for only once. */
+const greetings = new Map<string, Promise<string | null>>();
+
+function greetingOf(slug: string, who: number | null, language: Language) {
+  const id = `${slug} ${who} ${language}`;
+  let greeting = greetings.get(id);
+  if (!greeting) {
+    greeting = Promise.race([
+      ask<{ reply: string }>(`/api/books/${slug}/talk`, {
+        who,
+        language,
+        said: [],
+      }).then(({ reply }) => reply),
+      // Nobody should wait long for a hello.
+      new Promise<never>((_, reject) => setTimeout(reject, 6000)),
+    ]).catch(() => {
+      greetings.delete(id);
+      return null;
+    });
+    greetings.set(id, greeting);
+  }
+  return greeting;
+}
+
 /** The living book beside the real one. A tap opens a talk with it. */
-export function TalkToBook({
-  book,
-}: {
-  book: Pick<Book, "slug" | "title" | "author" | "cover">;
-}) {
+export function TalkToBook({ book }: { book: TalkingBook }) {
   const { messages } = useI18n();
   const t = messages.talk;
   const [open, setOpen] = useState(false);
@@ -86,13 +101,7 @@ export function TalkToBook({
   );
 }
 
-function Talk({
-  book,
-  open,
-}: {
-  book: Pick<Book, "slug" | "title" | "author" | "cover">;
-  open: boolean;
-}) {
+function Talk({ book, open }: { book: TalkingBook; open: boolean }) {
   const { language: appLanguage, messages } = useI18n();
   const t = messages.talk;
   const [language, setLanguage] = useState<Language>(appLanguage);
@@ -102,6 +111,8 @@ function Talk({
   const [who, setWho] = useState<number | null>(null);
   /** One talk with each of them. The key is their number, or "null". */
   const [talks, setTalks] = useState<Record<string, Said[]>>({});
+  /** How each of them says hello. Null when they could not. */
+  const [hellos, setHellos] = useState<Record<string, string | null>>({});
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [problem, setProblem] = useState<
@@ -147,6 +158,12 @@ function Talk({
   }, [book.slug, appLanguage]);
 
   useEffect(() => {
+    greetingOf(book.slug, who, language).then((greeting) =>
+      setHellos((now) => ({ ...now, [`${who} ${language}`]: greeting })),
+    );
+  }, [book.slug, who, language]);
+
+  useEffect(() => {
     last.current?.scrollIntoView({ block: "nearest" });
   }, [said.length, waiting]);
 
@@ -181,7 +198,11 @@ function Talk({
     try {
       const { reply } = await ask<{ reply: string }>(
         `/api/books/${book.slug}/talk`,
-        { who, language, said: next },
+        {
+          who,
+          language,
+          said: greeting ? [{ mine: false, text: greeting }, ...next] : next,
+        },
       );
       setTalks((now) => ({
         ...now,
@@ -205,11 +226,15 @@ function Talk({
     return null;
   }
 
-  const mood = person ? moodOfVoice[person.voice] : "warm";
+  const sound = person?.sound ?? moodOf(book);
   const title = cast?.title ?? book.title;
-  const hello = person
-    ? fill(words.helloCharacter, { name: person.name })
-    : fill(words.helloBook, { title });
+  const greeting = hellos[`${who} ${language}`];
+  // Without a greeting of their own, they say a plain one.
+  const hello =
+    greeting ??
+    (person
+      ? fill(words.helloCharacter, { name: person.name })
+      : fill(words.helloBook, { title }));
 
   // Closing the panel ends it.
   if (live && open)
@@ -217,7 +242,7 @@ function Talk({
       <LiveTalk
         book={book}
         name={person?.name ?? title}
-        mood={mood}
+        sound={sound}
         language={language}
         hello={hello}
         said={said}
@@ -322,7 +347,7 @@ function Talk({
       <Button
         type="button"
         // It greets them in the language of the talk, so that has to be here.
-        disabled={waiting || (!cast && !castFailed)}
+        disabled={waiting || greeting === undefined || (!cast && !castFailed)}
         onClick={() => {
           voice.stop();
           setProblem(null);
@@ -342,7 +367,13 @@ function Talk({
         className="mt-4 grid gap-3"
       >
         <li className="mr-8 rounded-control bg-paper px-4 py-3 font-serif break-words">
-          {hello}
+          {greeting === undefined ? (
+            <span lang={appLanguage} className="text-muted">
+              {t.thinking}
+            </span>
+          ) : (
+            hello
+          )}
         </li>
         {said.map(({ mine, text }, index) =>
           mine ? (
@@ -366,8 +397,8 @@ function Talk({
                   const start = () => {
                     setPlaying(index);
                     voice.toggle(
-                      `${language} ${person?.voice} ${text}`,
-                      speak(text, language, mood),
+                      `${language} ${sound} ${text}`,
+                      speak(text, language, sound),
                     );
                   };
                   if (voice.state !== "idle") voice.stop();

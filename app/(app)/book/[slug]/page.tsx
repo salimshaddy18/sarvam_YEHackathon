@@ -260,6 +260,7 @@ export default async function BookPage({
                   title: book.title,
                   author: book.author,
                   cover: book.cover,
+                  genres: book.genres,
                 }}
               />
             </div>
