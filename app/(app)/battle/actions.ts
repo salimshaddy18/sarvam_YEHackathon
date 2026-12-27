@@ -4,12 +4,16 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   createRoom,
+  getRoom,
   joinRoom,
   leaveRoom,
   startScribble,
+  startTopic,
 } from "@/lib/battle/rooms";
+import { makeTopic } from "@/lib/battle/judge";
 import {
   inviteCookie,
+  isAnswerWay,
   isGame,
   roundSeconds,
   toCode,
@@ -28,12 +32,18 @@ export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
   redirect(`/battle/${code}`);
 }
 
-/** Opens a room for one and starts it. */
-export async function solo(): Promise<RoomForm> {
+/** Opens a room for one and starts the game they picked. */
+export async function solo(_: RoomForm, form: FormData): Promise<RoomForm> {
   if (!(await requireUser()).id) return { error: "needAccount" };
-  const code = await createRoom("scribble");
+  const way = form.get("way");
+  const debate = way === "topic";
+  const topic = debate ? await pickTopic() : null;
+  if (debate && !topic) return { error: "aiAway" };
+  const code = await createRoom(debate ? "topic" : "scribble");
   if (!code) return { error: "failed" };
-  const error = await startScribble(code, roundSeconds[0], false);
+  const error = topic
+    ? await startTopic(code, topic)
+    : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
   if (error) {
     await leaveRoom(code);
     return { error };
@@ -88,11 +98,30 @@ export async function start(_: RoomForm, form: FormData): Promise<RoomForm> {
   await requireUser();
   const code = toCode(form.get("code"));
   const seconds = roundSeconds.find((n) => n === Number(form.get("seconds")));
-  if (!code || !seconds) return { error: "failed" };
-  const error = await startScribble(
-    code,
-    seconds,
-    form.get("answer") === "type",
-  );
+  const way = form.get("answer");
+  if (!code || !seconds || !isAnswerWay(way)) return { error: "failed" };
+  const error = await startScribble(code, seconds, way);
+  return error ? { error } : {};
+}
+
+/** The AI sometimes needs a second try. */
+const pickTopic = async () => (await makeTopic()) ?? (await makeTopic());
+
+/** The AI picks a question, then both players get ready to talk. */
+export async function startDebate(
+  _: RoomForm,
+  form: FormData,
+): Promise<RoomForm> {
+  await requireUser();
+  const code = toCode(form.get("code"));
+  const room = code && (await getRoom(code));
+  if (!room || typeof room === "string") return { error: "failed" };
+  // The database checks this too. Asking first saves a call to the AI.
+  if (!room.players.some((player) => player.me && player.host))
+    return { error: "notHost" };
+  if (room.status === "playing") return { error: "roomStarted" };
+  const topic = await pickTopic();
+  if (!topic) return { error: "aiAway" };
+  const error = await startTopic(room.code, topic);
   return error ? { error } : {};
 }

@@ -323,12 +323,37 @@ export type Database = {
       /** A Room from lib/battle/shared.ts, or null. */
       room_state: { Args: { p_code: string }; Returns: unknown };
       start_scribble: {
-        Args: { p_code: string; p_seconds: number; p_typing: boolean };
+        Args: { p_code: string; p_seconds: number; p_typing: boolean; p_voice?: boolean };
         Returns: string;
       };
       answer_scribble: {
         Args: { p_code: string; p_round: number; p_text: string };
         Returns: string;
+      };
+      start_topic: {
+        Args: { p_key: string; p_code: string; p_topic: unknown };
+        Returns: string;
+      };
+      add_words: {
+        Args: {
+          p_key: string;
+          p_code: string;
+          p_turn: number;
+          p_text: string;
+          p_typed: boolean;
+        };
+        Returns: boolean;
+      };
+      finish_turn: { Args: { p_code: string; p_turn: number }; Returns: undefined };
+      /** What claimDebate() in lib/battle/rooms.ts returns. */
+      set_rival: {
+        Args: { p_key: string; p_code: string; p_text: string };
+        Returns: boolean;
+      };
+      claim_debate: { Args: { p_key: string; p_code: string }; Returns: unknown };
+      save_verdict: {
+        Args: { p_key: string; p_code: string; p_verdict: unknown };
+        Returns: boolean;
       };
       send_room_message: {
         Args: { p_code: string; p_text: string };
@@ -340,6 +365,8 @@ export type Database = {
       };
       /** Battles from lib/battle/shared.ts, or null. */
       my_battles: { Args: never; Returns: unknown };
+      /** FriendScores from lib/battle/shared.ts. */
+      friend_scores: { Args: never; Returns: unknown };
       /** Award[] from lib/battle/shared.ts. */
       my_awards: { Args: never; Returns: unknown };
       my_rooms: {

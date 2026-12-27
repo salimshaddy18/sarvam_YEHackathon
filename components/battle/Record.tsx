@@ -29,15 +29,17 @@ async function Scores({ user }: { user: User }) {
         {t.errors.failed}
       </p>
     );
-  if (record.pick === null && record.type === null)
+  if (record.pick === null && record.type === null && record.topic == null)
     return <p className="mt-2 text-muted">{profile.noGames}</p>;
 
   return (
     <>
-      <dl className="mt-4 grid grid-cols-2 gap-4">
-        {(["pick", "type"] as const).map((way) => (
+      <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {(["pick", "type", "topic"] as const).map((way) => (
           <div key={way}>
-            <dt className="text-sm text-muted">{t[way]}</dt>
+            <dt className="text-sm text-muted">
+              {way === "topic" ? t.games[way].name : way === "type" ? t.naming : t.pick}
+            </dt>
             <dd className="font-serif text-title font-medium text-accent tabular-nums">
               {record[way] ?? "–"}
             </dd>

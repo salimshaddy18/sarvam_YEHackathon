@@ -3,7 +3,7 @@
 import { Check, X } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { FrameArt } from "@/components/card/CoverArt";
-import type { Round, Verdict } from "@/lib/battle/shared";
+import { rowPoints, type Round, type Verdict } from "@/lib/battle/shared";
 import { frames } from "@/lib/card";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
@@ -17,12 +17,15 @@ export function PickBooks({
   round,
   choices,
   over,
+  streak,
   send,
   children,
 }: {
   round: Round;
   choices: string[];
   over: boolean;
+  /** Right answers in a row, from earlier rounds too. */
+  streak?: number;
   send: (text: string) => Promise<Verdict>;
   /** Shown right under the books, where a thumb can reach it. */
   children?: ReactNode;
@@ -39,8 +42,8 @@ export function PickBooks({
     return answer ? (answer.right ? "right" : "wrong") : picked[title];
   };
   const found = choices.filter((title) => stateOf(title) === "right").length;
-  // Right answers since the last mistake.
-  const row = round.mine.length - 1 - round.mine.findLastIndex((a) => !a.right);
+  // Without it, only this round counts.
+  const row = streak ?? round.mine.length - 1 - round.mine.findLastIndex((a) => !a.right);
   const done = over || found === 4;
 
   const pick = async (title: string) => {
@@ -142,6 +145,7 @@ export function PickBooks({
             className={`${css.stamp} rounded-full bg-highlight px-3 py-1 text-sm text-ink`}
           >
             {fill(t.inARow, { count: row })}
+            {streak && row > 2 && round.mine.length > 0 && ` ${signedPoints(rowPoints(row, round.number === round.of), language)}`}
           </span>
         )}
       </p>

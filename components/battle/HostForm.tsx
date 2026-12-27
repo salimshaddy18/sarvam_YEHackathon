@@ -44,7 +44,7 @@ export function HostForm() {
                     <span className="font-serif text-section font-medium">
                       {t.games[game].name}
                     </span>
-                    {game !== "scribble" && (
+                    {game === "book" && (
                       <span className="text-sm text-muted">{t.soon}</span>
                     )}
                   </span>

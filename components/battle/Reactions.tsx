@@ -159,12 +159,12 @@ export function StickerView({
 // they use the empty margins.
 const spots = {
   theirs: [
-    "left-2 top-2 lg:left-6 lg:top-1/4",
-    "left-28 top-2 lg:left-6 lg:top-1/2",
+    "left-2 top-8 lg:left-6 lg:top-1/4",
+    "left-28 top-8 lg:left-6 lg:top-1/2",
   ],
   mine: [
-    "right-2 top-2 lg:right-6 lg:top-1/4",
-    "right-2 top-2 lg:right-6 lg:top-1/2",
+    "right-2 top-8 lg:right-6 lg:top-1/4",
+    "right-2 top-8 lg:right-6 lg:top-1/2",
   ],
 };
 
@@ -193,7 +193,12 @@ function Pop({
       className={`absolute flex max-w-60 flex-col ${mine ? "items-end" : "items-start"} ${spots[mine ? "mine" : "theirs"][lane % 2]} ${css.pop} ${kind ? "" : css.long}`}
     >
       {kind ? (
-        <StickerView kind={kind} live />
+        <StickerView
+          kind={kind}
+          live
+          // These two reach out to the side, so they face into the screen.
+          className={`size-24 lg:size-36 ${mine && (kind === "dragon" || kind === "quill") ? "-scale-x-100" : ""}`}
+        />
       ) : (
         <span className="line-clamp-4 rounded-sheet rounded-bl-[2px] border-2 border-ink bg-surface px-4 py-2 font-medium break-words shadow-float">
           <Lettering text={text} />

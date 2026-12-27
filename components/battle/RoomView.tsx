@@ -1,24 +1,29 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useCallback, useEffect, useState } from "react";
 import { leave } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
 import { playerName, type Award, type Room, type Special } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
+import { Buildup } from "./Buildup";
 import { Chat } from "./Chat";
 import { CodeTiles } from "./CodeTiles";
+import { Debate } from "./Debate";
 import { EmoteArt, Scraps } from "./Emote";
+import { Finale } from "./Finale";
 import css from "./fun.module.css";
 import { PlayerList } from "./PlayerList";
 import { EmoteTray, PhraseRow, useStickers } from "./Reactions";
 import { ReadNext, type Shelved } from "./ReadNext";
-import { Rules } from "./Rules";
+import { DebateRules, Rules } from "./Rules";
 import { Scribble } from "./Scribble";
+import { ShareResult } from "./ShareResult";
 import { SoundButton } from "./SoundButton";
-import { StartForm } from "./StartForm";
+import { StartForm, StartNow } from "./StartForm";
 import { useRoom } from "./useRoom";
+import { Verdicts } from "./Verdicts";
 import { Winner } from "./Winner";
 
 /** One room, from waiting for friends to the winner. */
@@ -50,17 +55,30 @@ export function RoomView({
   const alone = room.players.length < 2;
   const host = room.players.find((player) => player.host);
   const canStart =
-    room.game === "scribble" &&
+    room.game !== "book" &&
     !playing &&
     Boolean(host?.me) &&
     // Someone who played alone can go again. Others wait for a friend.
-    (!alone || room.status === "finished");
+    (!alone || finished);
+  // The AI may have failed to score a debate. Then there is no winner.
+  const scored = room.game !== "topic" || Boolean(room.debate?.verdict);
+
+  // A game that ends while you watch builds up to its result.
+  const opening = room.game === "topic" ? "build" : "finale";
+  const [stage, setStage] = useState<"build" | "finale" | "seen">(finished ? "seen" : opening);
+  if (playing && stage !== opening) setStage(opening);
+  const next = useCallback(
+    () => setStage((now) => (now === "build" ? "finale" : "seen")),
+    [],
+  );
+  const building = finished && scored && stage === "build";
+  const top = Math.max(...room.players.map((player) => player.score));
 
   const waitingFor =
-    room.game !== "scribble"
+    room.game === "book"
       ? t.notReady
       : alone
-        ? room.status === "finished"
+        ? finished
           ? ""
           : t.needFriends
         : host && !host.me
@@ -70,6 +88,9 @@ export function RoomView({
   return (
     <div className="lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
       {layer}
+      {finished && scored && top > 0 && stage === "finale" && (
+        <Finale room={room} onDone={next} />
+      )}
       <div className="relative min-w-0">
         <SoundButton />
         {playing && room.round ? (
@@ -82,11 +103,31 @@ export function RoomView({
             react={alone ? undefined : send}
             awards={awards}
           />
+        ) : playing && room.debate ? (
+          <Debate
+            room={room}
+            debate={room.debate}
+            offset={offset}
+            refresh={refresh}
+            react={alone ? undefined : send}
+            awards={awards}
+          />
+        ) : building ? (
+          <Buildup room={room} onDone={next} />
         ) : (
           <>
             {room.status === "finished" ? (
               <>
-                <Winner room={room} />
+                {scored ? (
+                  <Winner key={stage} room={room} />
+                ) : (
+                  <div className="text-center">
+                    <EmoteArt kind="cry" live className="size-32" />
+                    <h1 className="font-serif text-title font-medium text-balance">
+                      {t.debate.notJudged}
+                    </h1>
+                  </div>
+                )}
                 {fresh.map(({ emote }) => (
                   <Unlocked key={emote} emote={emote} />
                 ))}
@@ -110,7 +151,14 @@ export function RoomView({
                 <p className="mt-2 text-balance text-muted">{t.games[room.game].about}</p>
               </div>
             )}
-            {canStart && <StartForm room={room} onStart={refresh} />}
+            {canStart &&
+              (room.game === "scribble" ? (
+                <StartForm room={room} onStart={refresh} />
+              ) : (
+                <StartNow room={room} onStart={refresh} />
+              ))}
+            {finished && scored && top > 0 && <ShareResult room={room} />}
+            {room.status === "finished" && <Verdicts room={room} />}
             {room.status === "finished" && (
               <ReadNext library={library} authors={room.authors} />
             )}
@@ -118,18 +166,22 @@ export function RoomView({
           </>
         )}
         <p role="status" className="min-h-5 text-center text-sm text-muted">
-          {lost ? t.reconnecting : playing ? "" : waitingFor}
+          {lost ? t.reconnecting : playing || building ? "" : waitingFor}
         </p>
       </div>
       <div className="min-w-0 lg:-mt-8">
-        <PlayerList room={room} />
+        {/* The scores must not give the winner away. */}
+        <PlayerList
+          room={building && room.debate ? { ...room, debate: { ...room.debate, verdict: null } } : room}
+        />
         {/* After a game alone there is nobody to talk to. */}
         {!playing && !(alone && room.status === "finished") && (
           <Chat room={room} refresh={refresh} sticker={send} awards={awards} />
         )}
         {room.game === "scribble" && room.status === "waiting" && (
-          <Rules typing={room.typing} />
+          <Rules typing={room.typing} voice={room.voice} />
         )}
+        {room.game === "topic" && room.status === "waiting" && <DebateRules />}
         <Leave code={room.code} />
       </div>
     </div>

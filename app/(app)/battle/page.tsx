@@ -5,6 +5,7 @@ import { Covers } from "@/components/battle/Covers";
 import { EmoteArt } from "@/components/battle/Emote";
 import { HostForm } from "@/components/battle/HostForm";
 import { JoinForm } from "@/components/battle/JoinForm";
+import { Leaderboard } from "@/components/battle/Leaderboard";
 import { Record } from "@/components/battle/Record";
 import { SoloForm } from "@/components/battle/SoloForm";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -99,6 +100,7 @@ export default async function BattlePage() {
             <JoinForm />
           </div>
         </div>
+        {user.id && !user.guest && <Leaderboard />}
         <section className="mt-12">
           <h2 className="font-serif text-section font-medium">{t.yourBest}</h2>
           <Record user={user} />

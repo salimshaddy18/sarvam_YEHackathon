@@ -11,7 +11,7 @@ export const isGame = (value: unknown): value is Game =>
 /** The characters in components/battle/Emote.tsx. */
 export const emotes = ["laugh", "clap", "heart", "wow", "fire", "cry"] as const;
 /** Special ones. Each is unlocked by the achievement with the same name. */
-export const specials = ["ghost", "quill", "boom", "worm", "dragon", "king"] as const;
+export const specials = ["ghost", "quill", "boom", "worm", "dragon", "king", "mic"] as const;
 export type Special = (typeof specials)[number];
 export type Emote = (typeof emotes)[number] | Special;
 /** How far someone is with one achievement. private.awards() has the rules. */
@@ -47,7 +47,7 @@ export function stickerOf(text: string) {
 export type Stats = {
   right: number;
   wrong: number;
-  /** The usual speed bonus, from 0 to 5. */
+  /** The usual speed bonus: up to 5, or up to 30 when naming one book. */
   quick: number;
   perfect: number;
   /** Points from the last round. */
@@ -67,6 +67,10 @@ export type Player = {
   /** In this round: how many books, and the points they earned. */
   found: number;
   gained: number;
+  /** In Book Hunt: right answers in a row until now, and what that earned in
+   * this round. Missing until the database file for it has run. */
+  streak?: number;
+  bonus?: number;
   /** Found all four without a mistake. */
   perfect: boolean;
   /** Null until the game is over. */
@@ -90,13 +94,46 @@ export type Round = {
   changesAt: number;
   /** Null until the round starts, so nobody sees it early. */
   author: Record<Language, string> | null;
-  /** Eight books to pick from. Null before the round, or when typing. */
+  /** Eight books to pick from. Null before the round, or when naming. */
   choices: string[] | null;
   mine: { text: string; right: boolean; points: number }[];
   /** Books that players named, with their ids. Empty until the reveal. */
   named: { title: string; by: string[] }[];
   /** A few books that nobody named. */
   missed: string[];
+};
+
+/** The most the AI can give for each part of a debate. 100 in all. */
+export const marks = { ideas: 40, books: 30, reply: 30 } as const;
+export type Mark = keyof typeof marks;
+/** `reason` is null for someone who said nothing. */
+export type Score = Record<Mark, number> & {
+  total: number;
+  reason: Record<Language, string> | null;
+  /** Their strongest sentence, in their own words. Older debates have none. */
+  best?: string;
+};
+
+/** Seconds for each turn: the talk, then the reply. */
+export const turnSeconds = { 1: 60, 2: 30 } as const;
+export type Turn = keyof typeof turnSeconds;
+
+/** A Topic Battle. Times are the server's clock, in milliseconds. */
+export type Debate = {
+  topic: Record<Language, string>;
+  /** "read" is for reading the other player's words before the reply. */
+  phase: "ready" | "talk" | "read" | "reply" | "judge";
+  changesAt: number;
+  /** The words are in, and someone's screen has to ask for the scores. */
+  ready: boolean;
+  /** Ids of the players who have finished this turn. */
+  done: string[];
+  /** The other player's words come only after the turn is over. */
+  words: { by: string; turn: Turn; text: string }[];
+  /** The AI's words to someone who plays alone. Empty while it thinks. */
+  rival?: string | null;
+  /** Scores by player id. Null until then, or if the AI could not score. */
+  verdict: Record<string, Score> | null;
 };
 
 export type Message = {
@@ -110,22 +147,40 @@ export type Message = {
 /** The name of a message under battle.verdicts. */
 export type Verdict = "right" | "wrong" | "again" | "late" | "failed";
 
+/** What each right answer earns on top, from the third in a row. */
+export const rowPoints = (row: number, last: boolean) =>
+  row < 3 ? 0 : last ? 10 : 5;
+
+/** How to answer in Book Hunt: tap covers, or name one book. */
+export const answerWays = ["pick", "type", "say"] as const;
+export type AnswerWay = (typeof answerWays)[number];
+export const isAnswerWay = isOneOf<AnswerWay>(answerWays);
+
 export type Room = {
   code: string;
   game: Game;
   status: "waiting" | "playing" | "finished";
   seats: number;
   seconds: number;
-  /** Players type the books instead of picking them. */
+  /** Players name a book instead of picking them. */
   typing: boolean;
+  /** And they say it out loud. Missing until the database file for it has run. */
+  voice?: boolean;
   /** The server's clock when it sent this, in milliseconds. */
   now: number;
   /** Null unless a game is being played. */
   round: Round | null;
+  /** Null unless this is a Topic Battle that has started. */
+  debate: Debate | null;
   /** The English names of the game's authors. Empty until it is over. */
   authors: string[];
   /** Your best score this way of playing. Null for guests and during a game. */
-  best: { score: number; fresh: boolean } | null;
+  best: {
+    score: number;
+    fresh: boolean;
+    /** The best one before this game. */
+    before?: number | null;
+  } | null;
   /** From the last few seconds. */
   reactions: { id: number; kind: ReactionKind; by: string }[];
   players: Player[];
@@ -144,7 +199,18 @@ export type Battles = {
   /** Best scores, or null if never played that way. */
   pick: number | null;
   type: number | null;
+  topic: number | null;
   friends: { username: string; name: string; mine: number; theirs: number }[];
+};
+
+/** The best scores since Monday, of you and your friends. */
+export const ways = ["pick", "type", "topic"] as const;
+export type FriendScores = {
+  friends: number;
+  scores: (Pick<Player, "username" | "name" | "me" | "score"> & {
+    way: (typeof ways)[number];
+    place: number;
+  })[];
 };
 
 /** The name of a message under battle.errors. */
@@ -155,6 +221,7 @@ export type RoomError =
   | "roomFull"
   | "notHost"
   | "needFriends"
+  | "aiAway"
   /** The local test account is not in the database, so it cannot play. */
   | "needAccount"
   | "failed";

@@ -1,7 +1,6 @@
 "use client";
 
-import { Crown } from "lucide-react";
-import { useEffect } from "react";
+import { ArrowRight, Crown } from "lucide-react";
 import { playerName, type Room } from "@/lib/battle/shared";
 import { giveTitles } from "@/lib/battle/titles";
 import { useI18n } from "@/lib/i18n/client";
@@ -9,19 +8,18 @@ import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
 import { clothOf } from "./ClothBook";
 import { EmoteArt, Lettering, Scraps } from "./Emote";
+import { useOutcome } from "./Finale";
 import css from "./fun.module.css";
-import { Points } from "./Points";
-import { play } from "./sound";
+import { CountUp, Points } from "./Points";
 
 const heights = ["h-32", "h-24", "h-16"];
 const spots = ["order-2", "order-1", "order-3"];
 
-/** Who won, on a podium of books, once all five rounds are over. */
+/** Who won, on a podium of books, once the game is over. */
 export function Winner({ room }: { room: Room }) {
   const { battle: t, auth } = useI18n().messages;
-  useEffect(() => play("end"), []);
-  const alone = room.players.length < 2;
-  const titles = giveTitles(room.players);
+  const { top, alone, text, beat, mine } = useOutcome(room);
+  const titles = giveTitles(room.players, room.typing);
   const ranked = room.players
     .map((player, seat) => ({
       ...player,
@@ -31,8 +29,6 @@ export function Winner({ room }: { room: Room }) {
       place: room.players.filter((other) => other.score > player.score).length,
     }))
     .toSorted((a, b) => a.place - b.place);
-  const top = ranked[0].score;
-  const winners = ranked.filter((player) => player.place === 0);
 
   return (
     <div className="relative text-center">
@@ -42,7 +38,7 @@ export function Winner({ room }: { room: Room }) {
         </div>
       )}
       <EmoteArt
-        kind={top === 0 ? "cry" : alone || winners.some((p) => p.me) ? "laugh" : "clap"}
+        kind={top === 0 ? "cry" : alone || mine ? "laugh" : "clap"}
         live
         className="mb-2 size-24 lg:size-32"
       />
@@ -51,20 +47,25 @@ export function Winner({ room }: { room: Room }) {
         {alone ? (
           <Points value={top} />
         ) : (
-          <Lettering
-            text={
-              top === 0
-                ? t.nobodyWon
-                : winners.length > 1
-                  ? t.draw
-                  : winners[0].me
-                    ? t.youWon
-                    : fill(t.won, { name: winners[0].name })
-            }
-          />
+          <Lettering text={text} />
         )}
       </h1>
-      {room.best ? (
+      {beat > 0 && room.best ? (
+        <div
+          className={`relative mx-auto mt-4 w-fit max-w-full rounded-sheet border-2 border-ink bg-highlight px-6 py-4 text-ink ${css.stamp}`}
+        >
+          <Scraps count={24} far={140} />
+          <p className="font-serif text-section font-medium text-balance">{t.beatBest}</p>
+          <p aria-hidden className="mt-1 flex items-baseline justify-center gap-3 font-serif font-medium tabular-nums">
+            <s className="text-section opacity-60">{room.best.before}</s>
+            <ArrowRight size={20} strokeWidth={1.5} className="self-center" />
+            <span className="text-title">
+              <CountUp to={room.best.score} />
+            </span>
+          </p>
+          <p className="text-sm">{fill(t.beatBy, { points: beat })}</p>
+        </div>
+      ) : room.best ? (
         <p className="mt-2">
           {room.best.fresh ? (
             <span className="bg-highlight px-2 font-medium text-ink">
@@ -101,9 +102,11 @@ export function Winner({ room }: { room: Room }) {
               <span className="text-sm text-muted">
                 <Points value={player.score} />
               </span>
-              <span className="max-w-full text-sm font-medium break-words text-accent">
-                {t.titles[titles.get(player.id)!]}
-              </span>
+              {room.game === "scribble" && (
+                <span className="max-w-full text-sm font-medium break-words text-accent">
+                  {t.titles[titles.get(player.id)!]}
+                </span>
+              )}
               <span
                 style={{ animationDelay: `${(2 - Math.min(2, player.place)) * 220}ms` }}
                 className={`relative mt-2 grid w-full place-items-center rounded-t-cover font-serif text-title font-medium ${css.grow} ${heights[player.place]} ${clothOf(player.place)}`}

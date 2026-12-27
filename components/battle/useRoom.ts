@@ -42,8 +42,13 @@ export function useRoom(first: Room) {
         setNow({ room: next, offset: next.now - Date.now() });
         setLost(false);
         // Ask right when the next round starts, so nobody sees it late.
-        if (next.round)
-          wait = Math.min(1000, Math.max(50, next.round.changesAt - next.now + 20));
+        const game = next.status === "playing" && (next.round ?? next.debate);
+        if (game)
+          wait = Math.min(
+            1000,
+            // While the AI scores, the time is already up.
+            game.changesAt > next.now ? game.changesAt - next.now + 20 : 1000,
+          );
       } catch {
         if (!stopped) setLost(true);
       } finally {

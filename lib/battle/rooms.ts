@@ -1,13 +1,18 @@
 import "server-only";
 import { getSupabase } from "../supabase/server";
 import type {
+  FriendScores,
+  AnswerWay,
   Award,
   Battles,
+  Debate,
   Game,
   MyRoom,
   ReactionKind,
   Room,
   RoomError,
+  Score,
+  Turn,
   Verdict,
 } from "./shared";
 
@@ -64,13 +69,15 @@ export async function getMyRooms(): Promise<MyRoom[] | null> {
 export async function startScribble(
   code: string,
   seconds: number,
-  typing: boolean,
+  way: AnswerWay,
 ): Promise<RoomError | null> {
   const supabase = await getSupabase();
   const result = await supabase?.rpc("start_scribble", {
     p_code: code,
     p_seconds: seconds,
-    p_typing: typing,
+    p_typing: way !== "pick",
+    // Only sent when needed, so the other ways also work without its database file.
+    ...(way === "say" && { p_voice: true }),
   });
   if (result?.error)
     console.error("start_scribble failed:", result.error.message);
@@ -93,6 +100,105 @@ export async function answerScribble(
   if (result?.error)
     console.error("answer_scribble failed:", result.error.message);
   return (result?.data as Verdict | null | undefined) ?? "failed";
+}
+
+// Topic Battle. The database takes topics, words and scores only from someone
+// who knows this key, so players cannot write their own.
+const serverKey = () => {
+  const key = process.env.BATTLE_JUDGE_KEY;
+  if (!key) console.error("BATTLE_JUDGE_KEY is missing.");
+  return key ?? "";
+};
+
+/** Starts a debate, or starts a new one. Returns null when it worked. */
+export async function startTopic(
+  code: string,
+  topic: Debate["topic"],
+): Promise<RoomError | null> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("start_topic", {
+    p_key: serverKey(),
+    p_code: code,
+    p_topic: topic,
+  });
+  if (result?.error) console.error("start_topic failed:", result.error.message);
+  if (!result?.data) return "failed";
+  return result.data === "ok" ? null : (result.data as RoomError);
+}
+
+/** Adds to what this player said. Returns whether it counted. */
+export async function addWords(
+  code: string,
+  turn: Turn,
+  text: string,
+  typed: boolean,
+) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("add_words", {
+    p_key: serverKey(),
+    p_code: code,
+    p_turn: turn,
+    p_text: text,
+    p_typed: typed,
+  });
+  if (result?.error) console.error("add_words failed:", result.error.message);
+  return result?.data === true;
+}
+
+/** This player has nothing more to say in this turn. Returns whether it worked. */
+export async function finishTurn(code: string, turn: Turn) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("finish_turn", {
+    p_code: code,
+    p_turn: turn,
+  });
+  if (result?.error) console.error("finish_turn failed:", result.error.message);
+  return Boolean(result && !result.error);
+}
+
+/**
+ * What the AI says to someone who plays alone. An empty text asks to be the one
+ * who writes it. Returns whether it worked.
+ */
+export async function setRival(code: string, text: string) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("set_rival", {
+    p_key: serverKey(),
+    p_code: code,
+    p_text: text,
+  });
+  if (result?.error) console.error("set_rival failed:", result.error.message);
+  return result?.data === true;
+}
+
+/** The words to score, or null if there is nothing to do right now. */
+export async function claimDebate(code: string) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("claim_debate", {
+    p_key: serverKey(),
+    p_code: code,
+  });
+  if (result?.error) console.error("claim_debate failed:", result.error.message);
+  return (result?.data ?? null) as {
+    topic: string;
+    /** What the AI said to someone who plays alone. */
+    rival?: string;
+    players: { id: string; talk: string; reply: string }[];
+  } | null;
+}
+
+/** Saves the scores. Null says the AI failed, so it can be tried again. */
+export async function saveVerdict(
+  code: string,
+  verdict: Record<string, Score> | null,
+) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("save_verdict", {
+    p_key: serverKey(),
+    p_code: code,
+    p_verdict: verdict,
+  });
+  if (result?.error) console.error("save_verdict failed:", result.error.message);
 }
 
 /** Returns whether it was sent. */
@@ -125,6 +231,14 @@ export async function getMyBattles(): Promise<Battles | null> {
   const result = await supabase?.rpc("my_battles");
   if (result?.error) console.error("my_battles failed:", result.error.message);
   return (result?.data as Battles | null | undefined) ?? null;
+}
+
+/** This week's best scores among friends. Null if we could not ask. */
+export async function getFriendScores(): Promise<FriendScores | null> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("friend_scores");
+  if (result?.error) console.error("friend_scores failed:", result.error.message);
+  return (result?.data as FriendScores | null | undefined) ?? null;
 }
 
 /** Achievements, or none if we could not ask. */

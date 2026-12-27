@@ -1,24 +1,28 @@
 "use client";
 
+import { Flame } from "lucide-react";
 import { playerName, type Room } from "@/lib/battle/shared";
 import { giveTitles } from "@/lib/battle/titles";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
+import css from "./fun.module.css";
 import { Points, signedPoints } from "./Points";
 
 /** Who is here. Once a game has started, a race to the most points. */
 export function PlayerList({ room }: { room: Room }) {
   const { language, messages } = useI18n();
   const { battle: t, auth } = messages;
-  const scored = room.status !== "waiting";
+  // In a debate there are no scores before the AI has given them.
+  const scored =
+    room.game === "topic" ? Boolean(room.debate?.verdict) : room.status !== "waiting";
   const seated = room.players.map((player, seat) => ({ ...player, seat }));
   const players = scored
     ? seated.toSorted((a, b) => b.score - a.score)
     : seated;
   const titles =
-    room.status === "finished" && room.players.length > 1
-      ? giveTitles(room.players)
+    room.game === "scribble" && room.status === "finished" && room.players.length > 1
+      ? giveTitles(room.players, room.typing)
       : null;
   const top = Math.max(1, ...players.map((player) => player.score));
 
@@ -56,6 +60,15 @@ export function PlayerList({ room }: { room: Room }) {
                     <span className="text-sm text-muted">
                       {tags.join(" · ")}
                     </span>
+                    {room.round && (player.streak ?? 0) >= 3 && (
+                      <span
+                        key={player.streak}
+                        className={`${css.stamp} inline-flex items-center gap-1 rounded-full bg-highlight px-2 text-sm font-medium text-ink`}
+                      >
+                        <Flame aria-hidden size={16} strokeWidth={1.5} />
+                        {fill(t.inARow, { count: player.streak! })}
+                      </span>
+                    )}
                   </span>
                   {scored && (
                     <span className="shrink-0 text-right font-medium">
