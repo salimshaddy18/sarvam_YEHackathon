@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
+import { leastLetters } from "@/lib/books/elsewhere";
 import { searchable, type Genre } from "@/lib/books/shared";
 import { formatUnit } from "@/lib/card";
 import { runUntil } from "@/lib/habit";
@@ -17,6 +18,7 @@ import { fill } from "@/lib/i18n/languages";
 import { BookLink } from "./BookLink";
 import { Cover } from "./Cover";
 import { CoverMorph } from "./CoverMorph";
+import { Elsewhere } from "./Elsewhere";
 import { Shelf } from "./Shelf";
 
 type Filter = { search: string; genre: Genre | null };
@@ -76,6 +78,8 @@ export function LibraryBrowser({
       (!filter.genre || book.genres.includes(filter.genre)) &&
       words.every((word) => book.searchText.includes(word)),
   );
+  const elsewhere =
+    !filter.genre && filter.search.trim().length >= leastLetters;
   const reading = books.filter(
     (book) => progress[book.slug] && progress[book.slug] < book.pages,
   );
@@ -175,7 +179,13 @@ export function LibraryBrowser({
               ))}
             </ul>
           ) : (
-            <EmptyState tall kind="globe" title={t.emptyTitle} text={t.emptyText}>
+            <EmptyState
+              // Small when books from elsewhere follow below.
+              tall={!elsewhere}
+              kind="globe"
+              title={t.emptyTitle}
+              text={t.emptyText}
+            >
               <Button
                 variant="quiet"
                 onClick={() => change({ search: "", genre: null })}
@@ -184,6 +194,7 @@ export function LibraryBrowser({
               </Button>
             </EmptyState>
           )}
+          {elsewhere && <Elsewhere search={filter.search} ours={books} />}
         </section>
       ) : (
         <div>
