@@ -17,6 +17,7 @@ import {
 } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { Avatar } from "./Avatar";
+import daylight from "./daylight.module.css";
 import { EmoteArt, Lettering } from "./Emote";
 import css from "./fun.module.css";
 import { chirp } from "./sound";
@@ -147,8 +148,7 @@ export function StickerView({
     );
   return (
     <span
-      data-theme="light"
-      className="inline-block -rotate-3 rounded-control border-2 border-ink bg-highlight px-4 py-2 text-center font-serif text-section font-medium text-ink"
+      className={`${daylight.day} inline-block -rotate-3 rounded-control border-2 border-ink bg-highlight px-4 py-2 text-center font-serif text-section font-medium text-ink`}
     >
       <Lettering text={t.reactions[kind]} />
     </span>

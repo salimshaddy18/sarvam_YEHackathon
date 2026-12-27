@@ -7,6 +7,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import type { Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
+import daylight from "./daylight.module.css";
 import { EmoteArt } from "./Emote";
 import { useOutcome } from "./Finale";
 import { drawResult } from "./resultPicture";
@@ -70,7 +71,7 @@ export function ShareResult({ room }: { room: Room }) {
 
   return (
     <>
-      <span ref={art} className="sr-only">
+      <span ref={art} className={`${daylight.day} sr-only`}>
         <EmoteArt kind={mine ? "king" : beat ? "fire" : "laugh"} />
       </span>
       <Button type="button" variant="quiet" onClick={make} className="mt-4 w-full gap-2">

@@ -34,7 +34,8 @@ import {
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { saveCard } from "./actions";
-import { EmblemArt, FrameArt, inkClass } from "./CoverArt";
+import css from "./cloth.module.css";
+import { EmblemArt, FrameArt } from "./CoverArt";
 import { FirstLines } from "./FirstLines";
 import { ReaderBook } from "./ReaderBook";
 
@@ -323,45 +324,49 @@ export function CardMaker({
             ))}
           </div>
         </fieldset>
-        <div className="grid grid-cols-2 gap-6">
-          <fieldset>
-            <legend className="text-sm font-medium">{t.frame}</legend>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {frames.map((frame) => (
-                <Choice
-                  key={frame}
-                  name="frame"
-                  checked={card.frame === frame}
-                  onPick={() => change({ frame })}
-                  className="grid min-h-16 place-items-center p-1"
-                >
-                  <FrameArt frame={frame} className="w-9 [stroke-width:6]" />
-                  <span className="sr-only">{t.frames[frame]}</span>
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="text-sm font-medium">{t.ink}</legend>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {inks.map((ink) => (
-                <Choice
-                  key={ink}
-                  name="ink"
-                  checked={card.ink === ink}
-                  onPick={() => change({ ink })}
-                  className="grid min-h-16 place-items-center p-1"
-                >
-                  <span
-                    aria-hidden
-                    className={`size-6 rounded-full bg-current ${inkClass[ink]}`}
-                  />
-                  <span className="sr-only">{t.inks[ink]}</span>
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
-        </div>
+        <fieldset>
+          <legend className="text-sm font-medium">
+            {t.ink}
+            <span aria-hidden className="ml-2 font-normal text-muted">
+              {t.inks[card.ink]}
+            </span>
+          </legend>
+          <div className="mt-2 grid grid-cols-5 gap-2">
+            {inks.map((ink) => (
+              <Choice
+                key={ink}
+                name="ink"
+                checked={card.ink === ink}
+                onPick={() => change({ ink })}
+                className="grid place-items-center py-3 has-checked:ring-1 has-checked:ring-accent"
+              >
+                <span
+                  aria-hidden
+                  data-ink={ink}
+                  className={`h-12 w-10 rounded-[4px] ${css.book} ${css.cover} ${css.small}`}
+                />
+                <span className="sr-only">{t.inks[ink]}</span>
+              </Choice>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="text-sm font-medium">{t.frame}</legend>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {frames.map((frame) => (
+              <Choice
+                key={frame}
+                name="frame"
+                checked={card.frame === frame}
+                onPick={() => change({ frame })}
+                className="grid min-h-16 place-items-center p-1"
+              >
+                <FrameArt frame={frame} className="w-9 [stroke-width:6]" />
+                <span className="sr-only">{t.frames[frame]}</span>
+              </Choice>
+            ))}
+          </div>
+        </fieldset>
         <TextField
           name="motto"
           label={t.motto}

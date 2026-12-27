@@ -40,6 +40,8 @@ export const readCard = cache(async (user: User): Promise<Card | null> => {
     name: profile.display_name,
     openingBook: profile.opening_book,
     belovedBook: profile.beloved_book,
+    // The database starts everyone on green. Nobody has chosen that yet.
+    ink: profile.card_made_at ? profile.ink : undefined,
     made: Boolean(profile.card_made_at),
   });
 });

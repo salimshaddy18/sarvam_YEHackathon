@@ -1,6 +1,7 @@
+import { cookies } from "next/headers";
 import { endSession } from "@/app/login/actions";
 import { YourBooks } from "@/components/author/YourBooks";
-import { Record } from "@/components/battle/Record";
+import { Achievements, Scores } from "@/components/battle/Record";
 import { CardSection, ReadingRows } from "@/components/card/CardSection";
 import { MonthPage } from "@/components/habit/MonthPage";
 import { AddedBooks } from "@/components/library/AddedBooks";
@@ -10,6 +11,7 @@ import { Friends } from "@/components/profile/Friends";
 import { OtherReaders } from "@/components/profile/OtherReaders";
 import { ProfileTabs } from "@/components/profile/ProfileTabs";
 import { Section } from "@/components/profile/Section";
+import { ThemePicker } from "@/components/profile/ThemePicker";
 import { Button } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { today } from "@/lib/habit";
@@ -17,6 +19,7 @@ import { getReadingDays } from "@/lib/habit-store";
 import { getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
 import { requireUser } from "@/lib/session";
+import { paletteCookie, paletteOf } from "@/lib/theme";
 
 export default async function ProfilePage() {
   const user = await requireUser();
@@ -24,6 +27,7 @@ export default async function ProfilePage() {
   const { auth, profile } = messages;
   const books = await getShelfBooks();
   const onDevice = user.id === null;
+  const palette = paletteOf((await cookies()).get(paletteCookie)?.value);
   const [days, progress] = await Promise.all([
     getReadingDays(user),
     getProgress(user),
@@ -69,11 +73,13 @@ export default async function ProfilePage() {
             <>
               <Friends username={user.username} onDevice={onDevice} />
               <Section id="games" title={profile.games}>
-                <Record user={user} />
+                <Scores user={user} />
               </Section>
               <OtherReaders />
             </>
           }
+          awards={<Achievements user={user} />}
+          theme={<ThemePicker saved={palette} />}
         />
       </main>
     </PageTransition>

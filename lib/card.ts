@@ -43,7 +43,19 @@ export const blindLines = [
   "frankenstein",
 ];
 export const frames = ["lines", "arch", "corners"] as const;
-export const inks = ["green", "black", "sepia"] as const;
+/** How the book is bound. The first one is for people who have not chosen. */
+export const inks = [
+  "navy",
+  "green",
+  "teal",
+  "plum",
+  "wine",
+  "rust",
+  "mustard",
+  "cream",
+  "sepia",
+  "black",
+] as const;
 
 export const mostGenres = 3;
 export const nameLength = 30;
@@ -99,7 +111,7 @@ export function toCard(value: unknown): Card {
     motto: line(from.motto, lineLength),
     emblem: one(emblems, from.emblem) ?? "lamp",
     frame: one(frames, from.frame) ?? "lines",
-    ink: one(inks, from.ink) ?? "green",
+    ink: one(inks, from.ink) ?? inks[0],
     moment: one(moments, from.moment) ?? null,
     minutes: one(paces, from.minutes) ?? null,
     made: from.made === true,

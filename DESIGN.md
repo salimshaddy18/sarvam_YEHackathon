@@ -33,6 +33,26 @@ Bottle green and brown-black ink on aged paper, like a cloth-bound classic. Use 
 - Dark is a choice people make with the lamp, the tube light at the top of every page after login. A cookie remembers it. It sets `data-theme="dark"` on `<html>`. Named colours switch by themselves, so support both.
 - Never show meaning by colour alone. Add a word or an icon.
 
+### Themes
+
+People pick a theme in their Profile. It changes the named colours of the whole app, and nothing else. The table above is Banyan, the default.
+
+| Theme | `accent` light | `accent` dark | Paper |
+|---|---|---|---|
+| Banyan | `#1F4D3A` | `#8CC5A8` | Warm cream |
+| Ocean | `#1B4D72` | `#94BBD8` | Pale blue |
+| Rose | `#8B3453` | `#DFA4B6` | Pale pink |
+| Jamun | `#52387A` | `#BCABDD` | Pale lilac |
+| Marigold | `#7F450F` | `#E3B36F` | Golden cream |
+
+- The theme and the lamp are separate. `data-palette` on `<html>` holds the theme, and `data-theme` stays `light` or `dark`. Every theme needs both versions.
+- A screen that uses only the named colours follows every theme by itself. A fixed colour code does not.
+- `danger` is the same in every theme.
+- Book spines and a reader's own book keep their own colours in every theme. The bindings a reader can choose from are in `components/card/cloth.module.css`.
+- The Battle characters have colours of their own, like any emoji, and look the same in every theme. They live in `components/battle/cast.module.css`, the only place in Battle with fixed colour codes.
+- Around the characters, Battle stays calm: one theme colour, its tints and plain paper. `highlight` is for small touches, such as a new best score or a streak, never for a large area.
+- To add a theme: its colours in `app/globals.css`, its name in `lib/theme.ts`, and its word in the four languages. Text needs a contrast of at least 4.5.
+
 ## Old paper
 
 The app should feel printed on old paper. You notice it when you look for it, never while you are reading.
@@ -44,7 +64,6 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | Sheets, menus, inputs, buttons, dock | None. Plain `surface`, so controls stay crisp |
 | Book covers | None. A scan of a real early edition, in its true proportions. Never add our own text to it |
 
-- The bookcase in the Library is the one piece of furniture. It has a shelf for each genre. Its wood is mixed from `ink` and `muted`, and each spine takes its colour from the book's own cover (`scripts/spine_colours.mjs`). As you scroll, each shelf slides its books into place once.
 - Reading days are shown as covers, not flames or badges. In the Library, the last seven stand on a small shelf. In Profile, a month is a page of covers. A missed day is simply empty: never red, and never a telling-off.
 - Use only these two classes. Do not add paper photos, torn edges, burns, stains, curled corners or fake leather. They look like a costume, not a good book.
 - Small print details are welcome: a thin double line under a chapter title, a large first letter at the start of a chapter, and page numbers at the bottom: centred on a single page, in the outer corners of an open book.
@@ -83,14 +102,13 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 | `fast` | 120 ms | Press, hover, toggle |
 | `base` | 220 ms | Tabs, menus, page changes |
 | `slow` | 360 ms | Sheets, a cover gliding from its shelf to the book page |
-| `open` | 720 ms | A book cover swinging open, a page turning, a book leaving the bookcase, or the lamp lighting the page. Nothing else |
+| `open` | 720 ms | A book cover swinging open, a page turning, or the lamp lighting the page. Nothing else |
 
 Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. Things that leave the screen take about two thirds of the time they took to enter.
 
 ### The moments that matter
 - **Dock:** the marker glides to the tab you tap. Each icon has one small movement of its own, played once when you point at it or arrive. Nothing zooms.
 - **Page change:** the old page fades out and the new one fades in. Between tabs, it also slides 32 px in the direction you are going. Wrap every page in `PageTransition`, and give links `transitionTypes={["forward"]}` or `{["back"]}`.
-- **Taking a book from the bookcase:** it slides out as you tap. A cover grows into the book page, and a spine turns round to show its cover on the way. The shelves fade behind it, and the words arrive as it lands.
 - **Opening a book:** the cover glides from its shelf to the book page, then swings open to show the painting and the first words.
 - **Turning a page:** the sheet lifts, bends and turns over at the spine, like paper, and follows your finger. It takes the `open` time, but the next tap never waits for it. The controls slide away while you read and come back when you tap the middle or move the mouse.
 - **The lamp:** switched on, the tube blinks twice and its light spreads down the page. Switched off, the light shrinks back into the tube. Only the tube blinks, never the page.
@@ -122,6 +140,8 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. 
 ## Copy this into `app/globals.css`
 
 Person 2 adds this during setup. After that, everyone uses the names.
+
+This is Banyan. The other themes are in `app/globals.css`.
 
 ```css
 :root {

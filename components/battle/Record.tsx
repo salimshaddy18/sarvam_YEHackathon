@@ -5,20 +5,25 @@ import { getMessages } from "@/lib/i18n/server";
 import type { User } from "@/lib/session";
 import { Awards } from "./Awards";
 
-/** What someone has done in Battle: scores, friends and achievements. */
-export async function Record({ user }: { user: User }) {
+/** Every achievement in Battle, or why there is nothing to show. */
+export async function Achievements({ user }: { user: User }) {
   const { battle: t } = await getMessages();
   const awards = user.id ? await getMyAwards() : [];
+  if (awards.length > 0) return <Awards awards={awards} guest={user.guest} />;
   return (
-    <>
-      <Scores user={user} />
-      {awards.length > 0 && <Awards awards={awards} guest={user.guest} t={t} />}
-    </>
+    <section className="pb-8">
+      <h2 className="font-serif text-title font-medium">{t.awardsTitle}</h2>
+      {user.id ? (
+        <p role="alert" className="mt-1 text-danger">{t.errors.failed}</p>
+      ) : (
+        <p className="mt-1 text-muted">{t.awardsGuest}</p>
+      )}
+    </section>
   );
 }
 
 /** Best scores and how you did against friends. Only accounts keep them. */
-async function Scores({ user }: { user: User }) {
+export async function Scores({ user }: { user: User }) {
   const { battle: t, auth, profile } = await getMessages();
   if (!user.id || user.guest)
     return <p className="mt-2 text-muted">{t.saveBest}</p>;

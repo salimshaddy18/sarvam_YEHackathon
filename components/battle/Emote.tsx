@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Emote } from "@/lib/battle/shared";
+import colours from "./cast.module.css";
 import * as cast from "./cast";
 import css from "./fun.module.css";
 
@@ -13,6 +14,15 @@ const line = {
 
 const drawings: Record<Emote, React.ReactNode> = cast;
 
+/** A character inside a bigger drawing. A parent with css.live plays it. */
+export function Figure({ kind, x, y, size }: { kind: Emote; x: number; y: number; size: number }) {
+  return (
+    <svg x={x} y={y} width={size} height={size} viewBox="-4 -4 108 108" data-kind={kind} className={`overflow-visible ${css.cast} ${colours.cast}`} {...line}>
+      {drawings[kind]}
+    </svg>
+  );
+}
+
 /** One character. `live` plays it once, otherwise it waits for a pointer. */
 export function EmoteArt({
   kind,
@@ -24,13 +34,11 @@ export function EmoteArt({
   className?: string;
 }) {
   return (
-    // Always in daylight colours, like a printed sticker.
     <span
-      data-theme="light"
       aria-hidden
       className={`inline-block ${live ? css.live : ""} ${className}`}
     >
-      <svg viewBox="-4 -4 108 108" className={`size-full overflow-visible ${css.cast}`} {...line}>
+      <svg viewBox="-4 -4 108 108" data-kind={kind} className={`size-full overflow-visible ${css.cast} ${colours.cast}`} {...line}>
         {drawings[kind]}
       </svg>
     </span>
