@@ -3,6 +3,7 @@ import { Cover } from "@/components/library/Cover";
 import { CoverMorph } from "@/components/library/CoverMorph";
 import { buttonStyle } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { RelaySection } from "@/components/reading/relay/RelaySection";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getAllBooks } from "@/lib/books/library";
 import { fill } from "@/lib/i18n/languages";
@@ -78,6 +79,7 @@ export default async function ReadingPage() {
             })}
           </ul>
         )}
+        <RelaySection user={user} reading={open.map(({ book }) => book.slug)} />
         <section className="mt-12">
           <h2 className="font-serif text-section font-medium">{t.finished}</h2>
           {done.length === 0 ? (

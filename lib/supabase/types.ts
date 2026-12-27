@@ -21,6 +21,43 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "17.2" };
   public: {
     Tables: {
+      relays: {
+        Row: {
+          id: string;
+          book: string;
+          chapters: number;
+          chapter: number;
+          creator: string;
+          partner: string;
+          teacher: string;
+          stage: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          ByProfile<"relays_creator_fkey", "creator">,
+          ByProfile<"relays_partner_fkey", "partner">,
+        ];
+      };
+      relay_turns: {
+        Row: {
+          id: string;
+          relay_id: string;
+          chapter: number;
+          teacher: string;
+          transcript: string;
+          points: unknown;
+          clips: unknown;
+          score: number | null;
+          passed: boolean | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
@@ -222,6 +259,27 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      start_relay: {
+        Args: { p_book: string; p_chapters: number; p_friend?: string };
+        Returns: string | null;
+      };
+      explain_relay: {
+        Args: {
+          p_relay: string;
+          p_transcript: string;
+          p_points: unknown;
+          p_quiz: unknown;
+          p_clips: unknown;
+        };
+        Returns: boolean;
+      };
+      /** Question[] from components/reading/relay/shared.ts. */
+      relay_quiz: { Args: { p_relay: string }; Returns: unknown };
+      /** Result from components/reading/relay/shared.ts. */
+      answer_relay: {
+        Args: { p_relay: string; p_choices: number[] };
+        Returns: unknown;
+      };
       username_taken: { Args: { name: string }; Returns: boolean };
       my_book_counts: {
         Args: Record<string, never>;
