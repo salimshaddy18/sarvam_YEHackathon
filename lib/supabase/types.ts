@@ -58,6 +58,25 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      my_endings: {
+        Row: {
+          id: string;
+          user_id: string;
+          book: string;
+          language: string;
+          wish: string;
+          story: string;
+          created_at: string;
+        };
+        Insert: {
+          book: string;
+          language: string;
+          wish: string;
+          story: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;

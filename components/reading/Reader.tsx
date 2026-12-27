@@ -1402,7 +1402,10 @@ export function Reader({
       >
         <p className="text-muted">{fill(t.endText, { title })}</p>
         <div className="mt-6 grid gap-3">
-          <Link href="/library" className={buttonStyle("primary")}>
+          <Link href={`/read/ending/${slug}`} className={buttonStyle("primary")}>
+            {messages.ending.link}
+          </Link>
+          <Link href="/library" className={buttonStyle("quiet")}>
             {t.findNext}
           </Link>
           <Link href={`/book/${slug}`} className={buttonStyle("quiet")}>

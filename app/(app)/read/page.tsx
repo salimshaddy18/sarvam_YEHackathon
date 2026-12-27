@@ -87,12 +87,21 @@ export default async function ReadingPage() {
           ) : (
             <ul className="mt-2 divide-y divide-line">
               {done.map((book) => (
-                <li key={book.slug}>
+                <li
+                  key={book.slug}
+                  className="flex flex-wrap items-center justify-between gap-x-4"
+                >
                   <Link
                     href={`/book/${book.slug}`}
                     className="flex min-h-12 items-center text-accent"
                   >
                     {book.title}
+                  </Link>
+                  <Link
+                    href={`/read/ending/${book.slug}`}
+                    className="flex min-h-12 items-center text-sm font-medium text-accent"
+                  >
+                    {messages.ending.link}
                   </Link>
                 </li>
               ))}
