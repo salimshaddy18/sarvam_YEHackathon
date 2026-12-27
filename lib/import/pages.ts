@@ -1,4 +1,5 @@
 import { chapterStart } from "../books/split";
+import { numberOf } from "./chapters";
 
 // Turns the loose lines of a PDF back into paragraphs and chapters. The result
 // is plain text the way `splitText` reads it: an empty line between paragraphs,
@@ -24,8 +25,8 @@ const plain = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 
-const middle = (numbers: number[]) =>
-  numbers.toSorted((a, b) => a - b)[numbers.length >> 1] ?? 0;
+const middle = (numbers: number[], part = 0.5) =>
+  numbers.toSorted((a, b) => a - b)[Math.floor(numbers.length * part)] ?? 0;
 
 /** The value most letters have. */
 function mostCommon(entries: [value: number, weight: number][]) {
@@ -42,7 +43,7 @@ const pageNumber =
   /^[\s\-–—|.[\]()]*(\d{1,4}|[०-९]{1,4}|[௦-௯]{1,4}|[ivxlc]{1,7})[\s\-–—|.[\]()]*$/i;
 /** "Chapter 3", with the name of the chapter on the next line. */
 const onlyNumber = /^\S+\s+[\p{L}\p{N}-]+$/u;
-const endsSentence = /[.!?।…:;]["'”’»)\]]*$/;
+export const endsSentence = /[.!?।…:;]["'”’»)\]]*$/;
 
 /** Takes out page numbers and the title that repeats on top of every page. */
 function withoutEdges(pages: Line[][]) {
@@ -55,12 +56,25 @@ function withoutEdges(pages: Line[][]) {
       if (name) seen.set(name, (seen.get(name) ?? 0) + 1);
   const often = Math.max(3, pages.length * 0.04);
 
-  return pages.map((lines) => {
+  // Page numbers go up with the pages. A "3" that does not is a chapter.
+  const ahead = (line: Line, page: number) =>
+    (numberOf(line.text.replace(/^[^\p{L}\p{N}]+/u, "")) ?? 0) - page;
+  const steps = new Map<number, number>();
+  pages.forEach((lines, page) => {
+    for (const line of new Set([lines[0], lines.at(-1)]))
+      if (line && pageNumber.test(line.text)) {
+        const step = ahead(line, page);
+        steps.set(step, (steps.get(step) ?? 0) + 1);
+      }
+  });
+
+  return pages.map((lines, page) => {
     const edge = edges(lines);
     return lines.filter((line, index) => {
       if (!edge.has(line)) return true;
       const outermost = index === 0 || index === lines.length - 1;
-      if (outermost && pageNumber.test(line.text)) return false;
+      if (outermost && pageNumber.test(line.text))
+        return pages.length > 3 && steps.get(ahead(line, page)) === 1;
       const name = key(line.text);
       return !(
         name &&
@@ -79,7 +93,7 @@ const isContents = (lines: Line[]) =>
   lines.filter(({ text }) => /\S.*[\s.·…]\d{1,4}$/.test(text)).length >
     lines.length * 0.5;
 
-const joinLines = (before: string, next: string) =>
+export const joinLines = (before: string, next: string) =>
   /\p{L}[-\u00ad\u2010]$/u.test(before) && /^\p{Ll}/u.test(next)
     ? before.slice(0, -1) + next
     : `${before} ${next}`;
@@ -98,6 +112,7 @@ export function pagesToText(
   const body = mostCommon(
     lines.map(({ size, text }) => [Math.round(size * 2) / 2, text.length]),
   );
+  // Between lines of one paragraph. In dialogue, most gaps are wider than that.
   const spacing = middle(
     pages.flatMap((page) =>
       page.slice(1).flatMap((line, i) => {
@@ -105,6 +120,7 @@ export function pagesToText(
         return gap > 0 && gap < body * 3 ? [gap] : [];
       }),
     ),
+    0.25,
   );
 
   const marks = new Map<number, string[]>();
@@ -276,8 +292,13 @@ export function withoutTitlePage(text: string) {
   for (;;) {
     const next = rest.indexOf("\n\n# ", 1);
     if (next < 0 || rest.slice(0, next).split(/\s+/).length > 60) return rest;
-    // The last chapter always stays.
-    if (rest.indexOf("\n\n# ", next + 1) < 0) return rest;
+    // The last chapter always stays. Before it, only a title may go.
+    if (
+      rest.indexOf("\n\n# ", next + 1) < 0 &&
+      (rest.startsWith("# ") ||
+        /[.!?।…]["'”’»)\]]*(\s|$)/.test(rest.slice(0, next)))
+    )
+      return rest;
     rest = rest.slice(next + 2);
     if (chapterStart.test(rest.replace(/^#+\s*/, ""))) return rest;
   }

@@ -11,11 +11,17 @@ import {
 import { readPdf } from "./pdf";
 
 /** What can go wrong: the name of a message under addBook.errors. */
-export type FileProblem =
-  "kind" | "big" | "scan" | "letters" | "locked" | "file" | "long";
+export type FileProblem = "kind" | "big" | "locked" | "file" | "long";
 export class FileError extends Error {
   constructor(readonly problem: FileProblem) {
     super(problem);
+  }
+}
+
+/** The words cannot be read from the file, only from pictures of its pages. */
+export class OnlyPictures extends Error {
+  constructor(readonly pages: number) {
+    super("pictures");
   }
 }
 
@@ -53,7 +59,8 @@ export async function readBookFile(
       );
       const letters = pages.flat().reduce((n, { text }) => n + text.length, 0);
       // Photos of pages have no letters in them.
-      if (letters < 40 * Math.max(pages.length, 5)) throw new FileError("scan");
+      if (letters < 40 * Math.max(pages.length, 5))
+        throw new OnlyPictures(pages.length);
       // With the title page as printed, before it is tidied away.
       front = repairTamil(
         tidy(
@@ -64,7 +71,7 @@ export async function readBookFile(
         ),
       );
       const { text, found } = pagesToText(pages, bookmarks);
-      if (lettersLost(text)) throw new FileError("letters");
+      if (lettersLost(text)) throw new OnlyPictures(pages.length);
       book = {
         text: repairTamil(text),
         marked: found !== "none",
@@ -86,7 +93,8 @@ export async function readBookFile(
       };
     }
   } catch (error) {
-    if (error instanceof FileError) throw error;
+    if (error instanceof FileError || error instanceof OnlyPictures)
+      throw error;
     throw new FileError(
       (error as Error)?.name === "PasswordException" ? "locked" : "file",
     );
