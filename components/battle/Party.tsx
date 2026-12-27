@@ -15,10 +15,11 @@ import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
 import { EmoteArt, Scraps } from "./Emote";
 import css from "./fun.module.css";
+import { prepare, useHost } from "./host";
 import { Listening } from "./Listening";
 import { CountUp, signedPoints } from "./Points";
 import { record } from "./recorder";
-import { chirp, play } from "./sound";
+import { chirp, isMuted, play } from "./sound";
 import { TimeBar, useTimeLeft } from "./TimeBar";
 
 /** Finds a player's name and seat. Null for someone who left. */
@@ -96,7 +97,12 @@ export function Party({
           </p>
         </div>
       ) : (
-        <Reveal key={number} room={room} round={party.rounds.at(-1)!} />
+        <Reveal
+          key={number}
+          room={room}
+          round={party.rounds.at(-1)!}
+          spoken={mic.way === "talk"}
+        />
       )}
     </>
   );
@@ -491,7 +497,16 @@ function Vote({
 }
 
 /** Votes and points, then the joke of the round. */
-function Reveal({ room, round }: { room: Room; round: PartyRound }) {
+function Reveal({
+  room,
+  round,
+  spoken,
+}: {
+  room: Room;
+  round: PartyRound;
+  /** They answered with their voice, so the host does too. */
+  spoken: boolean;
+}) {
   const { language, messages } = useI18n();
   const t = messages.battle.party;
   const person = usePeople(room);
@@ -499,12 +514,22 @@ function Reveal({ room, round }: { room: Room; round: PartyRound }) {
   const { joke } = round;
   const box = useRef<HTMLDivElement>(null);
   const alone = room.players.length < 2;
+  const silent = !round.says.some((say) => say.text);
+  const say = useHost();
 
   useEffect(() => {
     play("right");
+    if (spoken && silent) say(alone ? t.quietAlone : t.quiet, language);
     if (!joke) return;
+    // The joke as it is on the screen. It is in English if translating it failed.
+    const line = joke.text[language] ?? joke.text.en ?? "";
+    const its = joke.text[language] ? language : "en";
+    if (spoken && !isMuted()) prepare(line, its).catch(() => {});
     const drum = setTimeout(() => play("drum"), 1400);
-    const tell = setTimeout(() => setJoking(true), 3000);
+    const tell = setTimeout(() => {
+      setJoking(true);
+      if (spoken) say(line, its);
+    }, 3000);
     return () => {
       clearTimeout(drum);
       clearTimeout(tell);
@@ -522,7 +547,7 @@ function Reveal({ room, round }: { room: Room; round: PartyRound }) {
   }, [joking]);
 
   const best = round.says[0];
-  if (!round.says.some((say) => say.text))
+  if (silent)
     return (
       <div className="mt-8 text-center">
         <EmoteArt kind="paper" live className="size-32" />

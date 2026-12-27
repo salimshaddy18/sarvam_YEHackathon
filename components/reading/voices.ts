@@ -5,8 +5,11 @@ import type { Language } from "@/lib/i18n/languages";
 export type BookMood =
   "calm" | "story" | "suspense" | "adventure" | "poetry" | "devotional";
 
-/** Reviews are people talking, so they get a warm voice of their own. */
-export type Mood = BookMood | "warm";
+/**
+ * Reviews are people talking, so they get a warm voice of their own. The host of
+ * a battle sounds like a sports commentator.
+ */
+export type Mood = BookMood | "warm" | "host";
 
 const genreMoods: Record<Genre, BookMood> = {
   classics: "calm",
@@ -54,6 +57,17 @@ export const moods: Record<
       hi: "shalini_hi_companion",
       mr: "rupali_mr_stories",
       ta: "meenakshi_ta_narration",
+    },
+  },
+  // As lively as Sarvam has: commentators and adverts.
+  host: {
+    pace: 1.15,
+    temperature: 0.9,
+    voices: {
+      en: "ashwin_en_sports_energetic",
+      hi: "ratan_hi_sports",
+      mr: "mukul_mr_stories",
+      ta: "aravind_ta_ads",
     },
   },
   calm: {

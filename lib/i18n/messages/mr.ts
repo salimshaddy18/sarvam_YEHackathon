@@ -730,6 +730,15 @@ export const mr: Messages = {
     saidIt: "उत्तर तपासा",
     micReady: "माइक सुरू आहे. लेखकाचं नाव दिसताच त्यांचं एक पुस्तक सांगा.",
     notHeard: "नीट ऐकू आलं नाही. पुन्हा बोला.",
+    /** What the host calls out, like a sports commentator. Only heard, so short. */
+    hostSays: {
+      wrong: "हे नाही! पुन्हा!",
+      wrongAgain: "अरेरे, चुकलं! दुसरं सांगा!",
+      again: "हे सांगून झालं! दुसरं!",
+      notHeard: "जरा मोठ्याने बोला!",
+      right: "वा! {book}! एकदम बरोबर!",
+      missed: "वेळ संपली! {book} सुद्धा सांगता आलं असतं!",
+    },
     pickHint: "या लेखकाची 4 पुस्तके शोधा. बरोबर +{right}, चूक −{wrong}.",
     found: "4 पैकी {found} सापडली",
     nobodyFound: "ही कोणालाच सापडली नाहीत:",

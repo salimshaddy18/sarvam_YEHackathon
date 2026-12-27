@@ -730,6 +730,15 @@ export const en = {
     saidIt: "Check my answer",
     micReady: "Your microphone is on. When you see the author, say one of their books.",
     notHeard: "We didn't catch that. Say it again.",
+    /** What the host calls out, like a sports commentator. Only heard, so short. */
+    hostSays: {
+      wrong: "Nope! Try again!",
+      wrongAgain: "Not that one! Next guess!",
+      again: "You said that one! Another!",
+      notHeard: "Say it again, louder!",
+      right: "Yes! {book}! That's right!",
+      missed: "Time's up! You could have said {book}!",
+    },
     pickHint: "Find the 4 books by this author. Right +{right}, wrong −{wrong}.",
     found: "{found} of 4 found",
     nobodyFound: "Nobody found:",

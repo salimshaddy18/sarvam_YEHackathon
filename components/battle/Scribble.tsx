@@ -1,7 +1,7 @@
 "use client";
 
 import { Flame, Mic as MicIcon, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Cover } from "@/components/library/Cover";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
@@ -16,6 +16,7 @@ import { fill } from "@/lib/i18n/languages";
 import { ClothBook } from "./ClothBook";
 import { EmoteArt, Scraps } from "./Emote";
 import css from "./fun.module.css";
+import { prepare, useHost } from "./host";
 import { Listening } from "./Listening";
 import { PickBooks } from "./PickBooks";
 import { CountUp, signedPoints } from "./Points";
@@ -24,7 +25,7 @@ import { record } from "./recorder";
 import { Rivals } from "./Rivals";
 import { RoundCount } from "./RoundCount";
 import { Rules } from "./Rules";
-import { play } from "./sound";
+import { isMuted, play } from "./sound";
 import { TimeBar, useTimeLeft } from "./TimeBar";
 
 /** What the server made of an answer. The text is what it read or heard. */
@@ -76,6 +77,16 @@ export function Scribble({
     [code, number, refresh],
   );
   const mic = useMic(room.voice === true);
+  const say = useHost();
+  // Those who type may be somewhere quiet, so the host only talks to those who talk.
+  const spoken = room.voice === true && mic.way === "talk";
+  // The short lines have to come at once, as the clock is running.
+  useEffect(() => {
+    if (!spoken || isMuted()) return;
+    const { wrong, wrongAgain, again, notHeard } = t.hostSays;
+    for (const line of [wrong, wrongAgain, again, notHeard])
+      prepare(line, language).catch(() => {});
+  }, [spoken, t.hostSays, language]);
 
   return (
     <>
@@ -138,6 +149,7 @@ export function Scribble({
               over={left === 0}
               answer={answer}
               mic={room.voice ? mic : undefined}
+              say={say}
             />
           )}
         </>
@@ -166,6 +178,7 @@ export function Scribble({
           room={room}
           round={round}
           library={library}
+          say={spoken ? say : undefined}
         />
       )}
     </>
@@ -179,6 +192,7 @@ function NameBook({
   over,
   answer,
   mic,
+  say,
 }: {
   round: Round;
   offset: number;
@@ -186,8 +200,10 @@ function NameBook({
   answer: (said: string | Blob) => Promise<Heard>;
   /** Only when saying the names. */
   mic?: Mic;
+  say: ReturnType<typeof useHost>;
 }) {
-  const t = useI18n().messages.battle;
+  const { language, messages } = useI18n();
+  const t = messages.battle;
   const field = useRef<HTMLFormElement>(null);
   const cut = useRef<(() => void) | null>(null);
   const [heard, setHeard] = useState<Heard>();
@@ -196,10 +212,32 @@ function NameBook({
   const done = right !== undefined || heard?.verdict === "right";
   const stream = mic?.way === "talk" ? mic.stream : null;
   const talking = stream !== null && !over && !done;
+  const speaking = useRef(false);
+
+  /** The host answers out loud what the screen says. */
+  const react = useEffectEvent(({ verdict, text }: Heard) => {
+    if (verdict === "right") return say(fill(t.hostSays.right, { book: text }), language);
+    if (verdict === "late") return;
+    const wrongs = round.mine.filter((mine) => !mine.right).length;
+    const line = !text
+      ? "notHeard"
+      : verdict === "again"
+        ? "again"
+        : wrongs % 2
+          ? "wrongAgain"
+          : "wrong";
+    // Never over their next guess, or once the time is up.
+    const skip = () => speaking.current || Date.now() + offset >= endsAt;
+    if (!skip()) say(t.hostSays[line], language, { mic: stream, skip });
+  });
 
   useEffect(() => {
     if (!talking || !stream) return;
-    const stop = record(stream, async (audio) => setHeard(await answer(audio)));
+    const stop = record(stream, async (audio) => {
+      const result = await answer(audio);
+      setHeard(result);
+      react(result);
+    });
     cut.current = stop.cut;
     return () => void stop();
   }, [talking, stream, answer]);
@@ -243,7 +281,7 @@ function NameBook({
         <PickWay mic={mic} />
       ) : stream ? (
         <>
-          <Listening stream={stream} onPause={() => cut.current?.()}>
+          <Listening stream={stream} onPause={() => cut.current?.()} talking={speaking}>
             {t.nameBook}
           </Listening>
           <Button type="button" onClick={() => cut.current?.()} disabled={over} className="mt-4 w-full">
@@ -379,13 +417,23 @@ function Reveal({
   room,
   round,
   library,
+  say,
 }: {
   room: Room;
   round: Round;
   library: Shelved[];
+  /** Only when the host talks to them. */
+  say?: ReturnType<typeof useHost>;
 }) {
   const { language, messages } = useI18n();
   const { battle: t, auth } = messages;
+  // Whoever got it right has just heard so. The others hear a book they could have said.
+  const tell = useEffectEvent(() => {
+    const book = round.missed[0] ?? round.named[0]?.title;
+    if (book && !round.mine.some((mine) => mine.right))
+      say?.(fill(t.hostSays.missed, { book }), language);
+  });
+  useEffect(() => tell(), []);
   const nameOf = (id: string) => {
     const player = room.players.find((other) => other.id === id);
     return player ? [player.me ? t.you : playerName(player, auth.guestName)] : [];

@@ -730,6 +730,15 @@ export const hi: Messages = {
     saidIt: "जवाब जाँचें",
     micReady: "माइक चालू है। लेखक का नाम दिखते ही उनकी कोई किताब बोलें।",
     notHeard: "ठीक से सुनाई नहीं दिया। फिर से बोलें।",
+    /** What the host calls out, like a sports commentator. Only heard, so short. */
+    hostSays: {
+      wrong: "ये नहीं! फिर से!",
+      wrongAgain: "अरे, गलत! दूसरी बताइए!",
+      again: "ये तो बता चुके! दूसरी!",
+      notHeard: "ज़रा ज़ोर से बोलिए!",
+      right: "वाह! {book}! बिल्कुल सही!",
+      missed: "समय खत्म! {book} भी बता सकते थे!",
+    },
     pickHint: "इस लेखक की 4 किताबें ढूँढ़ें। सही पर +{right}, गलत पर −{wrong}।",
     found: "4 में से {found} मिलीं",
     nobodyFound: "ये किसी को नहीं मिलीं:",

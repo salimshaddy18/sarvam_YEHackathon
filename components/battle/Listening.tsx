@@ -1,7 +1,7 @@
 "use client";
 
 import { Mic } from "lucide-react";
-import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
 
 /** Louder than this is a voice, from 0 to 1. Raise it if rooms are noisy. */
 const voiceLevel = 0.06;
@@ -14,11 +14,14 @@ const longest = 4000;
 export function Listening({
   stream,
   onPause,
+  talking,
   children,
 }: {
   stream: MediaStream;
   /** Called each time they said something and went quiet. */
   onPause?: () => void;
+  /** Set to true while they are saying something. */
+  talking?: RefObject<boolean>;
   children: ReactNode;
 }) {
   const ring = useRef<HTMLSpanElement>(null);
@@ -46,14 +49,16 @@ export function Listening({
         began = 0;
         paused();
       }
+      if (talking) talking.current = began > 0;
       frame = requestAnimationFrame(draw);
     };
     draw();
     return () => {
       cancelAnimationFrame(frame);
       audio.close();
+      if (talking) talking.current = false;
     };
-  }, [stream]);
+  }, [stream, talking]);
 
   return (
     <div className="mt-6 text-center">

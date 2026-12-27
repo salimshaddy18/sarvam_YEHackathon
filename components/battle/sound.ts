@@ -9,7 +9,7 @@ const key = "battle-muted";
 const listeners = new Set<() => void>();
 let audio: AudioContext | undefined;
 
-const muted = () => {
+export const isMuted = () => {
   try {
     return localStorage.getItem(key) === "1";
   } catch {
@@ -17,14 +17,20 @@ const muted = () => {
   }
 };
 
+/** Calls back when sound is switched on or off, until you stop it. */
+export function onMute(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** The one place where the game's sounds come from. */
+export const openAudio = () => (audio ??= new AudioContext());
+
 /** Whether sound is off on this device, and a way to switch it. */
 export function useMuted() {
   const off = useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    muted,
+    onMute,
+    isMuted,
     () => false,
   );
   const toggle = () => {
@@ -126,7 +132,7 @@ async function clip(to: AudioContext, kind: string) {
   // A page may not make a sound before the first tap. Then it is too late for this one.
   const [buffer] = await Promise.all([loading, to.resume()]);
   const late = (performance.now() - start) / 1000;
-  if (muted() || late >= buffer.duration) return;
+  if (isMuted() || late >= buffer.duration) return;
   // The end of the unlock sound rings on under the character it sets free.
   if (kind !== "unlock") playing?.stop();
   const volume = to.createGain();
@@ -140,7 +146,7 @@ async function clip(to: AudioContext, kind: string) {
 
 /** The sound of an emote, or two notes for a message or anything else. */
 export function chirp(kind: string | null) {
-  if (muted()) return;
+  if (isMuted()) return;
   try {
     audio ??= new AudioContext();
     if (audio.state === "suspended") audio.resume().catch(() => {});
@@ -152,7 +158,7 @@ export function chirp(kind: string | null) {
 }
 
 export function play(sound: "right" | "wrong" | "tick" | "end" | "drum" | "win" | "best") {
-  if (muted()) return;
+  if (isMuted()) return;
   // Phones that can vibrate do. Others ignore it.
   if (sound === "right") navigator.vibrate?.(20);
   if (sound === "wrong") navigator.vibrate?.([30, 40, 30]);
