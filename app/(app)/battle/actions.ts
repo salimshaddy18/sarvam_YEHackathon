@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   askRematch,
-  createBookRoom,
+  changeGame,
   createRoom,
   getRoom,
   joinRoom,
@@ -32,43 +32,23 @@ import { enterAsGuest, getUser, requireUser } from "@/lib/session";
 /** `code` is what they typed, sent back so the form keeps it. */
 export type RoomForm = { error?: RoomError; code?: string };
 
+/** Opens a room, for friends or for one. They pick the game inside it. */
 export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
   if (!(await requireUser()).id) return { error: "needAccount" };
-  const game = form.get("game");
-  const book = form.get("book");
-  const code =
-    game === "book"
-      ? isQuizBook(book) && (await createBookRoom(book))
-      : isGame(game) && (await createRoom(game));
+  const code = await createRoom("scribble");
   if (!code) return { error: "failed" };
-  redirect(`/battle/${code}`);
+  redirect(`/battle/${code}${form.get("company") === "alone" ? "?alone" : ""}`);
 }
 
-/** Opens a room for one and starts the game they picked. */
-export async function solo(_: RoomForm, form: FormData): Promise<RoomForm> {
-  if (!(await requireUser()).id) return { error: "needAccount" };
-  const way = form.get("way");
+/** The host picks what the room plays next. */
+export async function chooseGame(_: RoomForm, form: FormData): Promise<RoomForm> {
+  await requireUser();
+  const code = toCode(form.get("code"));
+  const game = form.get("game");
   const book = form.get("book");
-  const quiz = way === "book" && isQuizBook(book) ? makeQuiz(book) : null;
-  if (way === "book" && !quiz) return { error: "failed" };
-  const code = quiz
-    ? await createBookRoom(String(book))
-    : await createRoom(way === "topic" || way === "story" || way === "guess" ? way : "scribble");
-  if (!code) return { error: "failed" };
-  const error = quiz
-    ? await startQuiz(code, quiz)
-    : way === "topic"
-      ? await startParty(code, makeRounds())
-      : way === "story"
-        ? await startStory(code, makeStory())
-        : way === "guess"
-          ? await startGuess(code)
-          : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
-  if (error) {
-    await leaveRoom(code);
-    return { error };
-  }
-  redirect(`/battle/${code}`);
+  if (!code || !isGame(game) || (game === "book" && !isQuizBook(book))) return { error: "failed" };
+  const error = await changeGame(code, game, game === "book" ? String(book) : null);
+  return error ? { error } : {};
 }
 
 /** For someone who opened an invite link without being logged in. */

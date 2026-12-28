@@ -19,10 +19,13 @@ export function Reading({
   reading,
   library,
   canStart,
+  alone,
 }: {
   room: Room;
   reading: State;
   canStart: boolean;
+  /** Nobody to wait for, so there is no date to finish by. */
+  alone: boolean;
   library: Shelved[];
 }) {
   const { language, messages } = useI18n();
@@ -35,23 +38,28 @@ export function Reading({
     formatUnit(value, unit, language);
 
   return (
-    <div className="text-center">
-      <p className="text-sm text-muted">{t.games.book.name}</p>
-      <h1 className="mt-1 font-serif text-title font-medium text-balance break-words">{book.title}</h1>
-      <p className="text-muted">{book.author}</p>
-      <div className="mx-auto mt-6 w-36 -rotate-2 lg:w-44">
-        <Cover book={book} />
+    <div className="mt-8">
+      <div className="flex items-center gap-6">
+        <div className="w-24 shrink-0 -rotate-2 lg:w-32">
+          <Cover book={book} />
+        </div>
+        <div className="min-w-0">
+          <h2 className="font-serif text-section font-medium break-words lg:text-title">{book.title}</h2>
+          <p className="text-muted">{book.author}</p>
+          {!alone && (
+            <p className="mt-3 font-medium text-accent">
+              {readingOver(room)
+                ? t.reading.over
+                : fill(t.reading.left, {
+                    time: hours > 24 ? time(Math.ceil(hours / 24), "day") : time(hours, "hour"),
+                  })}
+            </p>
+          )}
+          {!alone && canStart && !readingOver(room) && (
+            <p className="mt-1 text-sm text-muted">{t.reading.early}</p>
+          )}
+        </div>
       </div>
-      <p className="mt-6 font-serif text-section font-medium text-balance">
-        {readingOver(room)
-          ? t.reading.over
-          : fill(t.reading.left, {
-              time: hours > 24 ? time(Math.ceil(hours / 24), "day") : time(hours, "hour"),
-            })}
-      </p>
-      {canStart && !readingOver(room) && (
-        <p className="mx-auto mt-1 max-w-[40ch] text-sm text-balance text-muted">{t.reading.early}</p>
-      )}
       <Link
         href={`/read/${book.slug}`}
         transitionTypes={["forward"]}

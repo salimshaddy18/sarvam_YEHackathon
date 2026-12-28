@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { leave } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
-import { playerName, type Award, type Room } from "@/lib/battle/shared";
+import { playerName, type Award, type Game, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Chat } from "./Chat";
 import { CodeTiles } from "./CodeTiles";
-import { EmoteArt } from "./Emote";
 import { Finale } from "./Finale";
+import { Lobby, useChoice } from "./Games";
 import { Guessing } from "./Guessing";
 import { Moments, Party } from "./Party";
 import { PlayerList } from "./PlayerList";
@@ -37,11 +37,14 @@ export function RoomView({
   library,
   awards,
   user,
+  solo = false,
 }: {
   first: Room;
   library: Shelved[];
   awards: Award[];
   user: string;
+  /** They chose to play alone. */
+  solo?: boolean;
 }) {
   const { battle: t, auth } = useI18n().messages;
   const { room, offset, lost, refresh } = useRoom(first);
@@ -53,13 +56,22 @@ export function RoomView({
   useEffect(() => {
     if (finished) router.refresh();
   }, [finished, router]);
+  const waiting = room.status === "waiting";
+  const choice = useChoice(room, refresh);
   const alone = room.players.length < 2;
+  // They can change their mind either way until a friend is here.
+  const [single, setSingle] = useState(solo || (finished && alone));
+  const lonely = alone && single;
+  const goSingle = (on: boolean) => {
+    setSingle(on);
+    // A reload keeps what they chose.
+    history.replaceState(null, "", on ? "?alone" : location.pathname);
+  };
   const host = room.players.find((player) => player.host);
   const canStart =
     !playing &&
     Boolean(host?.me || readingOver(room)) &&
-    // Someone who played alone can go again. Others wait for a friend.
-    (!alone || finished);
+    (!alone || single || finished);
   // Without its database file, only the host can start the next game.
   const canRematch = finished && room.players[0]?.again !== undefined;
 
@@ -70,15 +82,38 @@ export function RoomView({
   const top = Math.max(...room.players.map((player) => player.score));
   const curtain = finished && top > 0 && stage === "finale";
 
+  // The last story stays until the next game starts, even if the host has
+  // chosen another one. Someone may still be reading or saving it.
+  const [told, setTold] = useState<Room | null>(null);
+  if (playing ? told : finished && room.story && told !== room) setTold(playing ? null : room);
+
   const waitingFor =
     alone
-      ? finished
+      ? finished || single
         ? ""
         : t.needFriends
       : host && !host.me && !canRematch && !canStart
         ? fill(t.waitingFor, { name: playerName(host, auth.guestName) })
         : "";
   const book = library.find(({ slug }) => slug === room.reading?.book);
+
+  const starter =
+    canStart &&
+    (room.game === "scribble" ? (
+      <StartForm room={room} onStart={refresh} />
+    ) : (
+      // Each game starts in its own way, so it is a new form for each one.
+      <StartNow key={room.game} room={room} onStart={refresh} />
+    ));
+  const invite = (
+    <Invite room={room} book={room.reading ? book?.title : undefined} main={!canStart && !canRematch} />
+  );
+
+  const status = (
+    <p role="status" className="mt-2 min-h-5 text-center text-sm text-balance text-muted">
+      {lost ? t.reconnecting : playing ? "" : waitingFor}
+    </p>
+  );
 
   // Every game has a stage of its own, with the scores on it.
   const staged = playing && Boolean(room.round ?? room.party ?? room.quiz ?? room.story ?? room.guess);
@@ -87,126 +122,143 @@ export function RoomView({
     <div
       // The bottom menu steps aside for a running game.
       data-playing={playing || undefined}
-      className={staged ? "" : "lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16"}
+      className={staged ? "" : "lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-x-12"}
     >
       {layer}
       {curtain && <Finale room={room} onDone={next} />}
       <Unlocks awards={awards} user={user} hold={playing || curtain} />
-      {room.status === "waiting" && room.players.length === 2 && <Versus room={room} />}
-      <div className="relative min-w-0">
-        {playing && !alone && <EmoteButton send={send} hush={hush} awards={awards} playing />}
-        {!staged && <SoundButton />}
-        {playing && room.round ? (
-          <Scribble
-            room={room}
-            round={room.round}
-            library={library}
-            offset={offset}
-            refresh={refresh}
-          />
-        ) : playing && room.party ? (
-          <Party
-            room={room}
-            party={room.party}
-            offset={offset}
-            refresh={refresh}
-          />
-        ) : playing && room.quiz ? (
-          <Quiz
-            room={room}
-            quiz={room.quiz}
-            library={library}
-            offset={offset}
-            refresh={refresh}
-          />
-        ) : playing && room.story ? (
-          <Telling
-            room={room}
-            story={room.story}
-            offset={offset}
-            refresh={refresh}
-          />
-        ) : playing && room.guess ? (
-          <Guessing
-            room={room}
-            guess={room.guess}
-            offset={offset}
-            refresh={refresh}
-          />
-        ) : (
-          <>
-            {room.status === "finished" ? (
-              <Winner key={stage} room={room} />
-            ) : room.reading ? (
-              <Reading room={room} reading={room.reading} library={library} canStart={canStart} />
+      {waiting && room.players.length === 2 && <Versus room={room} />}
+      {waiting ? (
+        <>
+          <div className="min-w-0">
+            <Lobby room={room} library={library} choice={choice} alone={lonely} />
+          </div>
+          {/* Everything about starting, in the order you need it. */}
+          <div className="min-w-0 max-lg:mt-6 lg:*:first:mt-0">
+            {choice.settled && room.reading && (
+              <Reading room={room} reading={room.reading} library={library} canStart={canStart} alone={lonely} />
+            )}
+            {choice.settled && starter}
+            {alone && !lonely && invite}
+            {status}
+            {alone && host?.me && (
+              <button
+                type="button"
+                onClick={() => goSingle(!single)}
+                className="mx-auto flex min-h-11 cursor-pointer items-center font-medium text-accent underline underline-offset-4"
+              >
+                {single ? t.invite : t.arena.alone}
+              </button>
+            )}
+            {!lonely && <PlayerList room={room} pages={book?.pages} />}
+            {!alone && <Chat room={room} refresh={refresh} send={send} hush={hush} awards={awards} />}
+            {!alone && invite}
+            {/* The last story, while someone may still be reading it. */}
+            {told && <WholeStory room={told} />}
+            <Scoring game={choice.game} room={room} alone={lonely} />
+            <Leave code={room.code} />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="relative min-w-0">
+            {playing && !alone && <EmoteButton send={send} hush={hush} awards={awards} playing />}
+            {!staged && <SoundButton />}
+            {playing && room.round ? (
+              <Scribble
+                room={room}
+                round={room.round}
+                library={library}
+                offset={offset}
+                refresh={refresh}
+              />
+            ) : playing && room.party ? (
+              <Party
+                room={room}
+                party={room.party}
+                offset={offset}
+                refresh={refresh}
+              />
+            ) : playing && room.quiz ? (
+              <Quiz
+                room={room}
+                quiz={room.quiz}
+                library={library}
+                offset={offset}
+                refresh={refresh}
+              />
+            ) : playing && room.story ? (
+              <Telling
+                room={room}
+                story={room.story}
+                offset={offset}
+                refresh={refresh}
+              />
+            ) : playing && room.guess ? (
+              <Guessing
+                room={room}
+                guess={room.guess}
+                offset={offset}
+                refresh={refresh}
+              />
             ) : (
-              <div className="text-center">
-                <div className="mb-2 flex items-end justify-center">
-                  <EmoteArt kind="pencil" live className="size-20 lg:size-28" />
-                  <EmoteArt kind="lamp" live className="-mx-1 size-24 lg:size-32" />
-                  <EmoteArt kind="mug" live className="size-20 lg:size-28" />
-                </div>
-                <h1 className="font-serif text-title font-medium text-balance">
-                  {t.games[room.game].name}
-                </h1>
-                <p className="mt-2 text-balance text-muted">{t.games[room.game].about}</p>
+              <>
+                {finished && <Winner key={stage} room={room} />}
+                {canRematch && <Rematch room={room} refresh={refresh} />}
+                {finished && !canRematch && starter}
+                {told && <WholeStory room={told} />}
+                {host?.me && finished && <Lobby room={room} library={library} choice={choice} alone={lonely} />}
+                {!alone && <Chat room={room} refresh={refresh} send={send} hush={hush} awards={awards} />}
+                {finished && top > 0 && <ShareResult room={room} />}
+                {room.status === "finished" && <Moments room={room} />}
+                {room.status === "finished" && (
+                  <ReadNext library={library} authors={room.authors} />
+                )}
+              </>
+            )}
+            {status}
+          </div>
+          <div className={staged ? "mx-auto max-w-[560px]" : "min-w-0 lg:-mt-8"}>
+            {!staged && (
+              <div className={playing ? "max-lg:hidden" : ""}>
+                <PlayerList room={room} pages={book?.pages} />
               </div>
             )}
-            {canRematch && <Rematch room={room} refresh={refresh} />}
-            {canStart && !canRematch &&
-              (room.game === "scribble" ? (
-                <StartForm room={room} onStart={refresh} />
-              ) : (
-                <StartNow room={room} onStart={refresh} />
-              ))}
-            {!alone && <Chat room={room} refresh={refresh} send={send} hush={hush} awards={awards} />}
-            {finished && top > 0 && <ShareResult room={room} />}
-            {room.status === "finished" && <Moments room={room} />}
-            {room.status === "finished" && <WholeStory room={room} />}
-            {room.status === "finished" && (
-              <ReadNext library={library} authors={room.authors} />
-            )}
-            <Invite code={room.code} book={room.reading ? book?.title : undefined} main={!canStart && !canRematch} />
-          </>
-        )}
-        <p role="status" className="min-h-5 text-center text-sm text-muted">
-          {lost ? t.reconnecting : playing ? "" : waitingFor}
-        </p>
-      </div>
-      <div className={staged ? "mx-auto max-w-[560px]" : "min-w-0 lg:-mt-8"}>
-        {!staged && (
-          <div className={playing ? "max-lg:hidden" : ""}>
-            <PlayerList room={room} pages={book?.pages} />
+            {finished && !lonely && invite}
+            <Leave code={room.code} />
           </div>
-        )}
-        {room.game === "scribble" && room.status === "waiting" && (
-          <Rules typing={room.typing} voice={room.voice} />
-        )}
-        {room.game === "topic" && room.status === "waiting" && <PartyRules />}
-        {room.game === "story" && room.status === "waiting" && <StoryRules />}
-        {room.game === "guess" && room.status === "waiting" && <GuessRules />}
-        {room.game === "book" && room.status === "waiting" && <QuizRules />}
-        <Leave code={room.code} />
-      </div>
+        </>
+      )}
     </div>
   );
 }
 
+/** Where the points come from in the game that is chosen. */
+function Scoring({ game, room, alone }: { game: Game; room: Room; alone: boolean }) {
+  if (game === "scribble") return <Rules typing={room.typing} voice={room.voice} />;
+  if (game === "guess") return <GuessRules />;
+  if (game === "book") return <QuizRules alone={alone} />;
+  // Without friends nobody votes or catches a word. The line under the stage says it all.
+  if (alone) return null;
+  return game === "topic" ? <PartyRules /> : <StoryRules />;
+}
+
 /** The code, and a button that shares it. */
 function Invite({
-  code,
+  room,
   book,
   main,
 }: {
-  code: string;
+  room: Room;
   /** The one to read together. */
   book?: string;
   main: boolean;
 }) {
   const t = useI18n().messages.battle;
+  const { code } = room;
   const [note, setNote] = useState("");
 
-  const invite = async () => {
+  const share = async () => {
     const url = `${location.origin}/battle/${code}/invite`;
     const text = fill(book ? t.reading.invite : t.inviteText, { code, book: book ?? "" });
     try {
@@ -240,7 +292,7 @@ function Invite({
       <Button
         type="button"
         variant={main ? "primary" : "quiet"}
-        onClick={invite}
+        onClick={share}
         className="mt-4 w-full"
       >
         {t.invite}

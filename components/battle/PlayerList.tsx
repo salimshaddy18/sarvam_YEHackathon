@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame } from "lucide-react";
+import { Flame, Plus } from "lucide-react";
 import { playerName, type Room } from "@/lib/battle/shared";
 import { callNames, giveTitles } from "@/lib/battle/titles";
 import { localeOf } from "@/lib/i18n/format";
@@ -125,6 +125,16 @@ export function PlayerList({
           );
         })}
       </ul>
+      {/* Seats that are still free. */}
+      {!scored && room.players.length < room.seats && (
+        <div aria-hidden className="mt-2 flex flex-wrap gap-2">
+          {Array.from({ length: room.seats - room.players.length }, (_, i) => (
+            <span key={i} className="grid size-10 place-items-center rounded-full border-2 border-dashed border-muted/60 text-muted">
+              <Plus size={16} strokeWidth={1.5} />
+            </span>
+          ))}
+        </div>
+      )}
       {room.reading && !scored && (
         <p className="mt-2 text-sm text-muted">{t.reading.seen}</p>
       )}

@@ -21,6 +21,15 @@ export type Emote = (typeof emotes)[number] | Special;
  * Emotes are never used there, so an emote you unlock stays special.
  */
 export type Crew = "lamp" | "mug" | "clock" | "globe" | "trophy" | "paper" | "pencil" | "eraser";
+/** Who stands for each game on its cover. */
+export const faces: Record<Game, Crew> = {
+  scribble: "lamp",
+  topic: "mug",
+  story: "paper",
+  guess: "globe",
+  book: "clock",
+};
+
 /** How far someone is with one achievement. private.awards() has the rules. */
 export type Award = { emote: Special; have: number; need: number };
 /** What people can say with one tap during a game. */

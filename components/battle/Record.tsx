@@ -8,6 +8,7 @@ import { getMessages } from "@/lib/i18n/server";
 import type { User } from "@/lib/session";
 import { Awards } from "./Awards";
 import { History } from "./History";
+import { Leaderboard } from "./Leaderboard";
 
 /** Every achievement in Battle, or why there is nothing to show. */
 export async function Achievements({ user }: { user: User }) {
@@ -40,13 +41,16 @@ export async function Scores({ user, away = false }: { user: User; /** Shown out
     );
   if (record.pick === null && record.type === null && record.topic == null && record.guess == null && record.story == null && record.book == null)
     return (
-      <EmptyState kind="clock" text={profile.noGames}>
-        {away && (
-          <Link href="/battle" className={buttonStyle("quiet")}>
-            {t.playBattle}
-          </Link>
-        )}
-      </EmptyState>
+      <>
+        <EmptyState kind="clock" text={profile.noGames}>
+          {away && (
+            <Link href="/battle" className={buttonStyle("quiet")}>
+              {t.playBattle}
+            </Link>
+          )}
+        </EmptyState>
+        <Leaderboard />
+      </>
     );
 
   return (
@@ -82,6 +86,7 @@ export async function Scores({ user, away = false }: { user: User; /** Shown out
         </ul>
       )}
       <History />
+      <Leaderboard />
     </>
   );
 }

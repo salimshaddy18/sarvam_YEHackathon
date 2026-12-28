@@ -22,6 +22,7 @@ export async function generateMetadata({
 /** One room. Someone who opens a friend's link is asked to join first. */
 export default async function RoomPage({
   params,
+  searchParams,
 }: PageProps<"/battle/[code]">) {
   const user = await requireUser();
   const typed = (await params).code;
@@ -50,7 +51,7 @@ export default async function RoomPage({
   return (
     <PageTransition>
       <main
-        className={`mx-auto overflow-x-clip has-data-wide:overflow-x-visible max-w-[560px] px-6 pt-8 lg:pt-12 ${typeof room === "string" ? "" : "lg:max-w-[960px]"}`}
+        className={`mx-auto overflow-x-clip has-data-wide:overflow-x-visible max-w-[560px] px-6 pt-8 lg:pt-12 ${typeof room === "string" ? "" : "lg:max-w-[1120px]"}`}
       >
         {room === "failed" ? (
           <p role="alert" className="text-center text-danger">
@@ -64,7 +65,7 @@ export default async function RoomPage({
             <JoinForm code={code} />
           </>
         ) : (
-          <RoomView first={room} library={library} awards={awards} user={user.id ?? ""} />
+          <RoomView first={room} library={library} awards={awards} user={user.id ?? ""} solo={"alone" in (await searchParams)} />
         )}
       </main>
     </PageTransition>

@@ -36,7 +36,7 @@ export function StartForm({
         <legend className="text-sm font-medium">{t.answerBy}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           {answerWays.map((way) => (
-            <label key={way} className={`${option} px-4 py-2 sm:px-3`}>
+            <label key={way} className={`${option} px-4 py-2 sm:flex-col sm:items-start sm:px-3`}>
               <input
                 type="radio"
                 name="answer"

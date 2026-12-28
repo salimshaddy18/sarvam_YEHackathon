@@ -313,12 +313,12 @@ export async function saveStory(code: string, verdict: StoryVerdict | null) {
   if (result?.error) console.error("save_story failed:", result.error.message);
 }
 
-/** Opens a room for reading one book together. Returns its code, or null. */
-export async function createBookRoom(book: string): Promise<string | null> {
+/** Another game for the same room. Null if it worked. */
+export async function changeGame(code: string, game: Game, book: string | null): Promise<RoomError | null> {
   const supabase = await getSupabase();
-  const result = await supabase?.rpc("create_book_room", { p_key: serverKey(), p_book: book });
-  if (result?.error) console.error("create_book_room failed:", result.error.message);
-  return result?.data ?? null;
+  const result = await supabase?.rpc("choose_game", { p_key: serverKey(), p_code: code, p_game: game, p_book: book });
+  if (result?.error) console.error("choose_game failed:", result.error.message);
+  return result?.data === "ok" ? null : ((result?.data ?? "failed") as RoomError);
 }
 
 /** Starts the questions about the book. Returns null when it worked. */
