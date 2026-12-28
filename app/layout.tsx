@@ -20,6 +20,7 @@ import {
   Noto_Serif_Tamil,
   Noto_Serif_Telugu,
 } from "next/font/google";
+import { VisitCounter } from "@/components/VisitCounter";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { paletteCookie, paletteOf, papers, themeCookie } from "@/lib/theme";
@@ -163,6 +164,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider language={language} messages={await getMessages()}>
           {children}
         </I18nProvider>
+        <VisitCounter />
       </body>
     </html>
   );

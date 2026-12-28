@@ -57,6 +57,8 @@ See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
 
 5. Create an account, or choose **Log in** and use the test account: email `test@test.com`, password `password`. The test account is not in the database. It works only on your own computer, never on the live site.
 
+To see how many people visited, run `npm run visitors`, or `npm run visitors 30` for the last 30 days. It needs `TRANSLATION_SAVE_KEY` in `.env.local`.
+
 Before building a screen, read [DESIGN.md](DESIGN.md). If you use Claude Code, it picks up the project rules from [CLAUDE.md](CLAUDE.md) by itself.
 
 Never put API keys in this repo. It is public. Keep them in `.env.local`, which Git ignores.
