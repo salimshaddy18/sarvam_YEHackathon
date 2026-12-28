@@ -578,6 +578,10 @@ export const pa: Messages = {
     failed: "ਇਹ ਨਹੀਂ ਹੋਇਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   },
   habit: {
+    streakBegun: "ਤੁਹਾਡੀ ਲੜੀ ਸ਼ੁਰੂ ਹੋ ਗਈ ਹੈ",
+    streakAgain: "ਫਿਰ ਤੋਂ ਸ਼ੁਰੂ ਕਰੀਏ?",
+    streakAgainHint: "ਅੱਜ ਬੱਸ ਇੱਕ ਮਿੰਟ ਪੜ੍ਹੋ, ਨਵੀਂ ਲੜੀ ਸ਼ੁਰੂ ਹੋ ਜਾਵੇਗੀ।",
+    streakToday: "ਅੱਜ ਇੱਕ ਮਿੰਟ ਪੜ੍ਹੋ ਤੇ ਲਗਾਤਾਰ {days} ਪੂਰੇ ਕਰੋ।",
     todayCounts: "ਅੱਜ ਦਾ ਦਿਨ ਵੀ ਗਿਣਿਆ ਗਿਆ। ਕੱਲ੍ਹ ਫਿਰ ਮਿਲਾਂਗੇ!",
     nextReward: "ਅਗਲੇ ਇਨਾਮ ਤੱਕ ਹਾਲੇ {days}: {reward}",
     rewardTitle: "ਤੁਹਾਨੂੰ ਇੱਕ ਇਨਾਮ ਮਿਲਿਆ",

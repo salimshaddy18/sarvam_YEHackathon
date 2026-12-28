@@ -98,6 +98,8 @@ The app should feel printed on old paper. You notice it when you look for it, ne
 - Buttons and icons are at least 44 × 44 to tap.
 - Icons: Lucide, 1.5 stroke, one size per row. No emoji as icons.
 - Design for a phone first (375 wide), then widen.
+- On a phone, the main button is on the first screen, above the dock. Nobody should have to scroll to start reading.
+- The app can be installed on a phone (`app/manifest.ts`). There it has no address bar, so every screen needs its own way back.
 
 ## Motion
 
@@ -117,7 +119,7 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. 
 - **Turning a page:** the sheet lifts, bends and turns over at the spine, like paper, and follows your finger. It takes the `open` time, but the next tap never waits for it. The controls slide away while you read and come back when you tap the middle or move the mouse.
 - **The lamp:** switched on, the tube blinks twice and its light spreads down the page. Switched off, the light shrinks back into the tube. Only the tube blinks, never the page.
 - **The living book:** on each book page, a small 3D book in the real cover stands and waves when it arrives. It looks at the pointer, blinks twice, and moves its mouth only while it is heard. A tap opens a talk with it or its characters. In a live talk, a soft circle behind it grows with the voice that is heard.
-- **A reading streak:** once a day, after they leave the book, a small notice says how many days in a row they have read. A new reward opens a sheet instead, with its emblem already on their own book. Never while they read, and never in Battle.
+- **A reading streak:** the first time the app is opened on a new day, a small panel rises in the middle: the days in a row, the week on its shelf, and a button back into the book. It comes once more that day, when today's reading counts, after they leave the book. A new reward takes its place, with its emblem already on their own book. Never while they read, and never in Battle. This is the only news that stands in the middle (`Sheet` with `centred`).
 - **Highlighting:** the colour sweeps along the line once.
 - **Pressing a button:** it shrinks to 98%.
 - **Scores in Battle:** the number counts up once. Battle can be livelier, but uses the same colours and timing.

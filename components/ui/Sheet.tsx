@@ -5,19 +5,21 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 
 /**
  * A panel over the page: from the bottom on phones, from the right on wide
- * screens. Escape, the close button and a tap outside all close it.
+ * screens. With `centred` it stands in the middle. Escape, the close button and a tap outside all close it.
  */
 export function Sheet({
   open,
   onClose,
   title,
   closeLabel,
+  centred = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   closeLabel: string;
+  centred?: boolean;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -36,7 +38,7 @@ export function Sheet({
       onClick={(event) => {
         if (event.target === dialog.current) onClose();
       }}
-      className="sheet border-line bg-surface text-ink shadow-float"
+      className={`sheet ${centred ? "centred" : ""} border-line bg-surface text-ink shadow-float`}
     >
       <div className="flex h-full max-h-[inherit] flex-col">
         <div className="flex items-center justify-between gap-4 py-3 pr-3 pl-6">

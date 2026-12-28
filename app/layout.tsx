@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import {
   Inter,
@@ -22,7 +22,7 @@ import {
 } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
-import { paletteCookie, paletteOf, themeCookie } from "@/lib/theme";
+import { paletteCookie, paletteOf, papers, themeCookie } from "@/lib/theme";
 import "./globals.css";
 
 const literata = Literata({ variable: "--font-literata", subsets: ["latin"] });
@@ -133,7 +133,19 @@ const fonts = [
 
 export async function generateMetadata(): Promise<Metadata> {
   const { landing } = await getMessages();
-  return { title: "BookedIn", description: landing.intro };
+  return {
+    title: "BookedIn",
+    description: landing.intro,
+    appleWebApp: { capable: true, title: "BookedIn" },
+  };
+}
+
+/** The phone colours its own bars like the paper. */
+export async function generateViewport(): Promise<Viewport> {
+  const saved = await cookies();
+  const paper = papers[paletteOf(saved.get(paletteCookie)?.value)];
+  const dark = saved.get(themeCookie)?.value === "dark";
+  return { themeColor: dark ? paper.dark : paper.light };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

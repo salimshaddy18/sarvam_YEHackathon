@@ -12,6 +12,7 @@ import {
   Maximize,
   Minimize,
   Heart,
+  Mic,
   NotebookPen,
 } from "lucide-react";
 import Link from "next/link";
@@ -59,6 +60,8 @@ import { LineSheet } from "./LineSheet";
 import { ListenButton, ListenChoices } from "./ListenButton";
 import { MarkMenu } from "./MarkMenu";
 import { NotesSheet } from "./NotesSheet";
+import styles from "./reader.module.css";
+import { RelayPanel } from "./relay/RelayPanel";
 import { Ribbon } from "./Ribbon";
 import { screenOf, spotOn } from "./spots";
 import { useShelf } from "./shelf";
@@ -129,6 +132,8 @@ export function Reader({
   firstParagraph,
   firstSettings,
   firstTime,
+  relay,
+  relayOpen,
 }: {
   slug: string;
   title: string;
@@ -146,6 +151,10 @@ export function Reader({
   firstSettings: ReaderSettings;
   /** They have never read here before, so show how pages turn. */
   firstTime: boolean;
+  /** The chapter of this book they have to explain in a relay, if any. */
+  relay?: { id: string; chapter: number };
+  /** They came from the relay, so it is beside the book from the start. */
+  relayOpen: boolean;
 }) {
   const { messages } = useI18n();
   const t = messages.reader;
@@ -180,6 +189,8 @@ export function Reader({
     | null
   >(null);
   const [failed, setFailed] = useState(false);
+  const [explaining, setExplaining] = useState(relayOpen);
+  const beside = explaining && relay;
   const [moved, setMoved] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
   const [line, setLine] = useState<{ keys: string[]; quote: string } | null>(
@@ -640,7 +651,7 @@ export function Reader({
   /* Moving */
 
   /** The next or previous screen, or null if it is not there or not loaded. */
-  function beside(by: 1 | -1): Position | null {
+  function nextTo(by: 1 | -1): Position | null {
     if (count === undefined) return null;
     const next = screen + by;
     if (next >= 0 && next < count) return { ...position, screen: next };
@@ -677,7 +688,7 @@ export function Reader({
     setPicked(null);
     setControls(false);
     setMoved(true);
-    const to = beside(by);
+    const to = nextTo(by);
     if (to) {
       if (!lifted) lift(by, to);
       turning.current?.settle(true);
@@ -789,7 +800,7 @@ export function Reader({
       if (Math.abs(x) < 8 || getSelection()?.toString()) return;
       drag.current.moved = true;
       const by = x < 0 ? 1 : -1;
-      const to = beside(by);
+      const to = nextTo(by);
       if (to) {
         drag.current.by = by;
         lift(by, to);
@@ -823,7 +834,8 @@ export function Reader({
       getSelection()?.toString()
     )
       return;
-    const side = event.clientX / window.innerWidth;
+    // The book may share the screen with a relay.
+    const side = event.clientX / (root.current?.clientWidth || innerWidth);
     if (side < 0.3) turn(-1);
     else if (side > 0.7) turn(1);
     else setControls(!controls);
@@ -955,645 +967,675 @@ export function Reader({
     "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-muted transition-transform duration-(--fast) ease-glide hover:text-ink active:scale-[0.98]";
 
   return (
-    <div
-      ref={root}
-      onPointerMove={mouseMove}
-      data-theme={settings.look === "night" ? "dark" : undefined}
-      className={`paper fixed inset-0 overflow-hidden text-ink select-text ${settings.look === "plain" ? "plain" : ""}`}
-      style={
-        {
-          "--book-size": `${fontSize}px`,
-          "--book-line": `${lineHeight}px`,
-        } as React.CSSProperties
-      }
-    >
-      <h1 className="sr-only">{title}</h1>
-
-      <main
-        onPointerDown={pointerDown}
-        onPointerMove={pointerMove}
-        onPointerUp={pointerUp}
-        onPointerCancel={() => {
-          clearTimeout(hold.current);
-          if (drag.current?.moved) letGo(drag.current.by !== null);
-          drag.current = null;
-        }}
-        className="absolute inset-0 touch-pinch-zoom pointer-coarse:select-none"
+    <>
+      <div
+        ref={root}
+        onPointerMove={mouseMove}
+        data-theme={settings.look === "night" ? "dark" : undefined}
+        className={`paper fixed inset-0 overflow-hidden text-ink select-text ${settings.look === "plain" ? "plain" : ""} ${beside ? `${styles.beside} max-lg:bottom-[50dvh] lg:right-[400px]` : ""}`}
+        style={
+          {
+            "--book-size": `${fontSize}px`,
+            "--book-line": `${lineHeight}px`,
+          } as React.CSSProperties
+        }
       >
-        <CoverMorph slug={slug}>
-          <div
-            ref={book}
-            className="book-page absolute inset-0 mx-auto overflow-clip"
-          >
+        <h1 className="sr-only">{title}</h1>
+
+        <main
+          onPointerDown={pointerDown}
+          onPointerMove={pointerMove}
+          onPointerUp={pointerUp}
+          onPointerCancel={() => {
+            clearTimeout(hold.current);
+            if (drag.current?.moved) letGo(drag.current.by !== null);
+            drag.current = null;
+          }}
+          className="absolute inset-0 touch-pinch-zoom pointer-coarse:select-none"
+        >
+          <CoverMorph slug={slug}>
             <div
-              className={`absolute inset-0 transition-opacity duration-(--base) ${ready ? "" : "opacity-0"}`}
+              ref={book}
+              className="book-page absolute inset-0 mx-auto overflow-clip"
             >
               <div
-                ref={strip}
-                className="absolute inset-0 will-change-transform"
+                className={`absolute inset-0 transition-opacity duration-(--base) ${ready ? "" : "opacity-0"}`}
               >
-                {shown.map((index) => (
-                  <div
-                    key={index}
-                    data-pane={index}
-                    inert={index !== chapter}
-                    className={`absolute inset-y-0 w-full ${index !== chapter && measured.counts[index] === undefined ? "invisible" : ""}`}
-                    style={{ left: `${leftOf(index) * 100}%` }}
-                  >
-                    <ChapterPane
-                      chapter={texts[index]}
-                      info={chapters[index]}
-                      language={language}
-                      marks={lineMarks}
-                    />
-                    {numbers &&
-                      Array.from(
-                        { length: numbers.sides[index].count },
-                        (_, side) => (
-                          <span
-                            key={side}
-                            aria-hidden
-                            data-side={side}
-                            data-right={side % 2 === 1 || undefined}
-                            className="book-number"
-                            style={{
-                              left: `${(side * 100) / measured.perScreen}%`,
-                              width: `${100 / measured.perScreen}%`,
-                            }}
-                          >
-                            {numbers.before[index] + side + 1}
-                          </span>
-                        ),
+                <div
+                  ref={strip}
+                  className="absolute inset-0 will-change-transform"
+                >
+                  {shown.map((index) => (
+                    <div
+                      key={index}
+                      data-pane={index}
+                      inert={index !== chapter}
+                      className={`absolute inset-y-0 w-full ${index !== chapter && measured.counts[index] === undefined ? "invisible" : ""}`}
+                      style={{ left: `${leftOf(index) * 100}%` }}
+                    >
+                      <ChapterPane
+                        chapter={texts[index]}
+                        info={chapters[index]}
+                        language={language}
+                        marks={lineMarks}
+                      />
+                      {numbers &&
+                        Array.from(
+                          { length: numbers.sides[index].count },
+                          (_, side) => (
+                            <span
+                              key={side}
+                              aria-hidden
+                              data-side={side}
+                              data-right={side % 2 === 1 || undefined}
+                              className="book-number"
+                              style={{
+                                left: `${(side * 100) / measured.perScreen}%`,
+                                width: `${100 / measured.perScreen}%`,
+                              }}
+                            >
+                              {numbers.before[index] + side + 1}
+                            </span>
+                          ),
+                        )}
+                      {Array.from(
+                        { length: measured.counts[index] ?? 0 },
+                        (_, at) => {
+                          const current = index === chapter && at === screen;
+                          const kept = `${index}.${at}` in ribbons;
+                          return (
+                            (current || kept) && (
+                              <Ribbon
+                                key={at}
+                                book={slug}
+                                screen={at}
+                                marked={kept}
+                                peeking={current && controls}
+                              />
+                            )
+                          );
+                        },
                       )}
-                    {Array.from(
-                      { length: measured.counts[index] ?? 0 },
-                      (_, at) => {
-                        const current = index === chapter && at === screen;
-                        const kept = `${index}.${at}` in ribbons;
-                        return (
-                          (current || kept) && (
-                            <Ribbon
-                              key={at}
-                              book={slug}
-                              screen={at}
-                              marked={kept}
-                              peeking={current && controls}
-                            />
-                          )
-                        );
-                      },
-                    )}
-                  </div>
-                ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {paragraphs && box && !numbers && (
+                <PageCounter
+                  key={layout}
+                  paragraphs={paragraphs}
+                  chapters={chapters}
+                  language={language}
+                  onCounted={(sides) => setCounted({ layout, sides })}
+                />
+              )}
+              <div aria-hidden className="book-fold" />
+              <div ref={layer} aria-hidden inert className="page-turn" />
+              {/* The part of the ribbon below the top bar can be tapped. */}
+              <div
+                data-bar
+                onPointerDown={(event) => event.stopPropagation()}
+                className={`absolute top-16 right-0 lg:right-1 ${controls ? "" : "pointer-events-none"}`}
+              >
+                <button
+                  type="button"
+                  aria-label={
+                    marked
+                      ? messages.marks.removeBookmark
+                      : messages.marks.bookmarkPage
+                  }
+                  title={
+                    marked
+                      ? messages.marks.removeBookmark
+                      : messages.marks.bookmarkPage
+                  }
+                  onFocus={() => setControls(true)}
+                  onClick={toggleBookmark}
+                  className="block h-16 w-11 cursor-pointer rounded-control lg:w-12"
+                />
               </div>
             </div>
-            {paragraphs && box && !numbers && (
-              <PageCounter
-                key={layout}
-                paragraphs={paragraphs}
-                chapters={chapters}
-                language={language}
-                onCounted={(sides) => setCounted({ layout, sides })}
-              />
-            )}
-            <div aria-hidden className="book-fold" />
-            <div ref={layer} aria-hidden inert className="page-turn" />
-            {/* The part of the ribbon below the top bar can be tapped. */}
-            <div
-              data-bar
-              onPointerDown={(event) => event.stopPropagation()}
-              className={`absolute top-16 right-0 lg:right-1 ${controls ? "" : "pointer-events-none"}`}
-            >
-              <button
-                type="button"
-                aria-label={
-                  marked
-                    ? messages.marks.removeBookmark
-                    : messages.marks.bookmarkPage
-                }
-                title={
-                  marked
-                    ? messages.marks.removeBookmark
-                    : messages.marks.bookmarkPage
-                }
-                onFocus={() => setControls(true)}
-                onClick={toggleBookmark}
-                className="block h-16 w-11 cursor-pointer rounded-control lg:w-12"
-              />
-            </div>
-          </div>
-        </CoverMorph>
-      </main>
+          </CoverMorph>
+        </main>
 
-      <p className="sr-only" role="status">
-        {numbers &&
-          fill(messages.book.progress, {
-            page: printed,
-            pages: numbers.firsts.length,
-          })}
-      </p>
-
-      {picked && !sheet && (
-        <MarkMenu
-          key={picked.keys.join()}
-          x={picked.x}
-          y={picked.y}
-          highlighted={allHighlighted(picked.keys)}
-          focus={picked.by === "keyboard"}
-          onHighlight={() => {
-            toggleHighlight(picked.keys);
-            letGoOfWords();
-          }}
-          onComment={() => openPicked("comment")}
-          onMore={() => openPicked("line")}
-          onClose={letGoOfWords}
-        />
-      )}
-
-      {problem && !sheet && (
-        <p
-          role="alert"
-          className="absolute inset-x-6 top-20 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-danger shadow-float"
-        >
-          {messages.marks[problem]}
+        <p className="sr-only" role="status">
+          {numbers &&
+            fill(messages.book.progress, {
+              page: printed,
+              pages: numbers.firsts.length,
+            })}
         </p>
-      )}
 
-      {failed && (
-        <p
-          role="alert"
-          className="absolute inset-x-6 bottom-32 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center shadow-float"
-        >
-          {t.failed}
-        </p>
-      )}
-
-      <button
-        type="button"
-        aria-label={t.previous}
-        onClick={() => turn(-1)}
-        disabled={chapter === 0 && screen === 0}
-        className="group absolute inset-y-24 left-0 hidden w-16 cursor-pointer place-items-center text-muted disabled:hidden lg:grid"
-      >
-        <ChevronLeft
-          aria-hidden
-          size={24}
-          strokeWidth={1.5}
-          className="opacity-50 transition duration-(--base) ease-glide group-hover:-translate-x-1 group-hover:opacity-100"
-        />
-      </button>
-      <button
-        type="button"
-        aria-label={t.next}
-        onClick={() => turn(1)}
-        className="group absolute inset-y-24 right-0 hidden w-16 cursor-pointer place-items-center text-muted lg:grid"
-      >
-        <ChevronRight
-          aria-hidden
-          size={24}
-          strokeWidth={1.5}
-          className="opacity-50 transition duration-(--base) ease-glide group-hover:translate-x-1 group-hover:opacity-100"
-        />
-      </button>
-
-      <div
-        data-bar
-        className={`${bar} top-0 border-b ${controls ? "" : "pointer-events-none -translate-y-full opacity-0"}`}
-      >
-        <div className="mx-auto flex max-w-[1120px] items-center gap-1 px-2 py-2 lg:px-6">
-          <Link
-            href={`/book/${slug}`}
-            aria-label={t.close}
-            className={`${iconButton} group`}
-          >
-            <ArrowLeft
-              aria-hidden
-              size={20}
-              strokeWidth={1.5}
-              className="transition-transform duration-(--base) ease-glide group-hover:-translate-x-1"
-            />
-          </Link>
-          <p className="min-w-0 flex-1 truncate px-2 font-serif font-medium">
-            {title}
-          </p>
-          <button
-            type="button"
-            aria-label={messages.marks.notesAndBookmarks}
-            onClick={() => setSheet("notes")}
-            className={iconButton}
-          >
-            <NotebookPen aria-hidden size={20} strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            aria-label={messages.marks.likeAndReview}
-            onClick={() => setSheet("book")}
-            className={`${iconButton} ${marks.liked ? "!text-accent" : ""}`}
-          >
-            <Heart
-              aria-hidden
-              size={20}
-              strokeWidth={1.5}
-              fill={marks.liked ? "currentColor" : "none"}
-            />
-          </button>
-          <button
-            type="button"
-            aria-label={t.contents}
-            onClick={() => setSheet("contents")}
-            className={iconButton}
-          >
-            <List aria-hidden size={20} strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            aria-label={t.look}
-            onClick={() => setSheet("look")}
-            className={iconButton}
-          >
-            <ALargeSmall aria-hidden size={20} strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            aria-label={t.lock}
-            title={t.lock}
-            aria-pressed={settings.locked}
-            onClick={(event) => {
-              // A focused button would hold the bar open. The keyboard keeps its place.
-              if (event.detail) event.currentTarget.blur();
-              setSettings((now) => ({ ...now, locked: !now.locked }));
-              hideLater();
+        {picked && !sheet && (
+          <MarkMenu
+            key={picked.keys.join()}
+            x={picked.x}
+            y={picked.y}
+            highlighted={allHighlighted(picked.keys)}
+            focus={picked.by === "keyboard"}
+            onHighlight={() => {
+              toggleHighlight(picked.keys);
+              letGoOfWords();
             }}
-            className={`${iconButton} aria-pressed:!text-accent pointer-coarse:hidden`}
-          >
-            {settings.locked ? (
-              <Lock aria-hidden size={20} strokeWidth={1.5} />
-            ) : (
-              <LockOpen aria-hidden size={20} strokeWidth={1.5} />
-            )}
-          </button>
-          <button
-            type="button"
-            aria-label={fullScreen ? t.leaveFullScreen : t.fullScreen}
-            onClick={() =>
-              (fullScreen
-                ? document.exitFullscreen()
-                : document.documentElement.requestFullscreen?.()
-              )?.catch(() => {})
-            }
-            className={`${iconButton} max-sm:hidden`}
-          >
-            {fullScreen ? (
-              <Minimize aria-hidden size={20} strokeWidth={1.5} />
-            ) : (
-              <Maximize aria-hidden size={20} strokeWidth={1.5} />
-            )}
-          </button>
-        </div>
-      </div>
-
-      <div
-        data-bar
-        className={`${bar} bottom-0 border-t ${controls ? "" : "pointer-events-none translate-y-full opacity-0"}`}
-      >
-        {/* Comes with the menu until they have found how to mark a line, and while the buttons are locked away. */}
-        {(settings.locked || (marking && !marking.found)) && !picked && (
-          <p className="pointer-events-none absolute inset-x-6 bottom-full mx-auto mb-4 w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float">
-            {settings.locked
-              ? t.lockHint
-              : firstTime && !moved
-                ? t.hint
-                : messages.marks.markTip}
-          </p>
-        )}
-        <PageSlider
-          chapters={chapters}
-          language={language}
-          pages={numbers?.firsts ?? pages}
-          page={printed}
-          counting={!numbers}
-          onPick={goToPrinted}
-        >
-          {left > 1 ? fill(t.timeLeft, { minutes: left }) : t.almostDone}
-        </PageSlider>
-        {/* Phones keep only listening here. The rest is one tap away. */}
-        <div className="-mt-2 flex items-start justify-between px-4 pb-2 text-sm sm:justify-center sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setSheet("summary")}
-            className="min-h-11 cursor-pointer px-2 font-medium text-accent max-sm:hidden"
-          >
-            {t.summary}
-          </button>
-          <ListenButton
-            key={page}
-            mood={mood}
-            from={language}
-            text={() => {
-              const from = pages[page - 1];
-              const to = pages[page] ?? Infinity;
-              return Object.values(texts)
-                .sort((a, b) => a.start - b.start)
-                .flatMap(({ start, paragraphs }) =>
-                  paragraphs.filter(
-                    (p, i): p is string =>
-                      typeof p === "string" &&
-                      start + i >= from &&
-                      start + i < to,
-                  ),
-                )
-                .join(" ");
-            }}
-          />
-          <ListenChoices
-            mood={mood}
-            className="flex items-center gap-4 max-sm:hidden"
-          />
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setSheet("more")}
-            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 px-2 font-medium text-accent sm:hidden"
-          >
-            {t.more}
-            <ChevronUp aria-hidden size={20} strokeWidth={1.5} />
-          </button>
-        </div>
-      </div>
-
-      <Sheet
-        open={sheet === "more"}
-        // Opening the summary from here closes this one, but not the summary.
-        onClose={() => setSheet((now) => (now === "more" ? null : now))}
-        title={t.more}
-        closeLabel={t.closeSheet}
-      >
-        <ListenChoices mood={mood} className="grid gap-2" />
-        <button
-          type="button"
-          onClick={() => setSheet("summary")}
-          className={`mt-6 w-full ${buttonStyle("quiet")}`}
-        >
-          {t.summary}
-        </button>
-      </Sheet>
-
-      <Sheet
-        open={sheet === "contents"}
-        onClose={() => setSheet(null)}
-        title={t.contents}
-        closeLabel={t.closeSheet}
-      >
-        <ol lang={language} className="font-serif">
-          {chapters.map((entry, index) => (
-            <li key={index}>
-              {entry.part && entry.part !== chapters[index - 1]?.part && (
-                <p className="pt-6 pb-2 font-sans text-sm text-muted">
-                  {entry.part}
-                </p>
-              )}
-              <button
-                type="button"
-                ref={(element) => {
-                  if (sheet === "contents" && index === chapter)
-                    element?.scrollIntoView({ block: "center" });
-                }}
-                aria-current={index === chapter ? "true" : undefined}
-                onClick={() => {
-                  setSheet(null);
-                  setControls(false);
-                  goTo(entry.start);
-                }}
-                className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 border-b border-line py-2 text-left hover:text-accent aria-current:font-medium aria-current:text-accent"
-              >
-                <span>{entry.title}</span>
-                <span className="font-sans text-sm text-muted">
-                  {numbers && numbers.before[index] + 1}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </Sheet>
-
-      <Sheet
-        open={sheet === "summary"}
-        onClose={() => setSheet(null)}
-        title={t.summary}
-        closeLabel={t.closeSheet}
-      >
-        {sheet === "summary" && (
-          <ChapterSummary
-            slug={slug}
-            chapters={chapters}
-            current={chapter}
-            textLanguage={language}
+            onComment={() => openPicked("comment")}
+            onMore={() => openPicked("line")}
+            onClose={letGoOfWords}
           />
         )}
-      </Sheet>
 
-      <Sheet
-        open={sheet === "look"}
-        onClose={() => setSheet(null)}
-        title={t.look}
-        closeLabel={t.closeSheet}
-      >
-        <p className="text-sm text-muted">{t.textSize}</p>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {([-1, 1] as const).map((step) => (
-            <button
-              key={step}
-              type="button"
-              aria-label={step < 0 ? t.smaller : t.larger}
-              disabled={!(settings.size + step in sizes)}
-              onClick={() =>
-                change(({ size }) => ({
-                  size: Math.min(sizes.length - 1, Math.max(0, size + step)),
-                }))
-              }
-              className={`${buttonStyle("quiet")} font-serif`}
-            >
-              <span
-                aria-hidden
-                className={step < 0 ? "text-base" : "text-section"}
-              >
-                A
-              </span>
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          aria-pressed={showOthers}
-          onClick={() => saveOthers(() => ({ on: !showOthers }))}
-          className={`mt-6 w-full ${buttonStyle("quiet")}`}
-        >
-          {showOthers
-            ? messages.marks.othersShown
-            : messages.marks.othersHidden}
-        </button>
-        <p id="page-look" className="mt-6 text-sm text-muted">
-          {t.page}
-        </p>
-        <div
-          role="group"
-          aria-labelledby="page-look"
-          className="mt-2 grid grid-cols-3 gap-2"
-        >
-          {looks.map((look) => (
-            <button
-              key={look}
-              type="button"
-              aria-pressed={settings.look === look}
-              onClick={() => change(() => ({ look }))}
-              className="flex cursor-pointer flex-col rounded-control border border-line p-2 text-center text-sm font-medium text-muted transition-transform duration-(--fast) ease-glide active:scale-[0.98] aria-pressed:border-accent aria-pressed:text-accent"
-            >
-              <span
-                aria-hidden
-                data-theme={look === "night" ? "dark" : undefined}
-                className={`paper mb-2 grid h-16 w-full shrink-0 place-items-center rounded-[6px] font-serif text-section text-ink ${look === "plain" ? "plain" : ""}`}
-              >
-                Aa
-              </span>
-              <span className="w-full">{t.looks[look]}</span>
-            </button>
-          ))}
-        </div>
-      </Sheet>
-
-      <Sheet
-        open={sheet === "line" || sheet === "comment"}
-        onClose={() => setSheet(null)}
-        title={
-          sheet === "comment" ? messages.marks.comment : messages.marks.thisLine
-        }
-        closeLabel={t.closeSheet}
-      >
-        {line && (
-          <LineSheet
-            key={`${sheet} ${line.keys[0]}`}
-            quote={line.quote}
-            full={sheet === "line"}
-            bookLanguage={language}
-            highlighted={allHighlighted(line.keys)}
-            comments={comments.filter((comment) =>
-              line.keys.includes(anchorKey(comment)),
-            )}
-            onHighlight={() => toggleHighlight(line.keys)}
-            onComment={(text) =>
-              act({
-                type: "addComment",
-                book: slug,
-                comment: { ...anchorOf(line.keys[0]), id: newId(), text },
-              })
-            }
-            onDelete={(id) => act({ type: "deleteComment", book: slug, id })}
+        {problem && !sheet && (
+          <p
+            role="alert"
+            className="absolute inset-x-6 top-20 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-danger shadow-float"
           >
-            <VoiceNotes
-              notes={voiceNotes.filter((note) =>
-                line.keys.includes(anchorKey(note)),
-              )}
-              onAdd={(note) =>
-                act({
-                  type: "addVoice",
-                  book: slug,
-                  note: { ...anchorOf(line.keys[0]), ...note },
-                })
-              }
-              onTranscript={(id, text) =>
-                act({ type: "transcript", book: slug, id, text })
-              }
-              onDelete={(id) => {
-                act({ type: "deleteVoice", book: slug, id });
-                deleteAudio(id).catch(() => {});
-              }}
-            />
-          </LineSheet>
-        )}
-        {problem && (
-          <p role="alert" className="mt-2 text-sm text-danger">
             {messages.marks[problem]}
           </p>
         )}
-      </Sheet>
 
-      <Sheet
-        open={sheet === "notes"}
-        onClose={() => setSheet(null)}
-        title={messages.marks.notesAndBookmarks}
-        closeLabel={t.closeSheet}
-      >
-        <NotesSheet
-          page={printed}
-          pageOf={printedPageOf}
-          notes={marks.notes}
-          onAdd={(text) =>
-            act({
-              type: "addNote",
-              book: slug,
-              note: { id: newId(), paragraph, text },
-            })
-          }
-          onDelete={(id) => act({ type: "deleteNote", book: slug, id })}
-          onOpen={(target) => {
-            setSheet(null);
-            goTo(target);
-          }}
-        />
-        <BookmarkList
-          marks={marks.bookmarks}
-          marked={marked}
-          chapters={chapters}
-          paragraphs={paragraphs}
-          language={language}
-          onToggle={toggleBookmark}
-          onOpen={({ paragraph, letter }) => {
-            setSheet(null);
-            setControls(false);
-            goTo(paragraph, { letter });
-          }}
-          onDelete={(id) => act({ type: "deleteBookmark", book: slug, id })}
-        />
-      </Sheet>
-
-      <Sheet
-        open={sheet === "book"}
-        onClose={() => setSheet(null)}
-        title={title}
-        closeLabel={t.closeSheet}
-      >
-        {shelf && (
-          <BookSheet
-            liked={marks.liked}
-            review={marks.review}
-            onLike={() => act({ type: "like", book: slug, on: !marks.liked })}
-            onReview={(review) => act({ type: "review", book: slug, review })}
-          />
-        )}
-      </Sheet>
-
-      <Sheet
-        open={sheet === "end"}
-        onClose={() => setSheet(null)}
-        title={messages.book.finished}
-        closeLabel={t.closeSheet}
-      >
-        <p className="text-muted">{fill(t.endText, { title })}</p>
-        <div className="mt-6 grid gap-3">
-          <Link
-            href={`/read/ending/${slug}`}
-            className={buttonStyle("primary")}
+        {failed && (
+          <p
+            role="alert"
+            className="absolute inset-x-6 bottom-32 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center shadow-float"
           >
-            {messages.ending.link}
-          </Link>
-          <Link href="/library" className={buttonStyle("quiet")}>
-            {t.findNext}
-          </Link>
-          <Link href={`/book/${slug}`} className={buttonStyle("quiet")}>
-            {t.close}
-          </Link>
+            {t.failed}
+          </p>
+        )}
+
+        <button
+          type="button"
+          aria-label={t.previous}
+          onClick={() => turn(-1)}
+          disabled={chapter === 0 && screen === 0}
+          className="group absolute inset-y-24 left-0 hidden w-16 cursor-pointer place-items-center text-muted disabled:hidden lg:grid"
+        >
+          <ChevronLeft
+            aria-hidden
+            size={24}
+            strokeWidth={1.5}
+            className="opacity-50 transition duration-(--base) ease-glide group-hover:-translate-x-1 group-hover:opacity-100"
+          />
+        </button>
+        <button
+          type="button"
+          aria-label={t.next}
+          onClick={() => turn(1)}
+          className="group absolute inset-y-24 right-0 hidden w-16 cursor-pointer place-items-center text-muted lg:grid"
+        >
+          <ChevronRight
+            aria-hidden
+            size={24}
+            strokeWidth={1.5}
+            className="opacity-50 transition duration-(--base) ease-glide group-hover:translate-x-1 group-hover:opacity-100"
+          />
+        </button>
+
+        <div
+          data-bar
+          className={`${bar} top-0 border-b ${controls ? "" : "pointer-events-none -translate-y-full opacity-0"}`}
+        >
+          <div className="mx-auto flex max-w-[1120px] items-center gap-1 px-2 py-2 lg:px-6">
+            <Link
+              href={`/book/${slug}`}
+              aria-label={t.close}
+              className={`${iconButton} group`}
+            >
+              <ArrowLeft
+                aria-hidden
+                size={20}
+                strokeWidth={1.5}
+                className="transition-transform duration-(--base) ease-glide group-hover:-translate-x-1"
+              />
+            </Link>
+            <p className="min-w-0 flex-1 truncate px-2 font-serif font-medium">
+              {title}
+            </p>
+            {relay && (
+              <button
+                type="button"
+                aria-label={messages.relay.teachTitle}
+                title={messages.relay.teachTitle}
+                aria-pressed={explaining}
+                onClick={() => setExplaining(!explaining)}
+                className={`${iconButton} aria-pressed:!text-accent`}
+              >
+                <Mic aria-hidden size={20} strokeWidth={1.5} />
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label={messages.marks.notesAndBookmarks}
+              onClick={() => setSheet("notes")}
+              className={iconButton}
+            >
+              <NotebookPen aria-hidden size={20} strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              aria-label={messages.marks.likeAndReview}
+              onClick={() => setSheet("book")}
+              className={`${iconButton} ${marks.liked ? "!text-accent" : ""}`}
+            >
+              <Heart
+                aria-hidden
+                size={20}
+                strokeWidth={1.5}
+                fill={marks.liked ? "currentColor" : "none"}
+              />
+            </button>
+            <button
+              type="button"
+              aria-label={t.contents}
+              onClick={() => setSheet("contents")}
+              className={iconButton}
+            >
+              <List aria-hidden size={20} strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              aria-label={t.look}
+              onClick={() => setSheet("look")}
+              className={iconButton}
+            >
+              <ALargeSmall aria-hidden size={20} strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              aria-label={t.lock}
+              title={t.lock}
+              aria-pressed={settings.locked}
+              onClick={(event) => {
+                // A focused button would hold the bar open. The keyboard keeps its place.
+                if (event.detail) event.currentTarget.blur();
+                setSettings((now) => ({ ...now, locked: !now.locked }));
+                hideLater();
+              }}
+              className={`${iconButton} aria-pressed:!text-accent pointer-coarse:hidden`}
+            >
+              {settings.locked ? (
+                <Lock aria-hidden size={20} strokeWidth={1.5} />
+              ) : (
+                <LockOpen aria-hidden size={20} strokeWidth={1.5} />
+              )}
+            </button>
+            <button
+              type="button"
+              aria-label={fullScreen ? t.leaveFullScreen : t.fullScreen}
+              onClick={() =>
+                (fullScreen
+                  ? document.exitFullscreen()
+                  : document.documentElement.requestFullscreen?.()
+                )?.catch(() => {})
+              }
+              className={`${iconButton} max-sm:hidden`}
+            >
+              {fullScreen ? (
+                <Minimize aria-hidden size={20} strokeWidth={1.5} />
+              ) : (
+                <Maximize aria-hidden size={20} strokeWidth={1.5} />
+              )}
+            </button>
+          </div>
         </div>
-      </Sheet>
-    </div>
+
+        <div
+          data-bar
+          className={`${bar} bottom-0 border-t ${controls ? "" : "pointer-events-none translate-y-full opacity-0"}`}
+        >
+          {/* Comes with the menu until they have found how to mark a line, and while the buttons are locked away. */}
+          {(settings.locked || (marking && !marking.found)) && !picked && (
+            <p className="pointer-events-none absolute inset-x-6 bottom-full mx-auto mb-4 w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float">
+              {settings.locked
+                ? t.lockHint
+                : firstTime && !moved
+                  ? t.hint
+                  : messages.marks.markTip}
+            </p>
+          )}
+          <PageSlider
+            chapters={chapters}
+            language={language}
+            pages={numbers?.firsts ?? pages}
+            page={printed}
+            counting={!numbers}
+            onPick={goToPrinted}
+          >
+            {left > 1 ? fill(t.timeLeft, { minutes: left }) : t.almostDone}
+          </PageSlider>
+          {/* Phones keep only listening here. The rest is one tap away. */}
+          <div className="-mt-2 flex items-start justify-between px-4 pb-2 text-sm sm:justify-center sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSheet("summary")}
+              className="min-h-11 cursor-pointer px-2 font-medium text-accent max-sm:hidden"
+            >
+              {t.summary}
+            </button>
+            <ListenButton
+              key={page}
+              mood={mood}
+              from={language}
+              text={() => {
+                const from = pages[page - 1];
+                const to = pages[page] ?? Infinity;
+                return Object.values(texts)
+                  .sort((a, b) => a.start - b.start)
+                  .flatMap(({ start, paragraphs }) =>
+                    paragraphs.filter(
+                      (p, i): p is string =>
+                        typeof p === "string" &&
+                        start + i >= from &&
+                        start + i < to,
+                    ),
+                  )
+                  .join(" ");
+              }}
+            />
+            <ListenChoices
+              mood={mood}
+              className="flex items-center gap-4 max-sm:hidden"
+            />
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setSheet("more")}
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 px-2 font-medium text-accent sm:hidden"
+            >
+              {t.more}
+              <ChevronUp aria-hidden size={20} strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+
+        <Sheet
+          open={sheet === "more"}
+          // Opening the summary from here closes this one, but not the summary.
+          onClose={() => setSheet((now) => (now === "more" ? null : now))}
+          title={t.more}
+          closeLabel={t.closeSheet}
+        >
+          <ListenChoices mood={mood} className="grid gap-2" />
+          <button
+            type="button"
+            onClick={() => setSheet("summary")}
+            className={`mt-6 w-full ${buttonStyle("quiet")}`}
+          >
+            {t.summary}
+          </button>
+        </Sheet>
+
+        <Sheet
+          open={sheet === "contents"}
+          onClose={() => setSheet(null)}
+          title={t.contents}
+          closeLabel={t.closeSheet}
+        >
+          <ol lang={language} className="font-serif">
+            {chapters.map((entry, index) => (
+              <li key={index}>
+                {entry.part && entry.part !== chapters[index - 1]?.part && (
+                  <p className="pt-6 pb-2 font-sans text-sm text-muted">
+                    {entry.part}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  ref={(element) => {
+                    if (sheet === "contents" && index === chapter)
+                      element?.scrollIntoView({ block: "center" });
+                  }}
+                  aria-current={index === chapter ? "true" : undefined}
+                  onClick={() => {
+                    setSheet(null);
+                    setControls(false);
+                    goTo(entry.start);
+                  }}
+                  className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 border-b border-line py-2 text-left hover:text-accent aria-current:font-medium aria-current:text-accent"
+                >
+                  <span>{entry.title}</span>
+                  <span className="font-sans text-sm text-muted">
+                    {numbers && numbers.before[index] + 1}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </Sheet>
+
+        <Sheet
+          open={sheet === "summary"}
+          onClose={() => setSheet(null)}
+          title={t.summary}
+          closeLabel={t.closeSheet}
+        >
+          {sheet === "summary" && (
+            <ChapterSummary
+              slug={slug}
+              chapters={chapters}
+              current={chapter}
+              textLanguage={language}
+            />
+          )}
+        </Sheet>
+
+        <Sheet
+          open={sheet === "look"}
+          onClose={() => setSheet(null)}
+          title={t.look}
+          closeLabel={t.closeSheet}
+        >
+          <p className="text-sm text-muted">{t.textSize}</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {([-1, 1] as const).map((step) => (
+              <button
+                key={step}
+                type="button"
+                aria-label={step < 0 ? t.smaller : t.larger}
+                disabled={!(settings.size + step in sizes)}
+                onClick={() =>
+                  change(({ size }) => ({
+                    size: Math.min(sizes.length - 1, Math.max(0, size + step)),
+                  }))
+                }
+                className={`${buttonStyle("quiet")} font-serif`}
+              >
+                <span
+                  aria-hidden
+                  className={step < 0 ? "text-base" : "text-section"}
+                >
+                  A
+                </span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-pressed={showOthers}
+            onClick={() => saveOthers(() => ({ on: !showOthers }))}
+            className={`mt-6 w-full ${buttonStyle("quiet")}`}
+          >
+            {showOthers
+              ? messages.marks.othersShown
+              : messages.marks.othersHidden}
+          </button>
+          <p id="page-look" className="mt-6 text-sm text-muted">
+            {t.page}
+          </p>
+          <div
+            role="group"
+            aria-labelledby="page-look"
+            className="mt-2 grid grid-cols-3 gap-2"
+          >
+            {looks.map((look) => (
+              <button
+                key={look}
+                type="button"
+                aria-pressed={settings.look === look}
+                onClick={() => change(() => ({ look }))}
+                className="flex cursor-pointer flex-col rounded-control border border-line p-2 text-center text-sm font-medium text-muted transition-transform duration-(--fast) ease-glide active:scale-[0.98] aria-pressed:border-accent aria-pressed:text-accent"
+              >
+                <span
+                  aria-hidden
+                  data-theme={look === "night" ? "dark" : undefined}
+                  className={`paper mb-2 grid h-16 w-full shrink-0 place-items-center rounded-[6px] font-serif text-section text-ink ${look === "plain" ? "plain" : ""}`}
+                >
+                  Aa
+                </span>
+                <span className="w-full">{t.looks[look]}</span>
+              </button>
+            ))}
+          </div>
+        </Sheet>
+
+        <Sheet
+          open={sheet === "line" || sheet === "comment"}
+          onClose={() => setSheet(null)}
+          title={
+            sheet === "comment"
+              ? messages.marks.comment
+              : messages.marks.thisLine
+          }
+          closeLabel={t.closeSheet}
+        >
+          {line && (
+            <LineSheet
+              key={`${sheet} ${line.keys[0]}`}
+              quote={line.quote}
+              full={sheet === "line"}
+              bookLanguage={language}
+              highlighted={allHighlighted(line.keys)}
+              comments={comments.filter((comment) =>
+                line.keys.includes(anchorKey(comment)),
+              )}
+              onHighlight={() => toggleHighlight(line.keys)}
+              onComment={(text) =>
+                act({
+                  type: "addComment",
+                  book: slug,
+                  comment: { ...anchorOf(line.keys[0]), id: newId(), text },
+                })
+              }
+              onDelete={(id) => act({ type: "deleteComment", book: slug, id })}
+            >
+              <VoiceNotes
+                notes={voiceNotes.filter((note) =>
+                  line.keys.includes(anchorKey(note)),
+                )}
+                onAdd={(note) =>
+                  act({
+                    type: "addVoice",
+                    book: slug,
+                    note: { ...anchorOf(line.keys[0]), ...note },
+                  })
+                }
+                onTranscript={(id, text) =>
+                  act({ type: "transcript", book: slug, id, text })
+                }
+                onDelete={(id) => {
+                  act({ type: "deleteVoice", book: slug, id });
+                  deleteAudio(id).catch(() => {});
+                }}
+              />
+            </LineSheet>
+          )}
+          {problem && (
+            <p role="alert" className="mt-2 text-sm text-danger">
+              {messages.marks[problem]}
+            </p>
+          )}
+        </Sheet>
+
+        <Sheet
+          open={sheet === "notes"}
+          onClose={() => setSheet(null)}
+          title={messages.marks.notesAndBookmarks}
+          closeLabel={t.closeSheet}
+        >
+          <NotesSheet
+            page={printed}
+            pageOf={printedPageOf}
+            notes={marks.notes}
+            onAdd={(text) =>
+              act({
+                type: "addNote",
+                book: slug,
+                note: { id: newId(), paragraph, text },
+              })
+            }
+            onDelete={(id) => act({ type: "deleteNote", book: slug, id })}
+            onOpen={(target) => {
+              setSheet(null);
+              goTo(target);
+            }}
+          />
+          <BookmarkList
+            marks={marks.bookmarks}
+            marked={marked}
+            chapters={chapters}
+            paragraphs={paragraphs}
+            language={language}
+            onToggle={toggleBookmark}
+            onOpen={({ paragraph, letter }) => {
+              setSheet(null);
+              setControls(false);
+              goTo(paragraph, { letter });
+            }}
+            onDelete={(id) => act({ type: "deleteBookmark", book: slug, id })}
+          />
+        </Sheet>
+
+        <Sheet
+          open={sheet === "book"}
+          onClose={() => setSheet(null)}
+          title={title}
+          closeLabel={t.closeSheet}
+        >
+          {shelf && (
+            <BookSheet
+              liked={marks.liked}
+              review={marks.review}
+              onLike={() => act({ type: "like", book: slug, on: !marks.liked })}
+              onReview={(review) => act({ type: "review", book: slug, review })}
+            />
+          )}
+        </Sheet>
+
+        <Sheet
+          open={sheet === "end"}
+          onClose={() => setSheet(null)}
+          title={messages.book.finished}
+          closeLabel={t.closeSheet}
+        >
+          <p className="text-muted">{fill(t.endText, { title })}</p>
+          <div className="mt-6 grid gap-3">
+            <Link
+              href={`/read/ending/${slug}`}
+              className={buttonStyle("primary")}
+            >
+              {messages.ending.link}
+            </Link>
+            <Link href="/library" className={buttonStyle("quiet")}>
+              {t.findNext}
+            </Link>
+            <Link href={`/book/${slug}`} className={buttonStyle("quiet")}>
+              {t.close}
+            </Link>
+          </div>
+        </Sheet>
+      </div>
+      {beside && (
+        <RelayPanel
+          relayId={beside.id}
+          chapter={beside.chapter}
+          title={chapters[beside.chapter].title}
+          language={language}
+          look={settings.look === "night" ? "dark" : undefined}
+          onChapter={() => {
+            if (chapter !== beside.chapter)
+              goTo(chapters[beside.chapter].start);
+          }}
+          onClose={() => setExplaining(false)}
+        />
+      )}
+    </>
   );
 }

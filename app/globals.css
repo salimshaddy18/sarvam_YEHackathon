@@ -628,6 +628,34 @@ html:not([data-palette="banyan"]) .paper {
   }
 }
 
+/* News for the reader, such as their streak, rises in the middle instead. */
+.sheet.centred {
+  --away: translateY(8px);
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 400px;
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  border-width: 1px;
+  border-radius: 16px;
+  opacity: 0;
+  transition:
+    opacity var(--slow) var(--glide),
+    transform var(--slow) var(--glide),
+    overlay var(--slow) allow-discrete,
+    display var(--slow) allow-discrete;
+}
+.sheet.centred[open] {
+  opacity: 1;
+}
+@starting-style {
+  .sheet.centred[open] {
+    opacity: 0;
+    transform: var(--away);
+  }
+}
+
 /* The list of a Select fades in and drops 8px into place. */
 .select-list {
   opacity: 0;

@@ -577,6 +577,10 @@ export const en = {
     failed: "That did not work. Please try again.",
   },
   habit: {
+    streakBegun: "Your streak has begun",
+    streakAgain: "Ready for a new streak?",
+    streakAgainHint: "Read for a minute today and it begins.",
+    streakToday: "Read for a minute today to make it {days}.",
     todayCounts: "Today counts. See you tomorrow!",
     nextReward: "{days} to your next reward: {reward}",
     rewardTitle: "You earned a reward",

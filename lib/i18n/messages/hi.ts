@@ -578,6 +578,10 @@ export const hi: Messages = {
     failed: "यह नहीं हो पाया। फिर कोशिश कीजिए।",
   },
   habit: {
+    streakBegun: "सिलसिला शुरू हो गया है",
+    streakAgain: "फिर से शुरू करें?",
+    streakAgainHint: "आज बस एक मिनट पढ़िए, नया सिलसिला शुरू हो जाएगा।",
+    streakToday: "आज एक मिनट पढ़िए, पूरे {days} हो जाएँगे।",
     todayCounts: "आज का दिन भी जुड़ गया। कल फिर मिलते हैं!",
     nextReward: "अगला इनाम {days} दूर: {reward}",
     rewardTitle: "आपको इनाम मिला",

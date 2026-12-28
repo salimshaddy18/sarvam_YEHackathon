@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { EmblemArt } from "@/components/card/CoverArt";
 import type { Book } from "@/lib/books";
 import type { Card } from "@/lib/card";
@@ -11,7 +11,8 @@ import { CoverMorph } from "./CoverMorph";
 
 /**
  * The book itself. The cover swings open to show the painting on the left and
- * the first words on the right. On wide screens it opens by itself.
+ * the first words on the right. On wide screens it opens by itself. On phones
+ * it stands smaller until it is opened, so the button to read stays in view.
  */
 export function OpeningBook({
   book,
@@ -25,6 +26,7 @@ export function OpeningBook({
 }) {
   const { messages } = useI18n();
   const t = messages.book;
+  const { width, height } = book.cover;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -35,12 +37,15 @@ export function OpeningBook({
   }, []);
 
   return (
-    <div className="-mx-6 overflow-x-clip lg:mx-0 lg:w-[560px]">
+    <div
+      style={{ "--spare": `${-96 * (height / width)}px` } as CSSProperties}
+      className={`-mx-6 overflow-x-clip lg:mx-0 lg:mb-0 lg:w-[560px] ${open ? "" : "mb-(--spare)"}`}
+    >
       {/* The whole book glides, so it can also leave while it is open. */}
       <CoverMorph slug={book.slug}>
         <div
-          style={{ aspectRatio: `${book.cover.width} / ${book.cover.height}` }}
-          className="relative mx-auto w-60 perspective-[1800px] lg:mr-0 lg:w-[280px]"
+          style={{ aspectRatio: `${width} / ${height}` }}
+          className={`relative mx-auto w-60 origin-top transition-transform duration-(--open) ease-glide perspective-[1800px] lg:mr-0 lg:w-[280px] lg:scale-100 ${open ? "" : "scale-60"}`}
         >
           <div className="paper page absolute inset-0 rounded-r-cover border border-line px-6 py-8 text-center">
             <p
