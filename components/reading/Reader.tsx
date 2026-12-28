@@ -7,6 +7,8 @@ import {
   ChevronRight,
   ChevronUp,
   List,
+  Lock,
+  LockOpen,
   Maximize,
   Minimize,
   Heart,
@@ -893,6 +895,8 @@ export function Reader({
   function mouseMove(event: PointerEvent) {
     // A pressed button means they are selecting words or using the slider.
     if (event.pointerType !== "mouse" || event.buttons || sheet) return;
+    // Locked: only a click in the middle or Escape brings them back.
+    if (settings.locked) return;
     const now = { x: event.clientX, y: event.clientY };
     const from = (rested.current ??= now);
     // A click that hides them often nudges the mouse. That is not a move.
@@ -1211,6 +1215,25 @@ export function Reader({
           </button>
           <button
             type="button"
+            aria-label={t.lock}
+            title={t.lock}
+            aria-pressed={settings.locked}
+            onClick={(event) => {
+              // A focused button would hold the bar open. The keyboard keeps its place.
+              if (event.detail) event.currentTarget.blur();
+              setSettings((now) => ({ ...now, locked: !now.locked }));
+              hideLater();
+            }}
+            className={`${iconButton} aria-pressed:!text-accent pointer-coarse:hidden`}
+          >
+            {settings.locked ? (
+              <Lock aria-hidden size={20} strokeWidth={1.5} />
+            ) : (
+              <LockOpen aria-hidden size={20} strokeWidth={1.5} />
+            )}
+          </button>
+          <button
+            type="button"
             aria-label={fullScreen ? t.leaveFullScreen : t.fullScreen}
             onClick={() =>
               (fullScreen
@@ -1233,10 +1256,14 @@ export function Reader({
         data-bar
         className={`${bar} bottom-0 border-t ${controls ? "" : "pointer-events-none translate-y-full opacity-0"}`}
       >
-        {/* Comes with the menu until they have found how to mark a line. */}
-        {marking && !marking.found && !picked && (
+        {/* Comes with the menu until they have found how to mark a line, and while the buttons are locked away. */}
+        {(settings.locked || (marking && !marking.found)) && !picked && (
           <p className="pointer-events-none absolute inset-x-6 bottom-full mx-auto mb-4 w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float">
-            {firstTime && !moved ? t.hint : messages.marks.markTip}
+            {settings.locked
+              ? t.lockHint
+              : firstTime && !moved
+                ? t.hint
+                : messages.marks.markTip}
           </p>
         )}
         <PageSlider

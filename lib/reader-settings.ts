@@ -9,15 +9,21 @@ export const sizes = [
   [29, 46],
 ] as const;
 
-export type ReaderSettings = { size: number; look: (typeof looks)[number] };
+export type ReaderSettings = {
+  size: number;
+  look: (typeof looks)[number];
+  /** Moving the mouse does not bring the buttons back. */
+  locked: boolean;
+};
 export const settingsCookie = "reader";
 
 export function parseSettings(value = ""): ReaderSettings {
-  const [size, look] = value.split(":");
+  const [size, look, locked] = value.split(":");
   return {
     size: size in sizes ? Number(size) : 1,
     look: looks.find((known) => known === look) ?? "paper",
+    locked: locked === "locked",
   };
 }
-export const formatSettings = ({ size, look }: ReaderSettings) =>
-  `${size}:${look}`;
+export const formatSettings = ({ size, look, locked }: ReaderSettings) =>
+  `${size}:${look}${locked ? ":locked" : ""}`;

@@ -213,6 +213,8 @@ export const en = {
     look: "Text and page",
     fullScreen: "Full screen",
     leaveFullScreen: "Leave full screen",
+    lock: "Keep the buttons hidden",
+    lockHint: "The buttons stay hidden now. Click the middle of the page to see them.",
     previous: "Previous page",
     next: "Next page",
     goToPage: "Go to page",
