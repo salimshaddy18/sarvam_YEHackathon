@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { StreakMoment } from "@/components/habit/StreakMoment";
 import { Dock } from "@/components/ui/Dock";
 import { LampSwitch } from "@/components/ui/LampSwitch";
 import { LanguagePicker } from "@/components/ui/LanguagePicker";
@@ -8,7 +9,7 @@ import { themeCookie } from "@/lib/theme";
 
 /** Every screen behind login: a small header, the page, and the dock. */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  await requireUser();
+  const user = await requireUser();
   const theme = (await cookies()).get(themeCookie)?.value;
   return (
     <>
@@ -26,6 +27,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <LanguagePicker />
       </header>
       <div className="mx-auto max-w-[1120px] pb-32">{children}</div>
+      {user.id && <StreakMoment user={user.id} />}
       <Dock />
     </>
   );

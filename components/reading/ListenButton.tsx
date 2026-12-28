@@ -1,5 +1,6 @@
 "use client";
 
+import { Square, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { isLanguage, languages, type Language } from "@/lib/i18n/languages";
@@ -49,22 +50,72 @@ function voiceFor(
   return clip;
 }
 
-/** Reads the page aloud, in the listener's language and the book's own tone. */
-export function ListenButton({
+/** The language they listen in. The app's own until they choose another. */
+function useListenLanguage() {
+  const { language: appLanguage } = useI18n();
+  const [stored, saveStored] = useStored("bookedin:listen", anyLanguage);
+  const language =
+    stored && isLanguage(stored.code) ? stored.code : appLanguage;
+  return [
+    language,
+    (code: string) => {
+      saveStored(() => ({ code }));
+    },
+  ] as const;
+}
+
+/** The language to listen in, and the kind of voice this book gets. */
+export function ListenChoices({
   mood,
-  from,
-  text,
+  className = "",
 }: {
+  mood: BookMood;
+  className?: string;
+}) {
+  const t = useI18n().messages.marks;
+  const [language, setLanguage] = useListenLanguage();
+  return (
+    <div className={className}>
+      <label className="flex items-center gap-2 text-muted">
+        {t.listenIn}
+        <select
+          value={language}
+          onChange={(event) => setLanguage(event.target.value)}
+          className="h-11 cursor-pointer rounded-control border border-line bg-surface px-2 text-ink"
+        >
+          {Object.entries(languages).map(([code, name]) => (
+            <option key={code} value={code} lang={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="text-muted">{t[moodNames[mood]]}</p>
+    </div>
+  );
+}
+
+type Listening = {
   mood: BookMood;
   /** The language the book is written in. */
   from: Language;
   text: () => string;
-}) {
-  const { language: appLanguage, messages } = useI18n();
-  const t = messages.marks;
-  const [stored, saveStored] = useStored("bookedin:listen", anyLanguage);
-  const language =
-    stored && isLanguage(stored.code) ? stored.code : appLanguage;
+};
+
+/** Reads the page aloud, in the listener's language and the book's own tone. */
+export function ListenButton(props: Listening) {
+  const [language] = useListenLanguage();
+  // Another language is another voice, so the old one stops.
+  return <Voice key={language} language={language} {...props} />;
+}
+
+function Voice({
+  mood,
+  from,
+  text,
+  language,
+}: Listening & { language: Language }) {
+  const t = useI18n().messages.marks;
   const [state, setState] = useState<State>("idle");
   const [problem, setProblem] = useState("");
   const player = useRef<HTMLAudioElement | null>(null);
@@ -112,51 +163,44 @@ export function ListenButton({
   };
 
   return (
-    <div className="mt-2">
-      <div className="flex flex-wrap items-center justify-center gap-x-2 px-4">
-        <button
-          type="button"
-          onClick={() => {
-            if (state !== "idle") return stop();
-            setProblem("");
-            const audio = (player.current ??= new Audio());
-            audio.onended = null;
-            audio.src = silence;
-            audio.play().catch(() => {});
-            // A short first piece, so the voice starts soon.
-            const [first, ...rest] = chunks(text(), 250);
-            const parts = first ? [first, ...chunks(rest.join(" "), 900)] : [];
-            play(parts, 0, ++run.current);
-          }}
-          className="min-h-11 cursor-pointer px-2 font-medium text-accent"
-        >
-          {state === "idle"
-            ? t.listen
-            : state === "loading"
-              ? t.preparingVoice
-              : t.stopListening}
-        </button>
-        <label className="flex items-center gap-2 text-muted">
-          {t.listenIn}
-          <select
-            value={language}
-            onChange={(event) => {
-              stop();
-              setProblem("");
-              const code = event.target.value;
-              saveStored(() => ({ code }));
-            }}
-            className="h-11 cursor-pointer rounded-control border border-line bg-surface px-2 text-ink"
-          >
-            {Object.entries(languages).map(([code, name]) => (
-              <option key={code} value={code} lang={code}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <p className="text-muted">{t[moodNames[mood]]}</p>
+    <div>
+      <button
+        type="button"
+        onClick={() => {
+          if (state !== "idle") return stop();
+          setProblem("");
+          const audio = (player.current ??= new Audio());
+          audio.onended = null;
+          audio.src = silence;
+          audio.play().catch(() => {});
+          // A short first piece, so the voice starts soon.
+          const [first, ...rest] = chunks(text(), 250);
+          const parts = first ? [first, ...chunks(rest.join(" "), 900)] : [];
+          play(parts, 0, ++run.current);
+        }}
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-2 text-left font-medium text-accent"
+      >
+        {state === "idle" ? (
+          <Volume2
+            aria-hidden
+            size={20}
+            strokeWidth={1.5}
+            className="shrink-0"
+          />
+        ) : (
+          <Square
+            aria-hidden
+            size={20}
+            strokeWidth={1.5}
+            className="shrink-0"
+          />
+        )}
+        {state === "idle"
+          ? t.listen
+          : state === "loading"
+            ? t.preparingVoice
+            : t.stopListening}
+      </button>
       <p role="status" className="text-danger">
         {problem}
       </p>

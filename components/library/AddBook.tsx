@@ -29,12 +29,27 @@ import {
   languages,
   type Language,
 } from "@/lib/i18n/languages";
-import { markChapters, numberedLines, shortLines } from "@/lib/import/chapters";
+import {
+  markChapters,
+  numberedLines,
+  shortLines,
+  withWords,
+} from "@/lib/import/chapters";
 import { withoutTitlePage } from "@/lib/import/pages";
-import { FileError, readBookFile } from "@/lib/import/read-file";
+import { picturesOf } from "@/lib/import/pdf";
+import {
+  FileError,
+  OnlyPictures,
+  readBookFile,
+  type ReadBook,
+} from "@/lib/import/read-file";
+import { mostScanned, scanToText, type Block } from "@/lib/import/scan";
 import { Cover } from "./Cover";
 
-type Step = "choose" | "reading" | "recognising" | "check";
+type Step =
+  "choose" | "reading" | "scan" | "scanning" | "recognising" | "check";
+/** A PDF whose pages are pictures, and what Sarvam has read of it so far. */
+type Scan = { file: File; pages: number; read: Map<number, Block[]> };
 type Draft = {
   title: string;
   author: string;
@@ -45,6 +60,19 @@ type Draft = {
 
 const choice =
   "flex min-h-11 cursor-pointer items-center rounded-control border border-line px-4 text-sm font-medium text-muted hover:border-muted has-checked:border-accent has-checked:bg-surface has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-accent";
+
+/** So many pages are read at the same time. */
+const together = 4;
+
+async function readPage(picture: Blob, language: Language): Promise<Block[]> {
+  const body = new FormData();
+  body.set("page", picture, "page.jpg");
+  body.set("language", language);
+  const response = await fetch("/api/scanned-page", { method: "POST", body });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(answer.problem);
+  return answer.blocks;
+}
 
 /** What most of the letters say, for when Sarvam does not answer. */
 function guessLanguage(text: string, own: Language): Language {
@@ -69,6 +97,8 @@ export function AddBook() {
   const [done, setDone] = useState(0);
   const [error, setError] = useState<AddError | null>(null);
   const [over, setOver] = useState(false);
+  const [scan, setScan] = useState<Scan | null>(null);
+  const [scanLanguage, setScanLanguage] = useState<Language>(language);
   const [text, setText] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [writer, setWriter] = useState<FoundWriter | null>(null);
@@ -98,42 +128,99 @@ export function AddBook() {
     setDone(0);
     setStep("reading");
     try {
-      const read = await readBookFile(file, setDone);
-      setStep("recognising");
-      const lines = read.marked ? [] : shortLines(read.text);
-      const numbered = numberedLines(lines);
-      const [known, starts] = await Promise.all([
-        recognise(
-          read.front,
-          `File name: ${file.name}\nTitle in the file: ${read.title}\nAuthor in the file: ${read.author}`.slice(
-            0,
-            600,
-          ),
-        ).catch(() => null),
-        lines.length > 1 && numbered.length === 0
-          ? findChapters(lines.map((line) => line.text)).catch(() => [])
-          : [],
-      ]);
-      const marked = markChapters(
-        read.text,
-        numbered.length > 0 ? numbered : starts.map((at) => lines[at]),
-      );
-      setText(withoutTitlePage(marked));
-      const title = known?.title || read.title.slice(0, 120);
-      const author = known?.author || read.author.slice(0, 120);
-      setDraft({
-        title,
-        author,
-        genre: known?.genre ?? "classics",
-        language: known?.language ?? guessLanguage(read.front, language),
-        blurb: known?.blurb ?? "",
-      });
-      setStep("check");
-      findAuthor(author, title);
+      await identify(await readBookFile(file, setDone), file.name, language);
     } catch (problem) {
+      if (problem instanceof OnlyPictures) {
+        setScan({ file, pages: problem.pages, read: new Map() });
+        return setStep("scan");
+      }
       setError(problem instanceof FileError ? problem.problem : "file");
       setStep("choose");
     }
+  }
+
+  /** Lets Sarvam read the pages that it has not read yet. */
+  async function readPages({ file, pages, read }: Scan) {
+    setError(null);
+    setDone(read.size);
+    setStep("scanning");
+    const total = Math.min(pages, mostScanned);
+    const numbers = Array.from({ length: total }, (_, i) => i + 1);
+    let problem: AddError | null = null;
+    const waiting = new Set<Promise<void>>();
+    try {
+      const left = numbers.filter((number) => !read.has(number));
+      for await (const { number, picture } of picturesOf(file, left)) {
+        const page = readPage(picture, scanLanguage)
+          .then((blocks) => {
+            read.set(number, blocks);
+            setDone(read.size);
+          })
+          .catch((error: Error) => {
+            problem = error.message === "enough" ? "enough" : "unread";
+          })
+          .finally(() => waiting.delete(page));
+        waiting.add(page);
+        if (waiting.size >= together) await Promise.race(waiting);
+        // Nobody should pay for more pages when something is wrong.
+        if (problem) break;
+      }
+    } catch {
+      problem = "unread";
+    }
+    await Promise.all(waiting);
+    const words = scanToText(numbers.map((number) => read.get(number) ?? []));
+    if (!problem && !words) problem = "file";
+    if (problem) {
+      setError(problem);
+      return setStep("scan");
+    }
+    await identify(
+      {
+        text: words,
+        front: words.slice(0, 6000),
+        marked: splitText(words, "–").chapters.length > 2,
+        title: "",
+        author: "",
+      },
+      file.name,
+      scanLanguage,
+    );
+  }
+
+  /** Finds out what the book is, and shows it to be checked. */
+  async function identify(read: ReadBook, name: string, own: Language) {
+    setStep("recognising");
+    const lines = read.marked ? [] : shortLines(read.text);
+    const numbered = numberedLines(read.text, lines);
+    const [known, starts] = await Promise.all([
+      recognise(
+        read.front,
+        `File name: ${name}\nTitle in the file: ${read.title}\nAuthor in the file: ${read.author}`.slice(
+          0,
+          600,
+        ),
+      ).catch(() => null),
+      lines.length > 1 && numbered.length === 0
+        ? findChapters(withWords(read.text, lines)).catch(() => [])
+        : [],
+    ]);
+    const marked = markChapters(
+      read.text,
+      numbered.length > 0 ? numbered : starts.map((at) => lines[at]),
+    );
+    setText(withoutTitlePage(marked));
+    const title = known?.title || read.title.slice(0, 120);
+    const author = known?.author || read.author.slice(0, 120);
+    setDraft({
+      title,
+      author,
+      genre: known?.genre ?? "classics",
+      language: known?.language ?? guessLanguage(read.front, own),
+      blurb: known?.blurb ?? "",
+    });
+    setStep("check");
+    findAuthor(author, title);
   }
 
   function save() {
@@ -169,10 +256,75 @@ export function AddBook() {
       </p>
     ) : null;
 
+  if (step === "scan" && scan)
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          readPages(scan);
+        }}
+        className="rise mt-6 max-w-[640px]"
+      >
+        <h2 className="font-serif text-section font-medium text-balance">
+          {t.scan.title}
+        </h2>
+        <p className="mt-2 text-pretty">{t.scan.ask}</p>
+        {scan.pages > mostScanned && (
+          <p className="mt-2 text-pretty">
+            {fill(t.scan.part, { pages: scan.pages, most: mostScanned })}
+          </p>
+        )}
+        <fieldset className="mt-6">
+          <legend className="text-sm font-medium">{t.scan.language}</legend>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {Object.entries(languages).map(([code, name]) => (
+              <label key={code} className={choice}>
+                <input
+                  type="radio"
+                  name="scan-language"
+                  checked={scanLanguage === code}
+                  onChange={() => {
+                    if (!isLanguage(code)) return;
+                    setScanLanguage(code);
+                    // Pages read as another language may be full of mistakes.
+                    setScan({ ...scan, read: new Map() });
+                  }}
+                  className="sr-only"
+                />
+                <span lang={code}>{name}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {alert("unread", "enough", "file")}
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button className="w-full sm:w-auto">{t.scan.start}</Button>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setScan(null);
+              setStep("choose");
+            }}
+            className={`w-full sm:w-auto ${buttonStyle("quiet")}`}
+          >
+            {t.other}
+          </button>
+        </div>
+      </form>
+    );
+
   if (step !== "check" || !draft || !book) {
     const busy = step !== "choose";
+    const total = Math.min(scan?.pages ?? 0, mostScanned);
     const status =
-      step === "reading" ? t.reading : step === "recognising" ? t.finding : "";
+      step === "reading"
+        ? t.reading
+        : step === "scanning"
+          ? fill(t.scan.reading, { done, total })
+          : step === "recognising"
+            ? t.finding
+            : "";
     return (
       <div className="mt-2 max-w-[640px]">
         <p className="font-serif text-book text-pretty">{t.intro}</p>
@@ -202,7 +354,13 @@ export function AddBook() {
                 {status}
               </span>
               <ProgressBar
-                value={step === "reading" ? done * 0.8 : 0.9}
+                value={
+                  step === "reading"
+                    ? done * 0.8
+                    : step === "scanning"
+                      ? (done / total) * 0.8
+                      : 0.9
+                }
                 label={status}
               />
             </span>

@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Ending } from "@/components/reading/ending/Ending";
+import { moodOf } from "@/components/reading/voices";
+import { PageTransition } from "@/components/ui/PageTransition";
+import { getAllBooks } from "@/lib/books/library";
+import { fill } from "@/lib/i18n/languages";
+import { getLanguage, getMessages } from "@/lib/i18n/server";
+import { requireUser } from "@/lib/session";
+import { getSupabase } from "@/lib/supabase/server";
+import { removeEnding } from "./actions";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getMessages()).ending.title} · BookedIn` };
+}
+
+export default async function EndingPage({
+  params,
+}: PageProps<"/read/ending/[slug]">) {
+  const user = await requireUser();
+  const { slug } = await params;
+  const book = (await getAllBooks()).find((book) => book.slug === slug);
+  if (!book) notFound();
+
+  const [messages, language, supabase] = await Promise.all([
+    getMessages(),
+    getLanguage(),
+    user.id ? getSupabase() : null,
+  ]);
+  const t = messages.ending;
+  const saved = await supabase
+    ?.from("my_endings")
+    .select("id, language, story, created_at")
+    .eq("book", slug)
+    .order("created_at", { ascending: false });
+  const date = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
+
+  return (
+    <PageTransition>
+      <main className="mx-auto max-w-[720px] px-6 pt-8 pb-12 lg:pt-12">
+        <Link
+          href="/read"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-accent"
+        >
+          {messages.relay.back}
+        </Link>
+        <h1 className="font-serif text-title font-medium text-balance">
+          {t.title}
+        </h1>
+        <p className="mt-2 text-muted">{fill(t.intro, { book: book.title })}</p>
+        <Ending slug={slug} mood={moodOf(book)} />
+
+        {saved?.data && saved.data.length > 0 && (
+          <section className="mt-12">
+            <h2 className="font-serif text-section font-medium">{t.mine}</h2>
+            <ul className="mt-2 divide-y divide-line">
+              {saved.data.map((ending) => (
+                <li key={ending.id} className="py-4">
+                  <p className="text-sm text-muted">
+                    {date.format(new Date(ending.created_at))}
+                  </p>
+                  <p
+                    lang={ending.language}
+                    className="mt-1 break-words whitespace-pre-line"
+                  >
+                    {ending.story}
+                  </p>
+                  <form action={removeEnding.bind(null, slug, ending.id)}>
+                    <button className="min-h-11 cursor-pointer text-sm font-medium text-danger">
+                      {t.remove}
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </main>
+    </PageTransition>
+  );
+}

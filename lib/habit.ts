@@ -4,7 +4,13 @@ import type { Language } from "./i18n/languages";
 // the browser. lib/habit-store.ts reads and saves it.
 
 /** One day of reading. The book they read the longest comes first. */
-export type ReadingDay = { day: string; minutes: number; books: string[] };
+export type ReadingDay = {
+  day: string;
+  minutes: number;
+  books: string[];
+  /** The seconds with each of the books, in the same order. */
+  seconds: number[];
+};
 
 /** Less than this is opening a book, not reading it. */
 export const leastSeconds = 60;

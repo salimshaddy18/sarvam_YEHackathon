@@ -3,6 +3,7 @@ import { endSession } from "@/app/login/actions";
 import { YourBooks } from "@/components/author/YourBooks";
 import { Achievements, Scores } from "@/components/battle/Record";
 import { CardSection, ReadingRows } from "@/components/card/CardSection";
+import { RewardRow } from "@/components/habit/RewardRow";
 import { MonthPage } from "@/components/habit/MonthPage";
 import { AddedBooks } from "@/components/library/AddedBooks";
 import { Activity } from "@/components/profile/Activity";
@@ -55,10 +56,11 @@ export default async function ProfilePage() {
           reading={
             <>
               {days && (
-                <Section id="reading-days" title={messages.habit.days}>
+                <section aria-labelledby="reading-days" className="py-8">
                   <MonthPage days={days} today={today()} books={books} />
-                </Section>
+                </section>
               )}
+              {days && <RewardRow days={days} />}
               <ReadingRows user={user} progress={progress} />
             </>
           }

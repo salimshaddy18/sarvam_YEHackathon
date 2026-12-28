@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { BattleIcon, LibraryIcon, ProfileIcon, ReadingIcon } from "./DockIcons";
+import { useTurns } from "./useTurns";
 
 const tabs = [
   { id: "library", href: "/library", Icon: LibraryIcon, also: "/book" },
@@ -17,6 +18,7 @@ const tabs = [
 export function Dock() {
   const { messages } = useI18n();
   const path = usePathname();
+  const waiting = useTurns();
   // Answer the tap at once, without waiting for the page to arrive.
   const [tapped, setTapped] = useState<{ from: string; tab: number }>();
   // Whole names only: "/reader" is not inside "/read".
@@ -51,8 +53,20 @@ export function Dock() {
             data-active={index === active || undefined}
             className="dock-tab relative flex w-20 flex-col items-center gap-1 rounded-[12px] py-2 text-sm font-medium text-muted transition-transform duration-(--fast) ease-glide active:scale-[0.98] data-active:text-accent sm:w-24"
           >
-            <Icon />
+            <span className="relative">
+              <Icon />
+              {id === "reading" && (
+                <span
+                  aria-hidden
+                  data-dot={waiting || undefined}
+                  className="absolute -top-1 -right-2 size-3 scale-0 rounded-full border-2 border-surface bg-accent transition-transform duration-(--base) ease-glide data-dot:scale-100"
+                />
+              )}
+            </span>
             {messages.dock[id]}
+            {id === "reading" && waiting && (
+              <span className="sr-only">{messages.relay.yourTurn}</span>
+            )}
           </Link>
         ))}
       </div>

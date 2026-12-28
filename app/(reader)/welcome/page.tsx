@@ -5,6 +5,8 @@ import { getBooks } from "@/lib/books";
 import { readCard } from "@/lib/card-store";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
+import { getReadingDays } from "@/lib/habit-store";
+import { earnedRewards } from "@/lib/streak";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getMessages()).card.title} · BookedIn` };
@@ -16,11 +18,13 @@ export default async function WelcomePage() {
   const card = await readCard(user);
   if (!card) throw new Error("The card could not be read.");
   const messages = await getMessages();
+  const days = await getReadingDays(user);
   const books = getBooks(await getLanguage(), messages);
   return (
     <PageTransition>
       <CardMaker
         first={card}
+        rewards={earnedRewards(days ?? []).map(({ emblem }) => emblem)}
         fallbackName={user.guest ? messages.auth.guestName : user.username}
         books={books.map(({ slug, title, author, opening, cover, genres, minutes }) => ({
           slug,

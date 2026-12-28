@@ -45,7 +45,7 @@ export async function findChapters(lines: string[]): Promise<number[]> {
     !key ||
     !Array.isArray(lines) ||
     lines.length > 500 ||
-    !lines.every((line) => isText(line, 80))
+    !lines.every((line) => isText(line, 100))
   )
     return [];
   return (await getAccount()) ? recogniseChapters(lines, key) : [];

@@ -3,13 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Explain } from "@/components/reading/relay/Explain";
 import { Quiz } from "@/components/reading/relay/Quiz";
-import type {
-  Clip,
-  Point,
-  Question,
-} from "@/components/reading/relay/shared";
+import type { Clip, Point, Question } from "@/components/reading/relay/shared";
 import { inLanguage } from "@/components/reading/relay/translate";
+import { RelaySteps } from "@/components/reading/relay/RelaySteps";
 import { Waiting } from "@/components/reading/relay/Waiting";
+import { Cover } from "@/components/library/Cover";
 import { buttonStyle } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getAllBooks } from "@/lib/books/library";
@@ -58,8 +56,8 @@ export default async function RelayPage({
   ]);
   const t = messages.relay;
   const turn = turns.data?.[0];
-  const title =
-    books.find(({ slug }) => slug === relay.book)?.title ?? relay.book;
+  const book = books.find(({ slug }) => slug === relay.book);
+  const title = book?.title ?? relay.book;
   const other = (relay.creator === me ? relay.to : relay.from).username;
   const listener =
     relay.teacher === relay.creator ? relay.partner : relay.creator;
@@ -98,19 +96,36 @@ export default async function RelayPage({
         >
           {t.back}
         </Link>
-        <h1 className="font-serif text-title font-medium text-balance">
-          {title}
-        </h1>
-        <p className="text-muted">
-          {relay.creator === relay.partner
-            ? t.practice
-            : fill(t.withName, { name: other })}
-          {" · "}
-          {fill(t.chapterOf, {
-            n: relay.chapter + 1,
-            total: relay.chapters,
-          })}
-        </p>
+        <div className="mt-4 flex items-center gap-4">
+          {book && (
+            <div className="w-20 shrink-0">
+              <Cover book={book} />
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="font-serif text-section font-medium text-balance wrap-break-word sm:text-title">
+              {title}
+            </h1>
+            <p className="text-muted">
+              {relay.creator === relay.partner
+                ? t.practice
+                : fill(t.withName, { name: other })}
+              {" · "}
+              {fill(t.chapterOf, {
+                n: relay.chapter + 1,
+                total: relay.chapters,
+              })}
+            </p>
+          </div>
+        </div>
+        {relay.stage !== "done" && (
+          <div className="mt-8">
+            <RelaySteps
+              current={relay.stage === "answer" ? 1 : 0}
+              quizMine={listening}
+            />
+          </div>
+        )}
 
         {relay.stage === "done" && <p className="mt-6">{t.passDone}</p>}
 
