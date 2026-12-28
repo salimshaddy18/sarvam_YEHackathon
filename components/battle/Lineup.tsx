@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Crown, Flame } from "lucide-react";
+import { Check, Crown, Flame, Mic } from "lucide-react";
 import { guessClues, playerName, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
@@ -25,6 +25,7 @@ export function Lineup({
   const order = room.players.toSorted((a, b) => b.score - a.score);
   const [before, after] = t.points.split("{points}");
   const phase = (room.round ?? room.guess ?? room.party ?? room.story)?.phase;
+  const talker = phase === "turn" || phase === "settle" ? room.story?.turns[room.story.turn - 1] : null;
   const shown = phase === "reveal" || room.quiz?.phase === "show";
 
   return (
@@ -59,6 +60,14 @@ export function Lineup({
                   className={`absolute -right-2 -bottom-1 grid size-5 place-items-center rounded-full border-2 border-ink bg-surface text-accent ${css.stamp}`}
                 >
                   <Check size={16} strokeWidth={2.5} />
+                </span>
+              )}
+              {many > 1 && player.id === talker && (
+                <span
+                  aria-hidden
+                  className={`absolute -right-3 -bottom-1 grid size-6 place-items-center rounded-full border-2 border-ink bg-accent text-on-accent ${css.stamp}`}
+                >
+                  <Mic size={16} strokeWidth={1.5} />
                 </span>
               )}
               {room.round && (player.streak ?? 0) >= 3 && (

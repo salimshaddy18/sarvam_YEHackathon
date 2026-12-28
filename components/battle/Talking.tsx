@@ -149,7 +149,7 @@ export function useTalk({
     await sayDone();
   };
 
-  return { way, stream, problem, typed, finished, turnOn, type: () => setWay("type"), finish };
+  return { way, stream, problem, typed, finished, turnOn, type: () => setWay("type"), finish, sayDone };
 }
 
 /** Microphone or keyboard. */

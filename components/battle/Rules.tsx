@@ -7,6 +7,7 @@ import {
   Flame,
   Lightbulb,
   Lock,
+  Mic,
   Quote,
   Search,
   Sparkles,
@@ -71,13 +72,36 @@ export function QuizRules({ alone = false }: { alone?: boolean }) {
   );
 }
 
+/** The whole game in three steps. */
+export function StorySteps() {
+  const t = useI18n().messages.battle.story;
+  return (
+    <ol className="grid gap-2 text-left max-sm:text-sm sm:gap-3">
+      {(
+        [
+          [Mic, fill(t.rules.turn, { seconds: storySeconds })],
+          [VenetianMask, fill(t.rules.hide, { points: storyMarks.hidden })],
+          [Eye, fill(t.rules.spot, { points: storyMarks.caught, tries: storyTries })],
+        ] as Rule[]
+      ).map(([Icon, text]) => (
+        <li key={text} className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+            <Icon aria-hidden size={20} strokeWidth={1.5} />
+          </span>
+          <span className="min-w-0">{text}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** How to hide a word, and how to catch one. */
 export function StoryRules() {
   const { story: t, debate } = useI18n().messages.battle;
   return (
     <RuleList
       rules={[
-        [Timer, fill(t.rules.turn, { seconds: storySeconds })],
+        [Mic, fill(t.rules.turn, { seconds: storySeconds })],
         [VenetianMask, fill(t.rules.hide, { points: storyMarks.hidden })],
         [Eye, fill(t.rules.spot, { points: storyMarks.caught, tries: storyTries })],
         [Sparkles, fill(t.rules.ai, { points: storyMarks.ai })],

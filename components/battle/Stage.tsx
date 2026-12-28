@@ -25,6 +25,7 @@ export function Stage({
   title,
   shut = false,
   dim = false,
+  busy = false,
   place,
   done,
   front,
@@ -40,6 +41,8 @@ export function Stage({
   shut?: boolean;
   /** The lights go down, but for one spot in the middle. */
   dim?: boolean;
+  /** You have a lot to do, so on phones the scores make room for it. */
+  busy?: boolean;
   /** What is behind it all. */
   place?: Place;
   /** Ids of those who are ready. */
@@ -84,7 +87,7 @@ export function Stage({
         <Lineup
           room={room}
           done={done}
-          className={`px-12 ${shut ? "invisible" : ""} ${dim || ((place === "night" || place === "show") && !shut) ? "rounded-control bg-surface" : ""}`}
+          className={`px-12 ${shut ? "invisible" : ""} ${busy ? "max-lg:hidden" : ""} ${dim || ((place === "night" || place === "show") && !shut) ? "rounded-control bg-surface" : ""}`}
         />
         <div className="mt-3 text-center">
           <div key={`${number}${shut}`} className={`rounded-control bg-surface px-4 py-1 lg:px-8 lg:py-2 ${css.board}`}>

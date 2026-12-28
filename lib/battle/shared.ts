@@ -249,17 +249,18 @@ type SomeTexts = Partial<Record<Language, string>>;
 
 export const storySeconds = 20;
 /** Points in the story game. private.story_points() adds them up. */
-export const storyMarks = { hidden: 20, caught: 10, ai: 10 } as const;
-export const storyTries = 2;
+export const storyMarks = { hidden: 10, caught: 10, ai: 10 } as const;
+export const storyTries = 3;
 
 /** The story game. Times are the server's clock, in milliseconds. */
 export type Story = {
   /** Counted from 1. `turns` has the id of who speaks in each one. */
   turn: number;
   turns: string[];
-  /** "hear" is for reading what was just said, "guess" is the last chance to
+  /** "ready" waits until everyone knows the rules, and "next" says who begins.
+   * "hear" is for reading what was just said, "guess" is the last chance to
    * catch someone, and "judge" waits for the AI. */
-  phase: "ready" | "turn" | "settle" | "hear" | "twist" | "guess" | "judge" | "reveal";
+  phase: "ready" | "next" | "turn" | "settle" | "hear" | "twist" | "guess" | "judge" | "reveal";
   changesAt: number;
   /** The story is over, and someone's screen has to ask for the review. */
   ready: boolean;
@@ -267,8 +268,10 @@ export type Story = {
   /** Comes after this turn. Null until then. */
   twistAfter: number;
   twist: Texts | null;
-  /** Your own secret word, and whether you have used it. Alone, there is a new
-   * one every turn. Null if you are only watching. */
+  /** Ids of those who are ready to begin. */
+  readies: string[];
+  /** The secret word of your turn, or else of your next one, and whether it is
+   * in the story. Null if you have no turn left. */
   word: Texts | null;
   used: boolean;
   /** Wrong guesses you may still make. */
@@ -282,9 +285,8 @@ export type Story = {
   /** The most points first. */
   results: {
     by: string;
-    words: Texts[];
-    used: number;
-    caughtBy: string | null;
+    /** One for each of their turns. */
+    words: (Texts & { used: boolean; caughtBy: string | null })[];
     sneak: number;
     catches: number;
     ai: number;
