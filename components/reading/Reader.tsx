@@ -45,6 +45,7 @@ import {
 import { savePlace } from "./actions";
 import { deleteAudio } from "./audio";
 import { newId } from "./db";
+import { BookmarkList } from "./BookmarkList";
 import { BookSheet } from "./BookSheet";
 import { ChapterPane } from "./ChapterPane";
 import { ChapterSummary } from "./ChapterSummary";
@@ -56,8 +57,10 @@ import { LineSheet } from "./LineSheet";
 import { ListenButton, ListenChoices } from "./ListenButton";
 import { MarkMenu } from "./MarkMenu";
 import { NotesSheet } from "./NotesSheet";
+import { Ribbon } from "./Ribbon";
+import { screenOf, spotOn } from "./spots";
 import { useShelf } from "./shelf";
-import { anchorKey, noMarks, useStored } from "./storage";
+import { anchorKey, noMarks, useStored, type Spot } from "./storage";
 import { useReadingTime } from "./useReadingTime";
 import { VoiceNotes } from "./VoiceNotes";
 import type { BookMood } from "./voices";
@@ -195,7 +198,8 @@ export function Reader({
   /* What they have marked */
 
   const { shelf, act, refresh, problem } = useShelf(username, onDevice, slug);
-  const marks = shelf?.books[slug] ?? noMarks;
+  // Shelves kept in the browser may be older than some kinds of marks.
+  const marks = { ...noMarks, ...shelf?.books[slug] };
   const [others, saveOthers] = useStored("bookedin:others", showingOthers);
   const showOthers = others?.on ?? true;
   const comments = useMemo(
@@ -304,6 +308,8 @@ export function Reader({
   const relayout = useRef(true);
   /** The side to open, when a long paragraph runs over several. */
   const wantedSide = useRef<number | null>(null);
+  /** The exact letter to open, when they go to a bookmark. */
+  const wantedSpot = useRef<Spot | null>(null);
   /** An empty box over the book, where the turning page is drawn. */
   const layer = useRef<HTMLDivElement>(null);
   const turning = useRef<PageTurn | null>(null);
@@ -391,13 +397,25 @@ export function Reader({
     turning.current?.stop();
     const side = wantedSide.current;
     wantedSide.current = null;
+    const spot = wantedSpot.current;
+    wantedSpot.current = null;
+    const exact =
+      spot &&
+      [...strip.current.querySelectorAll<HTMLElement>("[data-pane]")]
+        .map((pane) =>
+          screenOf(pane.firstElementChild as HTMLElement, width, spot),
+        )
+        .find((found) => found !== null);
     setPosition((now) => ({
       ...now,
       screen:
-        side !== null
-          ? Math.min(Math.floor(side / perScreen), counts[now.chapter] - 1)
-          : (starts[now.chapter]?.findLast(([n]) => n <= anchor.current)?.[1] ??
-            0),
+        typeof exact === "number"
+          ? Math.min(exact, counts[now.chapter] - 1)
+          : side !== null
+            ? Math.min(Math.floor(side / perScreen), counts[now.chapter] - 1)
+            : (starts[now.chapter]?.findLast(
+                ([n]) => n <= anchor.current,
+              )?.[1] ?? 0),
     }));
     setReady(true);
   }, []);
@@ -419,6 +437,47 @@ export function Reader({
       turning.current?.stop();
     };
   }, [measure]);
+
+  /* Bookmarks */
+
+  /** The bookmarks on each screen of the loaded chapters, by "chapter.screen". */
+  const [ribbons, setRibbons] = useState<Record<string, string[]>>({});
+  const { bookmarks } = marks;
+  const placeRibbons = useCallback(() => {
+    if (!book.current || !strip.current) return;
+    const width = book.current.clientWidth;
+    const found: Record<string, string[]> = {};
+    for (const pane of strip.current.querySelectorAll<HTMLElement>(
+      "[data-pane]",
+    ))
+      for (const mark of bookmarks) {
+        const at = screenOf(pane.firstElementChild as HTMLElement, width, mark);
+        if (at !== null)
+          (found[`${pane.dataset.pane}.${at}`] ??= []).push(mark.id);
+      }
+    setRibbons(found);
+  }, [bookmarks]);
+  useLayoutEffect(placeRibbons, [placeRibbons, measured]);
+
+  const here = ribbons[`${chapter}.${screen}`] ?? [];
+  const marked = here.length > 0;
+
+  /** Leaves a bookmark in this page, or takes it out. */
+  function toggleBookmark() {
+    if (marked) {
+      for (const id of here) act({ type: "deleteBookmark", book: slug, id });
+      return;
+    }
+    const pane = strip.current?.querySelector(`[data-pane="${chapter}"]`);
+    if (!pane || !book.current) return;
+    const spot = spotOn(
+      pane.firstElementChild as HTMLElement,
+      book.current.clientWidth,
+      screen,
+    );
+    if (spot)
+      act({ type: "addBookmark", book: slug, mark: { id: newId(), ...spot } });
+  }
 
   // Put the strip where we are. It glides only when a page is let go.
   useLayoutEffect(() => {
@@ -648,7 +707,7 @@ export function Reader({
 
   async function goTo(
     target: number,
-    exactly?: { chapter: number; side: number },
+    exactly?: { chapter?: number; side?: number; letter?: number },
   ) {
     const index =
       exactly?.chapter ??
@@ -661,6 +720,10 @@ export function Reader({
     }
     anchor.current = target;
     wantedSide.current = exactly?.side ?? null;
+    wantedSpot.current =
+      exactly?.letter === undefined
+        ? null
+        : { paragraph: target, letter: exactly.letter };
     relayout.current = true;
     // A new strip, starting here. The layout step finds the right screen.
     setPosition({ chapter: index, screen: 0, left: 0 });
@@ -958,6 +1021,24 @@ export function Reader({
                           </span>
                         ),
                       )}
+                    {Array.from(
+                      { length: measured.counts[index] ?? 0 },
+                      (_, at) => {
+                        const current = index === chapter && at === screen;
+                        const kept = `${index}.${at}` in ribbons;
+                        return (
+                          (current || kept) && (
+                            <Ribbon
+                              key={at}
+                              book={slug}
+                              screen={at}
+                              marked={kept}
+                              peeking={current && controls}
+                            />
+                          )
+                        );
+                      },
+                    )}
                   </div>
                 ))}
               </div>
@@ -973,6 +1054,29 @@ export function Reader({
             )}
             <div aria-hidden className="book-fold" />
             <div ref={layer} aria-hidden inert className="page-turn" />
+            {/* The part of the ribbon below the top bar can be tapped. */}
+            <div
+              data-bar
+              onPointerDown={(event) => event.stopPropagation()}
+              className={`absolute top-16 right-0 lg:right-1 ${controls ? "" : "pointer-events-none"}`}
+            >
+              <button
+                type="button"
+                aria-label={
+                  marked
+                    ? messages.marks.removeBookmark
+                    : messages.marks.bookmarkPage
+                }
+                title={
+                  marked
+                    ? messages.marks.removeBookmark
+                    : messages.marks.bookmarkPage
+                }
+                onFocus={() => setControls(true)}
+                onClick={toggleBookmark}
+                className="block h-16 w-11 cursor-pointer rounded-control lg:w-12"
+              />
+            </div>
           </div>
         </CoverMorph>
       </main>
@@ -1070,7 +1174,7 @@ export function Reader({
           </p>
           <button
             type="button"
-            aria-label={messages.marks.notes}
+            aria-label={messages.marks.notesAndBookmarks}
             onClick={() => setSheet("notes")}
             className={iconButton}
           >
@@ -1389,7 +1493,7 @@ export function Reader({
       <Sheet
         open={sheet === "notes"}
         onClose={() => setSheet(null)}
-        title={messages.marks.notes}
+        title={messages.marks.notesAndBookmarks}
         closeLabel={t.closeSheet}
       >
         <NotesSheet
@@ -1408,6 +1512,20 @@ export function Reader({
             setSheet(null);
             goTo(target);
           }}
+        />
+        <BookmarkList
+          marks={marks.bookmarks}
+          marked={marked}
+          chapters={chapters}
+          paragraphs={paragraphs}
+          language={language}
+          onToggle={toggleBookmark}
+          onOpen={({ paragraph, letter }) => {
+            setSheet(null);
+            setControls(false);
+            goTo(paragraph, { letter });
+          }}
+          onDelete={(id) => act({ type: "deleteBookmark", book: slug, id })}
         />
       </Sheet>
 

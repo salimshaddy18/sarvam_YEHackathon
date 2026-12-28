@@ -11,6 +11,7 @@ import {
   type Comment,
   type Marks,
   type Note,
+  type PageMark,
   type Review,
   type VoiceNote,
 } from "./storage";
@@ -27,6 +28,8 @@ export type Action =
   | { type: "deleteVoice"; book: string; id: string }
   | { type: "addNote"; book: string; note: Note }
   | { type: "deleteNote"; book: string; id: string }
+  | { type: "addBookmark"; book: string; mark: PageMark }
+  | { type: "deleteBookmark"; book: string; id: string }
   | { type: "like"; book: string; on: boolean }
   | { type: "review"; book: string; review: Review | null }
   | { type: "author"; author: string; on: boolean };
@@ -56,6 +59,10 @@ function changeBook(marks: Marks, action: Action): Partial<Marks> {
       return { notes: [...marks.notes, action.note] };
     case "deleteNote":
       return { notes: marks.notes.filter((n) => n.id !== action.id) };
+    case "addBookmark":
+      return { bookmarks: [...marks.bookmarks, action.mark] };
+    case "deleteBookmark":
+      return { bookmarks: marks.bookmarks.filter((m) => m.id !== action.id) };
     case "like":
       return { liked: action.on };
     case "review":
@@ -154,6 +161,14 @@ async function send(action: Action): Promise<boolean> {
     }
     case "deleteNote":
       return ok(supabase.from("notes").delete().eq("id", action.id));
+    case "addBookmark":
+      return ok(
+        supabase
+          .from("bookmarks")
+          .insert({ ...action.mark, book: action.book }),
+      );
+    case "deleteBookmark":
+      return ok(supabase.from("bookmarks").delete().eq("id", action.id));
     case "like": {
       const row = { user_id: me, book: action.book };
       return ok(
@@ -193,6 +208,7 @@ type Row = {
   book: string;
   paragraph: number;
   sentence: number;
+  letter: number;
   text: string;
   rating: number;
   seconds: number;
@@ -226,12 +242,25 @@ async function load(book?: string): Promise<Shelf | "missing" | "failed"> {
     book ? shared("comments") : none,
     book ? shared("voice_notes") : none,
     book ? from("notes").order("created_at") : none,
+    book ? from("bookmarks") : none,
   ]);
-  const error = results.find((result) => result.error)?.error;
+  // Bookmarks came later. Without their table, everything else still works.
+  const error = results.find(
+    (result, index) =>
+      result.error && !(index === 7 && missingTable(result.error)),
+  )?.error;
   if (error) return missingTable(error) ? "missing" : "failed";
 
-  const [likes, reviews, authors, highlights, comments, voices, notes] =
-    results.map((result) => result.data as unknown as Row[]);
+  const [
+    likes,
+    reviews,
+    authors,
+    highlights,
+    comments,
+    voices,
+    notes,
+    bookmarks,
+  ] = results.map((result) => (result.data ?? []) as unknown as Row[]);
   const books: Record<string, Marks> = {};
   const of = (row: Row) => (books[row.book] ??= structuredClone(noMarks));
   const by = (row: Row) =>
@@ -261,6 +290,10 @@ async function load(book?: string): Promise<Shelf | "missing" | "failed"> {
   for (const row of notes) {
     const { id, paragraph, text } = row;
     of(row).notes.push({ id, paragraph, text });
+  }
+  for (const row of bookmarks) {
+    const { id, paragraph, letter } = row;
+    of(row).bookmarks.push({ id, paragraph, letter });
   }
   return { books, authors: authors.map((row) => row.author) };
 }
