@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { endSession } from "@/app/login/actions";
 import { YourBooks } from "@/components/author/YourBooks";
 import { Achievements, Scores } from "@/components/battle/Record";
@@ -18,12 +19,19 @@ import { ThemePicker } from "@/components/profile/ThemePicker";
 import { Button, buttonStyle } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageTransition } from "@/components/ui/PageTransition";
-import { countRequests } from "@/lib/books/sharing";
+import { countRequests, getReceived } from "@/lib/books/sharing";
+import {
+  getFriendScores,
+  getMyAwards,
+  getMyBattles,
+  getMyHistory,
+} from "@/lib/battle/rooms";
+import { getCard } from "@/lib/card-store";
 import { today } from "@/lib/habit";
 import { getReadingDays } from "@/lib/habit-store";
 import { getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 import { paletteCookie, paletteOf } from "@/lib/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,17 +39,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProfilePage() {
-  const user = await requireUser();
-  const messages = await getMessages();
+  const me = await requireMe();
+  const [user, messages, books, days, progress, requests] = await Promise.all([
+    requireUser(),
+    getMessages(),
+    getShelfBooks(),
+    getReadingDays(me),
+    getProgress(me),
+    countRequests(me),
+    // The parts below ask for these too, and get the same answer.
+    getCard(me),
+    getReceived(me),
+    ...(me.id ? [getMyBattles(), getMyAwards(), getMyHistory(), getFriendScores()] : []),
+  ]);
   const { auth, profile } = messages;
-  const books = await getShelfBooks();
   const onDevice = user.id === null;
   const palette = paletteOf((await cookies()).get(paletteCookie)?.value);
-  const [days, progress, requests] = await Promise.all([
-    getReadingDays(user),
-    getProgress(user),
-    countRequests(user),
-  ]);
 
   return (
     <PageTransition>
@@ -53,8 +66,22 @@ export default async function ProfilePage() {
               <CardSection user={user} progress={progress} />
               <form
                 action={endSession}
-                className="border-t border-line pt-8 md:pl-[364px]"
+                className="flex flex-wrap items-center gap-3 border-t border-line pt-8 md:pl-[364px]"
               >
+                {user.guest && (
+                  <p className="w-full text-pretty text-muted">
+                    {messages.account.keepText}
+                  </p>
+                )}
+                {user.id && (
+                  <Link
+                    href="/profile/account"
+                    prefetch
+                    className={buttonStyle("quiet")}
+                  >
+                    {user.guest ? messages.account.keep : messages.account.title}
+                  </Link>
+                )}
                 {user.guest ? (
                   <ConfirmButton
                     label={auth.logOut}

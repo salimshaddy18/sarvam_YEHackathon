@@ -7,7 +7,7 @@ import { askModel, languageNames } from "@/lib/books/model";
 import { getBookText } from "@/lib/books/text";
 import { getLanguage } from "@/lib/i18n/server";
 import type { Language } from "@/lib/i18n/languages";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 
 /** How much of the end of the book the writer is shown. */
@@ -37,7 +37,7 @@ export async function writeEnding(
     })
     .filter(Boolean)
     .join("\n");
-  if (!(await getUser()) || !key || !wish) return "writeFailed";
+  if (!(await getMe()) || !key || !wish) return "writeFailed";
 
   const about = (await getAllBooks()).find((book) => book.slug === slug);
   const book = about && (await getBookText(slug));
@@ -62,7 +62,7 @@ export async function saveEnding(
   wish: string,
   story: string,
 ): Promise<"saved" | "needAccount" | "saveFailed"> {
-  const user = await getUser();
+  const user = await getMe();
   const supabase = user?.id ? await getSupabase() : null;
   if (!supabase) return "needAccount";
   const { error } = await supabase.from("my_endings").insert({

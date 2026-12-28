@@ -23,9 +23,10 @@ export type AuthError = keyof Messages["authErrors"];
  * `npm run dev`. The repo is public, so these details must never open anything
  * on a live site.
  */
+export const testName = "test";
 const testUser: User = {
   id: null,
-  username: "test",
+  username: testName,
   role: "reader",
   guest: false,
   since: null,
@@ -48,7 +49,7 @@ const errors: Record<string, AuthError> = {
   anonymous_provider_disabled: "notOpen",
   signup_disabled: "notOpen",
 };
-const explain = (error: { code?: string }): AuthError =>
+export const explain = (error: { code?: string }): AuthError =>
   errors[error.code ?? ""] ?? "failed";
 
 /** Logs in. Returns null when it worked. */
@@ -117,17 +118,46 @@ export async function logOut() {
 export const canPublish = (user: User): user is User & { id: string } =>
   user.id !== null && !user.guest;
 
-/** The person who is logged in, or null. Asked once per request. */
-export const getUser = cache(async (): Promise<User | null> => {
-  if (testUserAllowed && (await cookies()).has(testCookie)) return testUser;
-
+/** What the login itself says. It needs no question to the database. */
+const getClaims = cache(async () => {
   const supabase = await getSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase.auth.getClaims();
   // Nobody answered. That is not the same as being logged out.
   if (error && isAuthRetryableFetchError(error)) throw error;
-  const claims = data?.claims;
-  if (!claims) return null;
+  return data?.claims ?? null;
+});
+
+const isTester = async () =>
+  testUserAllowed && (await cookies()).has(testCookie);
+
+/**
+ * Who is asking, known at once. Enough for loading what is theirs, so a page
+ * can ask for that and for `requireUser` at the same time.
+ */
+export type Me = Pick<User, "id">;
+
+/** The email they log in with. Only for their own screens. */
+export const getEmail = async () => (await getClaims())?.email ?? "";
+
+/** Null when nobody is logged in. */
+export const getMe = cache(async (): Promise<Me | null> => {
+  if (await isTester()) return testUser;
+  const claims = await getClaims();
+  return claims && { id: claims.sub };
+});
+
+/** Sends everyone who is not logged in to the landing page. */
+export async function requireMe(): Promise<Me> {
+  return (await getMe()) ?? redirect("/");
+}
+
+/** The person who is logged in, or null. */
+export const getUser = cache(async (): Promise<User | null> => {
+  if (await isTester()) return testUser;
+  const claims = await getClaims();
+  const supabase = claims && (await getSupabase());
+  if (!supabase) return null;
   const { data: profile, error: unread } = await supabase
     .from("profiles")
     .select("username, role, created_at")

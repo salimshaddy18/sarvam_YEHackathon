@@ -39,15 +39,13 @@ export function ReviewList({
                 <Link href={`/book/${review.book}`}>
                   {titles?.[review.book]}
                 </Link>
-              ) : review.sample ? (
+              ) : (
                 <Link
                   href={`/reader/${review.by.id}`}
                   className="underline decoration-line underline-offset-4 hover:decoration-accent"
                 >
                   {review.by.name}
                 </Link>
-              ) : (
-                review.by.name
               )}
             </p>
             <Rating value={review.rating} outOf={t.outOf} language={language} />

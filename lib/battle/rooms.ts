@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Language } from "../i18n/languages";
 import { getSupabase } from "../supabase/server";
 import type { Claim, PartyVerdict, StoryClaim, StoryVerdict } from "./judge";
@@ -371,31 +372,31 @@ export async function sendReaction(code: string, kind: ReactionKind) {
 }
 
 /** Best scores and history. Null for guests, or if we could not ask. */
-export async function getMyBattles(): Promise<Battles | null> {
+export const getMyBattles = cache(async (): Promise<Battles | null> => {
   const supabase = await getSupabase();
   const result = await supabase?.rpc("my_battles");
   if (result?.error) console.error("my_battles failed:", result.error.message);
   return (result?.data as Battles | null | undefined) ?? null;
-}
+});
 
 /** Your last games, newest first, or none if we could not ask. */
-export async function getMyHistory(): Promise<PastGame[]> {
+export const getMyHistory = cache(async (): Promise<PastGame[]> => {
   const supabase = await getSupabase();
   const result = await supabase?.rpc("my_history");
   if (result?.error) console.error("my_history failed:", result.error.message);
   return ((result?.data as PastGame[] | null | undefined) ?? []).filter(({ game }) => isGame(game));
-}
+});
 
 /** This week's best scores among friends. Null if we could not ask. */
-export async function getFriendScores(): Promise<FriendScores | null> {
+export const getFriendScores = cache(async (): Promise<FriendScores | null> => {
   const supabase = await getSupabase();
   const result = await supabase?.rpc("friend_scores");
   if (result?.error) console.error("friend_scores failed:", result.error.message);
   return (result?.data as FriendScores | null | undefined) ?? null;
-}
+});
 
 /** Achievements, or none if we could not ask. */
-export async function getMyAwards(): Promise<Award[]> {
+export const getMyAwards = cache(async (): Promise<Award[]> => {
   const supabase = await getSupabase();
   if (!supabase) return [];
   // The legendary ones have a database file of their own, which may not have run.
@@ -405,4 +406,4 @@ export async function getMyAwards(): Promise<Award[]> {
     // One that this version does not have yet is left out.
     return ((data as Award[] | null) ?? []).filter(({ emote }) => isEmote(emote));
   });
-}
+});

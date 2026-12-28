@@ -9,7 +9,7 @@ import { today } from "@/lib/habit";
 import { getReadingDays } from "@/lib/habit-store";
 import { getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getMessages()).dock.library} · BookedIn` };
@@ -19,19 +19,20 @@ export default async function LibraryPage({
   searchParams,
 }: PageProps<"/library">) {
   const { q, genre } = await searchParams;
-  const user = await requireUser();
-  const [card, name, progress, days] = await Promise.all([
-    getCard(user),
-    getName(user),
-    getProgress(user),
-    getReadingDays(user),
+  const me = await requireMe();
+  const [books, card, name, progress, days] = await Promise.all([
+    getAllBooks(),
+    getCard(me),
+    requireUser().then(getName),
+    getProgress(me),
+    getReadingDays(me),
   ]);
 
   return (
     <PageTransition>
       <main className="px-6">
         <LibraryBrowser
-          books={await getAllBooks()}
+          books={books}
           progress={progress}
           name={name}
           genres={favouritesFirst(card.genres)}

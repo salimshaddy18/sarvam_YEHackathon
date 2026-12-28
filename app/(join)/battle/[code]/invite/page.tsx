@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { InviteForm } from "@/components/battle/InviteForm";
-import { LanguagePicker } from "@/components/ui/LanguagePicker";
+import { Frame } from "@/components/landing/Frame";
 import { toCode } from "@/lib/battle/shared";
 import { getMessages } from "@/lib/i18n/server";
 import { getUser } from "@/lib/session";
@@ -23,18 +23,14 @@ export default async function InvitePage({
   if (await getUser()) redirect(`/battle/${code}`);
   const { battle: t } = await getMessages();
   return (
-    <main className="mx-auto max-w-[448px] px-6 py-4">
-      <div className="flex items-center justify-between">
-        <p className="font-serif text-section font-medium text-accent">
-          BookedIn
-        </p>
-        <LanguagePicker />
-      </div>
+    <Frame>
       <h1 className="mt-12 text-center font-serif text-title font-medium text-balance">
         {t.invited}
       </h1>
-      <p className="mt-4 text-center text-balance text-muted">{t.games.scribble.about}</p>
+      <p className="mt-4 text-center text-balance text-muted">
+        {t.games.scribble.about}
+      </p>
       <InviteForm code={code} />
-    </main>
+    </Frame>
   );
 }

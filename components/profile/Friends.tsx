@@ -1,34 +1,26 @@
 "use client";
 
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ReaderBook } from "@/components/card/ReaderBook";
 import { newsEvent } from "@/components/battle/useNews";
-import { db, missingTable, myId } from "@/components/reading/db";
+import { db, myId } from "@/components/reading/db";
 import { useStored } from "@/components/reading/storage";
 import { Button, buttonStyle } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Sheet } from "@/components/ui/Sheet";
-import { titleOf, toCard, type Card } from "@/lib/card";
+import { titleOf, toCard } from "@/lib/card";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
+import { FriendLink } from "./FriendLink";
+import { loadFriends, type Friend } from "./loadFriends";
 import { Section } from "./Section";
 
-type Friend = {
-  id: string;
-  name: string;
-  username: string;
-  /** The cover they designed. Missing for the samples. */
-  card?: Card;
-  state: "friend" | "asked" | "asking";
-};
 type Social = { friends: Friend[] };
 
-const person =
-  "username, display_name, genres, motto, emblem, frame, ink, card_made_at";
-
-/** Made-up people, for the test account and until the tables exist. */
+/** Made-up people, for the test account. */
 const samples = {
   friends: [
     { id: "s1", name: "Meera", username: "meera", state: "friend" },
@@ -36,50 +28,10 @@ const samples = {
   ] as Friend[],
 };
 
-async function load(): Promise<Social | "missing" | null> {
-  const supabase = db();
-  const me = await myId();
-  if (!supabase || !me) return null;
-  const { data, error } = await supabase
-    .from("friendships")
-    .select(
-      `requester, addressee, status, from:profiles!friendships_requester_fkey(${person}), to:profiles!friendships_addressee_fkey(${person})`,
-    )
-    .order("created_at");
-  if (error) return missingTable(error) ? "missing" : null;
-
-  type Link = {
-    requester: string;
-    addressee: string;
-    status: string;
-    from: Person;
-    to: Person;
-  };
-  type Person = {
-    username: string;
-    display_name: string;
-    ink: string;
-    card_made_at: string | null;
-  };
-  return {
-    friends: (data as unknown as Link[]).map((link) => {
-      const mine = link.requester === me;
-      const them = mine ? link.to : link.from;
-      return {
-        id: mine ? link.addressee : link.requester,
-        name: them.display_name,
-        username: them.username,
-        // The database starts everyone on green. Nobody has chosen that yet.
-        card: toCard({
-          ...them,
-          ink: them.card_made_at ? them.ink : undefined,
-        }),
-        state:
-          link.status === "accepted" ? "friend" : mine ? "asked" : "asking",
-      };
-    }),
-  };
-}
+const load = async (): Promise<Social | null> => {
+  const friends = await loadFriends();
+  return friends && { friends };
+};
 
 /** Friend requests, and your friends as their own books. */
 export function Friends({
@@ -101,15 +53,13 @@ export function Friends({
   const [working, setWorking] = useState(false);
   const [stored, store] = useStored(`bookedin:social:${username}`, samples);
   const [remote, setRemote] = useState<Social | null>(null);
-  const [missing, setMissing] = useState(false);
   const [name, setName] = useState("");
   const [status, setStatus] = useState({ message: "", failed: false });
-  const local = onDevice || missing || !db();
+  const local = onDevice || !db();
   const social = local ? stored : remote;
 
   const refresh = useCallback(async () => {
     const result = await load();
-    if (result === "missing") return setMissing(true);
     if (!result) return setStatus({ message: t.friendsFailed, failed: true });
     setRemote(result);
   }, [t]);
@@ -117,8 +67,7 @@ export function Friends({
   useEffect(() => {
     if (!onDevice)
       load().then((result) => {
-        if (result === "missing") setMissing(true);
-        else if (result) setRemote(result);
+        if (result) setRemote(result);
         else setStatus({ message: t.friendsFailed, failed: true });
       });
   }, [onDevice, t]);
@@ -128,7 +77,7 @@ export function Friends({
     if (onDevice || !remote) return;
     const look = async () => {
       const now = await load();
-      if (!now || now === "missing" || JSON.stringify(now) === JSON.stringify(remote)) return;
+      if (!now || JSON.stringify(now) === JSON.stringify(remote)) return;
       setRemote(now);
       router.refresh();
     };
@@ -312,6 +261,7 @@ export function Friends({
         >
           {status.message}
         </p>
+        {!local && <FriendLink />}
         {friends.length === 0 ? (
           <div className="mt-6">
             <EmptyState kind="lamp" text={t.noFriends} />
@@ -403,6 +353,14 @@ export function Friends({
                   ))}
                 </ul>
               </>
+            )}
+            {!local && (
+              <Link
+                href={`/reader/${picked.id}`}
+                className={`mt-6 w-full ${buttonStyle("quiet")}`}
+              >
+                {t.seeProfile}
+              </Link>
             )}
             {/* Closed again the next time a card opens. */}
             <details

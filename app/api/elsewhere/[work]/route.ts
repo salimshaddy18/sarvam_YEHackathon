@@ -1,14 +1,14 @@
 import { fail } from "@/app/read/sarvam";
 import { isWork } from "@/lib/books/elsewhere";
 import { aboutElsewhere } from "@/lib/books/elsewhere-store";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 
 /** What a book that we do not have is about. */
 export async function GET(
   _: Request,
   { params }: RouteContext<"/api/elsewhere/[work]">,
 ) {
-  if (!(await getUser())) return fail("forbidden", 401);
+  if (!(await getMe())) return fail("forbidden", 401);
   const { work } = await params;
   if (!isWork(work)) return fail("bad-book", 400);
   const about = await aboutElsewhere(work);

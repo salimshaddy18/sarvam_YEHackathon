@@ -1,8 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { sentences } from "@/components/reading/speech";
 import { getMessages } from "@/lib/i18n/server";
 import type { Language } from "@/lib/i18n/languages";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 import { getSampleReviews } from "./samples";
 import { getBookText, type BookText } from "./text";
@@ -39,7 +40,7 @@ export type LineNote = {
 
 /** Null for the local test account too: the database does not know it. */
 async function getDatabase() {
-  return (await getUser())?.id ? getSupabase() : null;
+  return (await getMe())?.id ? getSupabase() : null;
 }
 
 type Person = { username: string; display_name: string } | null;
@@ -67,6 +68,17 @@ async function namer() {
     auth.guestName;
 }
 
+/** Every review of these books, with commas between their slugs. */
+export const readReviews = cache(async (slugs: string) => {
+  const supabase = await getDatabase();
+  const result = await supabase
+    ?.from("reviews")
+    .select(`user_id, book, rating, text, updated_at, ${person}`)
+    .in("book", slugs.split(","))
+    .order("updated_at", { ascending: false });
+  return result?.data ?? null;
+});
+
 /**
  * What readers said about these books, the newest first. Null when it did not
  * load. Authors do not count as readers of their own books. Each comes with its
@@ -80,15 +92,8 @@ export async function getReviews(
   const supabase = await getDatabase();
   if (!supabase) return samples;
   const nameOf = await namer();
-  const { data, error } = await supabase
-    .from("reviews")
-    .select(`user_id, book, rating, text, updated_at, ${person}`)
-    .in(
-      "book",
-      books.map((book) => book.slug),
-    )
-    .order("updated_at", { ascending: false });
-  if (error) return null;
+  const data = await readReviews(books.map(({ slug }) => slug).join());
+  if (!data) return null;
   const writers = new Map(books.map((book) => [book.slug, book.authorSlug]));
   const real = data
     .filter((row) => writers.get(row.book) !== row.user_id)
@@ -101,6 +106,30 @@ export async function getReviews(
     }));
   // Real people come first.
   return withTranslations([...real, ...samples], language);
+}
+
+/** What one reader said about books, the newest first. */
+export async function getReviewsBy(
+  id: string,
+  language: Language,
+): Promise<Review[]> {
+  const supabase = await getDatabase();
+  const nameOf = await namer();
+  const { data } = (await supabase
+    ?.from("reviews")
+    .select(`book, rating, text, updated_at, ${person}`)
+    .eq("user_id", id)
+    .order("updated_at", { ascending: false })) ?? { data: null };
+  return withTranslations(
+    (data ?? []).map((row) => ({
+      book: row.book,
+      by: { id, name: nameOf(row.profiles) },
+      rating: row.rating,
+      text: row.text,
+      at: row.updated_at,
+    })),
+    language,
+  );
 }
 
 /** The newest comments and voice notes, each with the line it is about. */

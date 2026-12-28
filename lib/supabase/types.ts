@@ -21,6 +21,12 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "17.2" };
   public: {
     Tables: {
+      profile_settings: {
+        Row: { user_id: string; visibility: string };
+        Insert: { user_id?: string; visibility: string };
+        Update: { visibility?: string };
+        Relationships: [];
+      };
       relays: {
         Row: {
           id: string;
@@ -305,6 +311,18 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      change_username: { Args: { p_name: string }; Returns: undefined };
+      delete_account: { Args: never; Returns: undefined };
+      /** The columns of a card, with the reading habit. */
+      my_card: { Args: never; Returns: unknown };
+      /** Friend rows for components/profile/friends.ts. */
+      my_friends: { Args: never; Returns: unknown };
+      /** ReaderRow from lib/readers.ts, or null. */
+      reader_profile: { Args: { p_reader: string }; Returns: unknown };
+      my_friend_link: { Args: never; Returns: string | null };
+      /** ReaderRow from lib/readers.ts, or null. */
+      friend_link_from: { Args: { p_code: string }; Returns: unknown };
+      use_friend_link: { Args: { p_code: string }; Returns: boolean };
       start_relay: {
         Args: { p_book: string; p_chapters: number; p_friend?: string };
         Returns: string | null;

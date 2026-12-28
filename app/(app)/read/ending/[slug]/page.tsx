@@ -9,7 +9,7 @@ import { getAllBooks } from "@/lib/books/library";
 import { formatDate } from "@/lib/i18n/format";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 import { removeEnding } from "./actions";
 
@@ -20,22 +20,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function EndingPage({
   params,
 }: PageProps<"/read/ending/[slug]">) {
-  const user = await requireUser();
+  const me = await requireMe();
   const { slug } = await params;
-  const book = (await getAllBooks()).find((book) => book.slug === slug);
-  if (!book) notFound();
-
-  const [messages, language, supabase] = await Promise.all([
+  const supabase = me.id ? await getSupabase() : null;
+  const [books, messages, language, saved] = await Promise.all([
+    getAllBooks(),
     getMessages(),
     getLanguage(),
-    user.id ? getSupabase() : null,
+    supabase
+      ?.from("my_endings")
+      .select("id, language, story, created_at")
+      .eq("book", slug)
+      .order("created_at", { ascending: false }),
+    requireUser(),
   ]);
+  const book = books.find((book) => book.slug === slug);
+  if (!book) notFound();
   const t = messages.ending;
-  const saved = await supabase
-    ?.from("my_endings")
-    .select("id, language, story, created_at")
-    .eq("book", slug)
-    .order("created_at", { ascending: false });
 
   return (
     <PageTransition>

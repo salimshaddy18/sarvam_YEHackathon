@@ -1,10 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { endSession } from "@/app/login/actions";
 import { PublishForm } from "@/components/author/PublishForm";
 import { buttonStyle } from "@/components/ui/Button";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getName } from "@/lib/card-store";
 import { getMessages } from "@/lib/i18n/server";
@@ -16,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PublishPage() {
   const user = await requireUser();
-  const { auth, author: t } = await getMessages();
+  const { account, author: t } = await getMessages();
   const allowed = canPublish(user);
   return (
     <PageTransition>
@@ -39,13 +37,12 @@ export default async function PublishPage() {
         ) : (
           <div className="mt-4 max-w-[560px]">
             <p className="font-serif text-book text-pretty">{t.needAccount}</p>
-            <ConfirmButton
-              label={auth.logOut}
-              text={auth.guestLeave}
-              keep={auth.guestStay}
-              onYes={endSession}
+            <Link
+              href="/profile/account"
               className={`mt-6 ${buttonStyle("primary")}`}
-            />
+            >
+              {account.keep}
+            </Link>
           </div>
         )}
       </main>

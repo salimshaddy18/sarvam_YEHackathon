@@ -1,9 +1,9 @@
 import { getRelays } from "@/components/reading/relay/relays";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 
 /** The relays in which a friend waits for this reader, the newest first. */
 export async function GET() {
-  const user = await getUser();
+  const user = await getMe();
   if (!user) return new Response(null, { status: 401 });
   const relays = (await getRelays(user)) ?? [];
   // Practising alone is always your own turn, so nobody is waiting.

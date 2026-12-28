@@ -5,12 +5,12 @@ import { StreakMoment } from "@/components/habit/StreakMoment";
 import { Dock } from "@/components/ui/Dock";
 import { LampSwitch } from "@/components/ui/LampSwitch";
 import { LanguagePicker } from "@/components/ui/LanguagePicker";
-import { requireUser } from "@/lib/session";
+import { requireMe } from "@/lib/session";
 import { themeCookie } from "@/lib/theme";
 
 /** Every screen behind login: a small header, the page, and the dock. */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const user = await requireUser();
+  const user = await requireMe();
   const theme = (await cookies()).get(themeCookie)?.value;
   return (
     <>

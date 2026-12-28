@@ -3,7 +3,7 @@ import { callSarvam } from "@/app/read/sarvam";
 import { chunks, sarvamLanguages } from "@/components/reading/speech";
 import { moodOf, moods } from "@/components/reading/voices";
 import type { Language } from "@/lib/i18n/languages";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 import { getAllBooks } from "./library";
 import { askModel, languageNames } from "./model";
@@ -13,7 +13,7 @@ import { getBookText, getChapter } from "./text";
 type Which = { slug: string; chapter: number; language: Language };
 
 /** Null for the local test account: the database does not know it. */
-const getDatabase = async () => ((await getUser())?.id ? getSupabase() : null);
+const getDatabase = async () => ((await getMe())?.id ? getSupabase() : null);
 
 export async function getSummary({ slug, chapter, language }: Which) {
   const supabase = await getDatabase();

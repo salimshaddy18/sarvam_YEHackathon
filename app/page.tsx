@@ -9,7 +9,12 @@ import { getUser } from "@/lib/session";
 import { knownCookie } from "@/lib/return-to";
 
 /** A cloth cover with an open book on it, next to the form. */
-export default async function LandingPage() {
+export default async function LandingPage({ searchParams }: PageProps<"/">) {
+  // Links in our emails come here when Supabase knows no other address.
+  const { code, error_code: broken } = await searchParams;
+  if (typeof code === "string")
+    redirect(`/auth/open?code=${encodeURIComponent(code)}`);
+  if (broken) redirect("/forgot?old=1");
   if (await getUser()) redirect("/library");
   const { landing } = await getMessages();
   const known = (await cookies()).has(knownCookie);

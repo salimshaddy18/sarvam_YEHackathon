@@ -1,10 +1,10 @@
 import { getBookText } from "@/lib/books/text";
 import { addReadingTime } from "@/lib/habit-store";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 
 /** Counts reading time. It still arrives when the tab is being closed. */
 export async function POST(request: Request) {
-  const user = await getUser();
+  const user = await getMe();
   if (!user) return new Response(null, { status: 401 });
   const { slug, seconds } = await request.json().catch(() => ({}));
   const saved =

@@ -2,7 +2,8 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { knownCookie, returnCookie, toReturn } from "@/lib/return-to";
+import { checkAccount, rememberBrowser } from "@/lib/account";
+import { returnCookie, toReturn } from "@/lib/return-to";
 import {
   enterAsGuest,
   logIn,
@@ -66,14 +67,8 @@ export async function authenticate(
     if (!password) errors.password = "passwordMissing";
   }
   if (intent === "signup") {
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(values.username))
-      errors.username = "usernameShape";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
-      errors.email = "emailShape";
-    // Longer passwords than 72 bytes are not supported.
-    if (new TextEncoder().encode(password).length > 72)
-      errors.password = "passwordLong";
-    if (password.length < 8) errors.password = "passwordShort";
+    const { username, email } = values;
+    Object.assign(errors, checkAccount({ username, email, password }));
   }
   if (Object.keys(errors).length > 0) return { intent, errors, values };
 
@@ -94,11 +89,7 @@ export async function authenticate(
     const wanted = toReturn(store.get(returnCookie)?.value);
     store.delete(returnCookie);
     if (intent !== "guest")
-      store.set(knownCookie, "1", {
-        httpOnly: true,
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 365,
-      });
+      await rememberBrowser();
     // New readers make their card first, and then go on.
     if (intent !== "signup") redirect(wanted ?? "/library");
     redirect(wanted ? `/welcome?next=${encodeURIComponent(wanted)}` : "/welcome");

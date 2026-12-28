@@ -5,7 +5,7 @@ import { getBooks } from "@/lib/books";
 import { readCard } from "@/lib/card-store";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { toReturn } from "@/lib/return-to";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 import { getReadingDays } from "@/lib/habit-store";
 import { earnedRewards } from "@/lib/streak";
 
@@ -18,11 +18,14 @@ export default async function WelcomePage({
   searchParams,
 }: PageProps<"/welcome">) {
   const { next } = await searchParams;
-  const user = await requireUser();
-  const card = await readCard(user);
+  const me = await requireMe();
+  const [user, card, messages, days] = await Promise.all([
+    requireUser(),
+    readCard(me),
+    getMessages(),
+    getReadingDays(me),
+  ]);
   if (!card) throw new Error("The card could not be read.");
-  const messages = await getMessages();
-  const days = await getReadingDays(user);
   const books = getBooks(await getLanguage(), messages);
   return (
     <PageTransition>

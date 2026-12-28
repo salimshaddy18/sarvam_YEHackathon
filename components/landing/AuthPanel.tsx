@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { authenticate, type AuthState } from "@/app/login/actions";
 import { Button } from "@/components/ui/Button";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 import { useI18n } from "@/lib/i18n/client";
 import { steady } from "@/lib/steady";
@@ -33,7 +35,6 @@ export function AuthPanel({ known }: { known: boolean }) {
     { id: "login", label: t.logIn },
   ];
   const [mode, setMode] = useState<Mode>(known ? "login" : "signup");
-  const [showPassword, setShowPassword] = useState(false);
   const [state, action, pending] = useActionState<AuthState, FormData>(
     authenticateSteadily,
     {},
@@ -120,26 +121,23 @@ export function AuthPanel({ known }: { known: boolean }) {
                 error={errorText("identifier")}
               />
             )}
-            <TextField
+            <PasswordField
               name="password"
-              type={showPassword ? "text" : "password"}
               label={t.password}
               autoComplete={
                 mode === "signup" ? "new-password" : "current-password"
               }
               hint={mode === "signup" ? t.passwordHint : undefined}
               error={errorText("password")}
-              action={
-                <button
-                  type="button"
-                  aria-label={showPassword ? t.hidePassword : t.showPassword}
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="h-12 min-w-16 cursor-pointer px-2 text-sm font-medium text-accent"
-                >
-                  {showPassword ? t.hide : t.show}
-                </button>
-              }
             />
+            {mode === "login" && (
+              <Link
+                href="/forgot"
+                className="-mt-3 inline-flex min-h-11 w-fit items-center text-sm font-medium text-accent"
+              >
+                {messages.account.forgot}
+              </Link>
+            )}
             {mode === "signup" && (
               <fieldset>
                 <legend className="text-sm font-medium">{t.iAmA}</legend>

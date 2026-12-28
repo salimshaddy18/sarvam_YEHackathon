@@ -1,7 +1,7 @@
 import "server-only";
 import type { Language } from "@/lib/i18n/languages";
 import { askAI } from "@/lib/sarvam";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 import type { Book } from ".";
 import { manners } from "./manners";
@@ -129,7 +129,7 @@ function namesIn(text: string) {
 async function getSaved(slug: string, language: Language) {
   const id = `${slug} ${language}`;
   if (known.has(id)) return known.get(id);
-  const supabase = (await getUser())?.id ? await getSupabase() : null;
+  const supabase = (await getMe())?.id ? await getSupabase() : null;
   const { data } = (await supabase
     ?.from("book_characters")
     .select("people")
@@ -144,7 +144,7 @@ async function getSaved(slug: string, language: Language) {
 async function save<T>(slug: string, language: Language, people: T) {
   const saveKey = process.env.TRANSLATION_SAVE_KEY;
   const supabase =
-    saveKey && (await getUser())?.id ? await getSupabase() : null;
+    saveKey && (await getMe())?.id ? await getSupabase() : null;
   let kept = people;
   if (saveKey && supabase) {
     const { data } = await supabase.rpc("save_book_characters", {

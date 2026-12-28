@@ -1,4 +1,4 @@
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 
 /**
  * What every Sarvam call from the Reading Space shares. The key stays on the
@@ -14,7 +14,7 @@ export async function sarvamKey(request: Request): Promise<string | Response> {
   if (!origin || new URL(origin).host !== request.headers.get("host"))
     return fail("forbidden", 403);
   // And only for someone who is logged in.
-  if (!(await getUser())) return fail("forbidden", 401);
+  if (!(await getMe())) return fail("forbidden", 401);
   return process.env.SARVAM_API_KEY || fail("no-key", 503);
 }
 

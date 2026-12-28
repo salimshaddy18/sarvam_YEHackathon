@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { getAllBooks } from "@/lib/books/library";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 
 async function getMember() {
-  const user = await getUser();
+  const user = await getMe();
   const supabase = user?.id ? await getSupabase() : null;
   return user?.id && supabase ? { id: user.id, supabase } : null;
 }

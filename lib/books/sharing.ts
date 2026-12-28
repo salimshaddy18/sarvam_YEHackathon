@@ -1,7 +1,8 @@
 import "server-only";
+import { cache } from "react";
 import type { SharingFriend } from "@/components/library/BookSharing";
 import { getMessages } from "@/lib/i18n/server";
-import type { User } from "@/lib/session";
+import type { Me } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 
 type Named = { username: string; display_name: string };
@@ -54,7 +55,7 @@ export type SendingFriend = { id: string; name: string; sent: boolean };
 /** Your friends, and which of them you already sent this book to. */
 export async function getSending(
   slug: string,
-  user: User,
+  user: Me,
 ): Promise<SendingFriend[]> {
   if (!user.id) return [];
   const supabase = await getSupabase();
@@ -70,16 +71,18 @@ export async function getSending(
 }
 
 /** The books friends sent you, newest first. */
-export async function getReceived(user: User) {
-  const supabase = user.id ? await getSupabase() : null;
-  if (!supabase || !user.id) return [];
+export const getReceived = (user: Me) => readReceived(user.id);
+
+const readReceived = cache(async (me: string | null) => {
+  const supabase = me ? await getSupabase() : null;
+  if (!supabase || !me) return [];
   const [{ data }, nameOf] = await Promise.all([
     supabase
       .from("book_tips")
       .select(
         "book, sender, from:profiles!book_tips_sender_fkey(username, display_name)",
       )
-      .eq("receiver", user.id)
+      .eq("receiver", me)
       .order("created_at", { ascending: false })
       .limit(50),
     getNaming(),
@@ -89,10 +92,10 @@ export async function getReceived(user: User) {
     sender,
     name: nameOf(from),
   }));
-}
+});
 
 /** How many people are waiting for you to accept them. */
-export async function countRequests(user: User) {
+export async function countRequests(user: Me) {
   const supabase = user.id ? await getSupabase() : null;
   if (!supabase || !user.id) return 0;
   const { count } = await supabase

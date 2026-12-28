@@ -16,7 +16,10 @@ export function Trouble({ retry }: { retry: () => void }) {
         </Button>
       </EmptyState>
       <p className="text-center">
-        <Link href="/library" className="inline-flex min-h-11 items-center font-medium text-accent">
+        <Link
+          href="/library"
+          className="inline-flex min-h-11 items-center font-medium text-accent"
+        >
           {t.home}
         </Link>
       </p>

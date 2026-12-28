@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { callSarvam } from "@/app/read/sarvam";
 import type { Language } from "@/lib/i18n/languages";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 import type { Review } from "./feedback";
 import { askModel, languageNames } from "./model";
@@ -27,7 +27,7 @@ export async function withTranslations(
     ),
   ];
   // The local test account cannot read the database.
-  const supabase = (await getUser())?.id ? await getSupabase() : null;
+  const supabase = (await getMe())?.id ? await getSupabase() : null;
   if (!supabase || sources.length === 0) return reviews;
 
   // A few at a time, because they are sent in the address of the request.
@@ -93,7 +93,7 @@ export async function translateReview(
   if (!text) return null;
 
   const saveKey = process.env.TRANSLATION_SAVE_KEY;
-  if (save && saveKey && (await getUser())?.id) {
+  if (save && saveKey && (await getMe())?.id) {
     const supabase = await getSupabase();
     const saved = await supabase?.rpc("save_review_translation", {
       p_key: saveKey,

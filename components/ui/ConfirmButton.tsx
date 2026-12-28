@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { Button } from "./Button";
 import { Sheet } from "./Sheet";
@@ -13,6 +13,7 @@ export function ConfirmButton({
   text,
   keep,
   onYes,
+  children,
   className = "min-h-11 cursor-pointer text-sm font-medium text-danger",
 }: {
   label: string;
@@ -21,13 +22,18 @@ export function ConfirmButton({
   text: string;
   /** The way back. */
   keep: string;
-  /** False, or an error, means that it did not work. */
+  /**
+   * False, or an error, means that it did not work. A text says what is wrong.
+   */
   onYes: () => unknown;
+  /** Something to fill in first, such as a password. */
+  children?: ReactNode;
   className?: string;
 }) {
   const { messages } = useI18n();
+  const sorry = messages.authErrors.failed;
   const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   const [working, start] = useTransition();
 
   return (
@@ -35,7 +41,7 @@ export function ConfirmButton({
       <button
         type="button"
         onClick={() => {
-          setFailed(false);
+          setFailed("");
           setOpen(true);
         }}
         className={className}
@@ -50,9 +56,10 @@ export function ConfirmButton({
       >
         <div className="text-left">
           <p className="break-words">{text}</p>
+          {children}
           {failed && (
             <p role="alert" className="mt-4 text-danger">
-              {messages.authErrors.failed}
+              {failed}
             </p>
           )}
           <div className="mt-6 grid gap-3">
@@ -64,13 +71,15 @@ export function ConfirmButton({
               disabled={working}
               onClick={() =>
                 start(async () => {
-                  setFailed(false);
+                  setFailed("");
                   try {
-                    if ((await onYes()) === false) setFailed(true);
+                    const answer = await onYes();
+                    if (typeof answer === "string") setFailed(answer);
+                    else if (answer === false) setFailed(sorry);
                     else setOpen(false);
                   } catch (error) {
                     unstable_rethrow(error);
-                    setFailed(true);
+                    setFailed(sorry);
                   }
                 })
               }

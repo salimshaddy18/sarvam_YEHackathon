@@ -9,7 +9,7 @@ import { fill } from "@/lib/i18n/languages";
 import { getBooks } from "@/lib/books";
 import { books } from "@/lib/books/data";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 
 export async function generateMetadata({
   params,
@@ -24,14 +24,18 @@ export default async function RoomPage({
   params,
   searchParams,
 }: PageProps<"/battle/[code]">) {
-  const user = await requireUser();
+  await requireMe();
   const typed = (await params).code;
   const code = toCode(typed);
   if (!code) notFound();
   if (code !== typed) redirect(`/battle/${code}`);
   const messages = await getMessages();
   const t = messages.battle;
-  const [room, awards] = await Promise.all([getRoom(code), getMyAwards()]);
+  const [user, room, awards] = await Promise.all([
+    requireUser(),
+    getRoom(code),
+    getMyAwards(),
+  ]);
   const language = await getLanguage();
   const library = getBooks(language, messages).map(
     ({ slug, cover, title, author, pages }) => {

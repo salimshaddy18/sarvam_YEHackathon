@@ -15,7 +15,7 @@ import { buttonStyle } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { formatMinutes } from "@/lib/books";
-import { getLineNotes, getReviews } from "@/lib/books/feedback";
+import { getLineNotes, getReviews, readReviews } from "@/lib/books/feedback";
 import { getAllBooks } from "@/lib/books/library";
 import { averageOf } from "@/lib/books/shared";
 import { getSending, getSharing } from "@/lib/books/sharing";
@@ -24,7 +24,7 @@ import { languageName, localeOf } from "@/lib/i18n/format";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 
 /** The two sides of the page on wide screens. */
 const left = "lg:float-left lg:clear-left lg:w-[560px]";
@@ -52,25 +52,31 @@ export default async function BookPage({
 }: PageProps<"/book/[slug]">) {
   const { slug } = await params;
   const { q, genre } = await searchParams;
-  const user = await requireUser();
-  const { book, books, language, messages } = await findBook(slug);
+  const me = await requireMe();
+  // Asked for early: the reviews do not have to wait for the book.
+  void readReviews(slug);
+  const [user, { book, books, language, messages }, progress, notes, card] =
+    await Promise.all([
+      requireUser(),
+      findBook(slug),
+      getProgress(me),
+      getLineNotes([slug], 20),
+      getCard(me),
+    ]);
   const t = messages.book;
   const about = messages.author;
   const { classic } = book;
 
-  const [progress, author, reviews, notes, sending] = await Promise.all([
-    getProgress(user),
+  const [author, reviews, sending, friends] = await Promise.all([
     getAuthor(book.authorSlug, language),
     getReviews([book], language),
-    getLineNotes([slug], 20),
     // A private book has its own, stricter sharing.
-    book.addedBy ? null : getSending(slug, user),
+    book.addedBy ? null : getSending(slug, me),
+    book.addedBy && book.addedBy.id === user.id
+      ? getSharing(slug, user.id)
+      : null,
   ]);
   const average = averageOf(reviews ?? []);
-  const friends =
-    book.addedBy && book.addedBy.id === user.id
-      ? await getSharing(slug, user.id)
-      : null;
   const isMine = user.id === book.authorSlug;
 
   const page = Math.min(progress[slug] ?? 0, book.pages);
@@ -162,7 +168,7 @@ export default async function BookPage({
               key={slug}
               book={book}
               owner={await getName(user)}
-              card={await getCard(user)}
+              card={card}
             />
             <div className="mt-4 hidden text-center lg:block">{credits}</div>
           </div>

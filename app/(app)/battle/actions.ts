@@ -28,14 +28,14 @@ import {
   type RoomError,
 } from "@/lib/battle/shared";
 import { returnCookie } from "@/lib/return-to";
-import { enterAsGuest, getUser, requireUser } from "@/lib/session";
+import { enterAsGuest, getUser, requireMe } from "@/lib/session";
 
 /** `code` is what they typed, sent back so the form keeps it. */
 export type RoomForm = { error?: RoomError; code?: string };
 
 /** Opens a room, for friends or for one. They pick the game inside it. */
 export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
-  if (!(await requireUser()).id) return { error: "needAccount" };
+  if (!(await requireMe()).id) return { error: "needAccount" };
   const code = await createRoom("scribble");
   if (!code) return { error: "failed" };
   redirect(`/battle/${code}${form.get("company") === "alone" ? "?alone" : ""}`);
@@ -43,7 +43,7 @@ export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
 
 /** The host picks what the room plays next. */
 export async function chooseGame(_: RoomForm, form: FormData): Promise<RoomForm> {
-  await requireUser();
+  await requireMe();
   const code = toCode(form.get("code"));
   const game = form.get("game");
   const book = form.get("book");
@@ -85,7 +85,7 @@ export async function rememberInvite(_: RoomForm, form: FormData): Promise<RoomF
 }
 
 export async function join(_: RoomForm, form: FormData): Promise<RoomForm> {
-  if (!(await requireUser()).id) return { error: "needAccount" };
+  if (!(await requireMe()).id) return { error: "needAccount" };
   const typed = String(form.get("code") ?? "").slice(0, 20);
   const code = toCode(typed);
   const error = code ? await joinRoom(code) : "codeShape";
@@ -95,7 +95,7 @@ export async function join(_: RoomForm, form: FormData): Promise<RoomForm> {
 }
 
 export async function leave(_: RoomForm, form: FormData): Promise<RoomForm> {
-  await requireUser();
+  await requireMe();
   const code = toCode(form.get("code"));
   if (!code || !(await leaveRoom(code))) return { error: "failed" };
   redirect("/battle");
@@ -103,7 +103,7 @@ export async function leave(_: RoomForm, form: FormData): Promise<RoomForm> {
 
 /** The players see the game start the next time their screen asks. */
 export async function start(_: RoomForm, form: FormData): Promise<RoomForm> {
-  await requireUser();
+  await requireMe();
   const code = toCode(form.get("code"));
   const seconds = roundSeconds.find((n) => n === Number(form.get("seconds")));
   const way = form.get("answer");
@@ -114,7 +114,7 @@ export async function start(_: RoomForm, form: FormData): Promise<RoomForm> {
 
 /** Five mystery books, the same for everyone. */
 export async function startGuessing(_: RoomForm, form: FormData): Promise<RoomForm> {
-  await requireUser();
+  await requireMe();
   const code = toCode(form.get("code"));
   const error = code ? await startGuess(code) : "failed";
   return error ? { error } : {};
@@ -122,7 +122,7 @@ export async function startGuessing(_: RoomForm, form: FormData): Promise<RoomFo
 
 /** Four rounds, with a prompt for everyone. */
 export async function startTopic(_: RoomForm, form: FormData): Promise<RoomForm> {
-  await requireUser();
+  await requireMe();
   const code = toCode(form.get("code"));
   const error = code ? await startParty(code, makeRounds()) : "failed";
   return error ? { error } : {};
@@ -130,7 +130,7 @@ export async function startTopic(_: RoomForm, form: FormData): Promise<RoomForm>
 
 /** A new opening, and a secret word for everyone. */
 export async function startTelling(_: RoomForm, form: FormData): Promise<RoomForm> {
-  await requireUser();
+  await requireMe();
   const code = toCode(form.get("code"));
   const error = code ? await startStory(code, makeStory()) : "failed";
   return error ? { error } : {};
@@ -144,7 +144,7 @@ async function quizFor(code: string) {
 
 /** The reading is over, or the host does not want to wait. */
 export async function startReading(_: RoomForm, form: FormData): Promise<RoomForm> {
-  await requireUser();
+  await requireMe();
   const code = toCode(form.get("code"));
   const quiz = code && (await quizFor(code));
   const error = quiz ? await startQuiz(code, quiz) : "failed";
@@ -153,7 +153,7 @@ export async function startReading(_: RoomForm, form: FormData): Promise<RoomFor
 
 /** Starts the same game again, once everyone who is here has asked for it. */
 export async function rematch(_: RoomForm, form: FormData): Promise<RoomForm> {
-  await requireUser();
+  await requireMe();
   const code = toCode(form.get("code"));
   if (!code) return { error: "failed" };
   let answer = await askRematch(code);

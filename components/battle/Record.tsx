@@ -29,9 +29,18 @@ export async function Achievements({ user }: { user: User }) {
 
 /** Best scores and how you did against friends. Only accounts keep them. */
 export async function Scores({ user, away = false }: { user: User; /** Shown outside Battle, so it links there. */ away?: boolean }) {
-  const { battle: t, auth, profile } = await getMessages();
+  const { battle: t, account, auth, profile } = await getMessages();
   if (!user.id || user.guest)
-    return <p className="mt-2 text-muted">{t.saveBest}</p>;
+    return (
+      <>
+        <p className="mt-2 text-muted">{t.saveBest}</p>
+        {user.id && (
+          <Link href="/profile/account" className={`mt-4 ${buttonStyle("quiet")}`}>
+            {account.keep}
+          </Link>
+        )}
+      </>
+    );
   const record = await getMyBattles();
   if (!record)
     return (

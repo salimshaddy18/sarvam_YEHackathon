@@ -10,7 +10,7 @@ import { getAllBooks } from "@/lib/books/library";
 import { averageOf } from "@/lib/books/shared";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 
 async function findAuthor(slug: string) {
   const language = await getLanguage();
@@ -28,7 +28,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/author/[slug]">): Promise<Metadata> {
   // The layout sends visitors to log in; do not answer "not found" first.
-  await requireUser();
+  await requireMe();
   const { name } = await findAuthor((await params).slug);
   return { title: `${name} · BookedIn` };
 }
@@ -38,8 +38,11 @@ export default async function AuthorPage({
   params,
 }: PageProps<"/author/[slug]">) {
   const { slug } = await params;
-  const user = await requireUser();
-  const { author, books, name, language } = await findAuthor(slug);
+  await requireMe();
+  const [user, { author, books, name, language }] = await Promise.all([
+    requireUser(),
+    findAuthor(slug),
+  ]);
   const t = (await getMessages()).author;
   const reviews = await getReviews(books, language);
   const average = averageOf(reviews ?? []);

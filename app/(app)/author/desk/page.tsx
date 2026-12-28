@@ -18,7 +18,7 @@ import { getAllBooks } from "@/lib/books/library";
 import { averageOf } from "@/lib/books/shared";
 import { localeOf } from "@/lib/i18n/format";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
-import { canPublish, requireUser } from "@/lib/session";
+import { canPublish, requireMe, requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getMessages()).author.deskTitle} · BookedIn` };
@@ -28,23 +28,24 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DeskPage({
   searchParams,
 }: PageProps<"/author/desk">) {
-  const user = await requireUser();
-  // The publishing page explains why they need an account.
-  if (!canPublish(user)) redirect("/author/desk/new");
-  const picked = (await searchParams).book;
-  const [language, messages, all, me] = await Promise.all([
+  const reader = await requireMe();
+  const [user, language, messages, all, me, counts] = await Promise.all([
+    requireUser(),
     getLanguage(),
     getMessages(),
     getAllBooks(),
-    getAbout(user.id),
+    reader.id ? getAbout(reader.id) : null,
+    getMyCounts(),
   ]);
+  // The publishing page explains why they need an account.
+  if (!canPublish(user)) redirect("/author/desk/new");
+  const picked = (await searchParams).book;
   const t = messages.author;
 
   const mine = all.filter((book) => book.authorSlug === user.id);
   const only = mine.find((book) => book.slug === picked);
   const shown = only ? [only] : mine;
-  const [counts, reviews, notes] = await Promise.all([
-    getMyCounts(),
+  const [reviews, notes] = await Promise.all([
     getReviews(mine, language),
     getLineNotes(
       shown.map((book) => book.slug),

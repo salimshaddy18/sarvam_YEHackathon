@@ -112,3 +112,32 @@ export function useStored<T extends object>(key: string, empty: T) {
 
   return [value, save] as const;
 }
+
+/** Changes every key that belongs to this person, on this device. */
+function eachKey(username: string, change: (key: string) => void) {
+  try {
+    Object.keys(window.localStorage)
+      .filter((key) => /^bookedin:/.test(key) && key.endsWith(`:${username}`))
+      .forEach(change);
+  } catch {
+    // Without storage there is nothing to change.
+  }
+}
+
+/**
+ * Keeps drafts and unsaved notes with someone who changes their username.
+ * ponytail: only on this device. Keep them under the account's id if people
+ * start renaming themselves while another device holds unsaved notes.
+ */
+export const renameOnDevice = (was: string, now: string) =>
+  was !== now &&
+  eachKey(was, (key) => {
+    const kept = window.localStorage.getItem(key);
+    if (kept)
+      window.localStorage.setItem(`${key.slice(0, -was.length)}${now}`, kept);
+    window.localStorage.removeItem(key);
+  });
+
+/** Leaves nothing of a deleted account behind. */
+export const forgetDevice = (username: string) =>
+  eachKey(username, (key) => window.localStorage.removeItem(key));

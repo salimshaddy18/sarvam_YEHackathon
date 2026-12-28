@@ -5,26 +5,26 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getAllBooks } from "@/lib/books/library";
 import { fill } from "@/lib/i18n/languages";
 import { getMessages } from "@/lib/i18n/server";
-import type { User } from "@/lib/session";
-import { getSupabase } from "@/lib/supabase/server";
-import { getRelays } from "./relays";
+import type { Me } from "@/lib/session";
+import { getPartners, getRelays } from "./relays";
 import { RelaySteps } from "./RelaySteps";
 import { StartRelay } from "./StartRelay";
-
-type Name = { username: string };
 
 /** The reading relays on the Reading tab: the open ones, and a new one. */
 export async function RelaySection({
   user,
   reading,
 }: {
-  user: User;
+  user: Me;
   /** Books already open, offered first. */
   reading: string[];
 }) {
-  const t = (await getMessages()).relay;
-  const relays = await getRelays(user);
-  const supabase = relays && (await getSupabase());
+  const [{ relay: t }, relays, friends, books] = await Promise.all([
+    getMessages(),
+    getRelays(user),
+    getPartners(user),
+    getAllBooks(),
+  ]);
   const intro = (
     <>
       <h2 className="font-serif text-section font-medium">{t.title}</h2>
@@ -33,7 +33,7 @@ export async function RelaySection({
       </div>
     </>
   );
-  if (!relays || !supabase)
+  if (!relays)
     return (
       <>
         {intro}
@@ -41,27 +41,6 @@ export async function RelaySection({
       </>
     );
 
-  const [links, books] = await Promise.all([
-    supabase
-      .from("friendships")
-      .select(
-        "requester, addressee, from:profiles!friendships_requester_fkey(username), to:profiles!friendships_addressee_fkey(username)",
-      )
-      .eq("status", "accepted"),
-    getAllBooks(),
-  ]);
-  const friends = (
-    (links.data ?? []) as unknown as {
-      requester: string;
-      addressee: string;
-      from: Name;
-      to: Name;
-    }[]
-  ).map((link) =>
-    link.requester === user.id
-      ? { id: link.addressee, name: link.to.username }
-      : { id: link.requester, name: link.from.username },
-  );
   // The book read last comes first, and books not opened yet at the end.
   const first = (slug: string) =>
     reading.includes(slug) ? reading.indexOf(slug) : reading.length;

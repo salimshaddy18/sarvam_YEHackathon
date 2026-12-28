@@ -6,14 +6,14 @@ import { CoverMorph } from "@/components/library/CoverMorph";
 import { buttonStyle } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageTransition } from "@/components/ui/PageTransition";
-import { getRelays } from "@/components/reading/relay/relays";
+import { getPartners, getRelays } from "@/components/reading/relay/relays";
 import { RelaySection } from "@/components/reading/relay/RelaySection";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getAllBooks } from "@/lib/books/library";
 import { fill } from "@/lib/i18n/languages";
 import { getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getMessages()).dock.reading} · BookedIn` };
@@ -27,17 +27,22 @@ const shown = 3;
  * screen they lie side by side, like the two pages of an open book.
  */
 export default async function ReadingPage() {
-  const user = await requireUser();
-  const messages = await getMessages();
-  const books = await getAllBooks();
-  const progress = await getProgress(user);
+  const me = await requireMe();
+  const [messages, books, progress, relays] = await Promise.all([
+    getMessages(),
+    getAllBooks(),
+    getProgress(me),
+    getRelays(me),
+    // RelaySection needs them.
+    getPartners(me),
+    requireUser(),
+  ]);
   const done = books.filter((book) => (progress[book.slug] ?? 0) >= book.pages);
   const open = Object.entries(progress).flatMap(([slug, page]) => {
     const book = books.find((known) => known.slug === slug);
     return book && page < book.pages ? [{ book, page }] : [];
   });
   const t = messages.reading;
-  const relays = await getRelays(user);
   const turns = relays?.some(({ turn }) => turn);
 
   const card = ({ book, page }: (typeof open)[number]) => {
@@ -128,7 +133,7 @@ export default async function ReadingPage() {
           >
             <div className="lg:sticky lg:top-20">
               <RelaySection
-                user={user}
+                user={me}
                 reading={open.map(({ book }) => book.slug)}
               />
             </div>

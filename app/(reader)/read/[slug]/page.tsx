@@ -8,7 +8,7 @@ import { getAllBooks } from "@/lib/books/library";
 import { getBookText, getChapter } from "@/lib/books/text";
 import { getPlaces } from "@/lib/progress";
 import { parseSettings, settingsCookie } from "@/lib/reader-settings";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 
 async function findBook(slug: string) {
   const books = await getAllBooks();
@@ -29,14 +29,15 @@ export default async function ReaderPage({
 }: PageProps<"/read/[slug]">) {
   const { slug } = await params;
   const { relay: asked } = await searchParams;
-  const user = await requireUser();
-  const book = await findBook(slug);
-  const text = (await getBookText(slug)) ?? notFound();
-
-  const [places, relays] = await Promise.all([
-    getPlaces(user),
-    getRelays(user),
+  const me = await requireMe();
+  const [user, book, found, places, relays] = await Promise.all([
+    requireUser(),
+    findBook(slug),
+    getBookText(slug),
+    getPlaces(me),
+    getRelays(me),
   ]);
+  const text = found ?? notFound();
   // The chapter they have to explain in a relay, to do beside the book.
   const explaining = relays?.filter(
     ({ book, turn, chapter }) =>

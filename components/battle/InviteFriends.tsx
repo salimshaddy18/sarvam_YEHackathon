@@ -4,45 +4,24 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ReaderBook } from "@/components/card/ReaderBook";
-import { db, myId } from "@/components/reading/db";
+import { loadFriends } from "@/components/profile/loadFriends";
+import { db } from "@/components/reading/db";
 import { Button, buttonStyle } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { playerName, type Room } from "@/lib/battle/shared";
-import { titleOf, toCard, type Card } from "@/lib/card";
+import { titleOf } from "@/lib/card";
 import { useI18n } from "@/lib/i18n/client";
 import { newsEvent } from "./useNews";
 
-type Friend = { id: string; name: string; username: string; card: Card };
-
-const person = "id, username, display_name, genres, motto, emblem, frame, ink, card_made_at";
-
-async function getFriends(): Promise<Friend[] | null> {
-  const me = await myId();
-  const result = await db()
-    ?.from("friendships")
-    .select(
-      `requester, from:profiles!friendships_requester_fkey(${person}), to:profiles!friendships_addressee_fkey(${person})`,
-    )
-    .eq("status", "accepted")
-    .order("created_at");
-  if (!me || !result?.data) return null;
-  type Person = { id: string; username: string; display_name: string; ink: string; card_made_at: string | null };
-  return (result.data as unknown as { requester: string; from: Person; to: Person }[]).map((link) => {
-    const them = link.requester === me ? link.to : link.from;
-    return {
-      id: them.id,
-      username: them.username,
-      name: them.display_name,
-      // The database starts everyone on green. Nobody has chosen that yet.
-      card: toCard({ ...them, ink: them.card_made_at ? them.ink : undefined }),
-    };
-  });
-}
+const getFriends = async () =>
+  (await loadFriends())?.filter(({ state }) => state === "friend") ?? null;
 
 /** Friends to call into this room. Each one sees it on their screen at once. */
 export function InviteFriends({ room }: { room: Room }) {
   const { battle: t, auth, profile, card } = useI18n().messages;
-  const [friends, setFriends] = useState<Friend[] | "failed" | null>(null);
+  const [friends, setFriends] = useState<
+    Awaited<ReturnType<typeof getFriends>> | "failed"
+  >(null);
   const [sent, setSent] = useState<Record<string, "sending" | "sent" | "failed">>({});
 
   const load = useCallback(() => {

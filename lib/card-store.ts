@@ -4,15 +4,17 @@ import { cache } from "react";
 import { toCard, type Card } from "./card";
 import { getMessages } from "./i18n/server";
 import { oneYear } from "./progress-cookie";
-import type { User } from "./session";
+import type { Me, User } from "./session";
 import { getSupabase } from "./supabase/server";
 
 /** The local test account has no row in the database, so a cookie keeps its card. */
 const testCookie = "bookedin-test-card";
 
 /** Null when the card could not be read, so nobody saves a blank one over it. */
-export const readCard = cache(async (user: User): Promise<Card | null> => {
-  if (!user.id) {
+export const readCard = (me: Me) => read(me.id);
+
+const read = cache(async (id: string | null): Promise<Card | null> => {
+  if (!id) {
     const saved = (await cookies()).get(testCookie)?.value;
     try {
       return toCard(JSON.parse(saved ?? "null"));
@@ -23,20 +25,11 @@ export const readCard = cache(async (user: User): Promise<Card | null> => {
 
   const supabase = await getSupabase();
   if (!supabase) return null;
-  const [{ data: profile }, { data: habits, error }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select(
-        "display_name, genres, opening_book, quirks, beloved_book, motto, emblem, frame, ink, card_made_at",
-      )
-      .eq("id", user.id)
-      .maybeSingle(),
-    supabase.from("reading_habits").select("moment, minutes").maybeSingle(),
-  ]);
-  if (!profile || error) return null;
+  const { data } = await supabase.rpc("my_card");
+  const profile = data as Record<string, unknown> | null;
+  if (!profile) return null;
   return toCard({
     ...profile,
-    ...habits,
     name: profile.display_name,
     openingBook: profile.opening_book,
     belovedBook: profile.beloved_book,
@@ -47,11 +40,11 @@ export const readCard = cache(async (user: User): Promise<Card | null> => {
 });
 
 /** For screens that can do without it: a blank card when it cannot be read. */
-export const getCard = async (user: User) =>
+export const getCard = async (user: Me) =>
   (await readCard(user)) ?? toCard(null);
 
 /** Returns whether everything was saved. */
-export async function setCard(user: User, card: Card) {
+export async function setCard(user: Me, card: Card) {
   if (!user.id) {
     (await cookies()).set(testCookie, JSON.stringify(card), {
       maxAge: oneYear,

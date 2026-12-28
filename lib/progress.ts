@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { getBookText } from "./books/text";
 import {
   oneYear,
@@ -9,15 +10,15 @@ import {
   type Place,
   type Places,
 } from "./progress-cookie";
-import type { User } from "./session";
+import { testName, type Me } from "./session";
 import { getSupabase } from "./supabase/server";
 
 /** Every book this person has opened, the most recent first. */
-export async function getPlaces(user: User): Promise<Places> {
-  if (!user.id)
-    return parsePlaces(
-      (await cookies()).get(placesCookie(user.username))?.value,
-    );
+export const getPlaces = (user: Me) => readPlaces(user.id);
+
+const readPlaces = cache(async (id: string | null): Promise<Places> => {
+  if (!id)
+    return parsePlaces((await cookies()).get(placesCookie(testName))?.value);
 
   const supabase = await getSupabase();
   const { data } = (await supabase
@@ -30,10 +31,10 @@ export async function getPlaces(user: User): Promise<Places> {
       { page, paragraph },
     ]),
   );
-}
+});
 
 /** The last page read in each book, by slug. */
-export async function getProgress(user: User): Promise<Record<string, number>> {
+export async function getProgress(user: Me): Promise<Record<string, number>> {
   const places = await getPlaces(user);
   return Object.fromEntries(
     Object.entries(places).map(([slug, { page }]) => [slug, page]),
@@ -41,7 +42,7 @@ export async function getProgress(user: User): Promise<Record<string, number>> {
 }
 
 /** Saves a place, if the book really has that page. Returns whether it did. */
-export async function setPlace(user: User, slug: string, place: Place) {
+export async function setPlace(user: Me, slug: string, place: Place) {
   const text = await getBookText(slug);
   const inside = (value: unknown, from: number, to: number) =>
     Number.isInteger(value) && Number(value) >= from && Number(value) <= to;
@@ -54,7 +55,7 @@ export async function setPlace(user: User, slug: string, place: Place) {
 
   if (!user.id) {
     const store = await cookies();
-    const name = placesCookie(user.username);
+    const name = placesCookie(testName);
     store.set(name, withPlace(store.get(name)?.value, slug, place), {
       maxAge: oneYear,
       sameSite: "lax",

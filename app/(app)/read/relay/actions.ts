@@ -15,12 +15,12 @@ import { getAllBooks } from "@/lib/books/library";
 import { askModel } from "@/lib/books/model";
 import { getBookText, getChapter } from "@/lib/books/text";
 import { askAI } from "@/lib/sarvam";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 
 /** Null for the local test account: the database does not know it. */
 async function signedIn() {
-  const user = await getUser();
+  const user = await getMe();
   const supabase = user?.id ? await getSupabase() : null;
   return user?.id && supabase ? { me: user.id, supabase } : null;
 }

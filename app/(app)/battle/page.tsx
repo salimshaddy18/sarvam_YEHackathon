@@ -9,7 +9,7 @@ import { getMyAwards, getMyRooms } from "@/lib/battle/rooms";
 import { inviteCookie, toCode } from "@/lib/battle/shared";
 import { fill } from "@/lib/i18n/languages";
 import { getMessages } from "@/lib/i18n/server";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { battle } = await getMessages();
@@ -18,10 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The Book Arena: open a room, play alone, or join a friend. The games are in the room. */
 export default async function BattlePage() {
-  const user = await requireUser();
+  const user = await requireMe();
   const t = (await getMessages()).battle;
   const [rooms, awards] = user.id
-    ? await Promise.all([getMyRooms(), getMyAwards()])
+    ? await Promise.all([getMyRooms(), getMyAwards(), requireUser()])
     : [null, []];
   const invite = toCode((await cookies()).get(inviteCookie)?.value);
 

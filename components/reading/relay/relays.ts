@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { User } from "@/lib/session";
+import type { Me } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 
 type Name = { username: string };
@@ -23,9 +23,10 @@ export type RelayRow = {
  * This reader's relays, with the ones waiting for them first. Null without an
  * account.
  */
-export const getRelays = cache(
-  async (user: User): Promise<RelayRow[] | null> => {
-    const me = user.id;
+export const getRelays = (user: Me) => readRelays(user.id);
+
+const readRelays = cache(
+  async (me: string | null): Promise<RelayRow[] | null> => {
     const supabase = me ? await getSupabase() : null;
     if (!me || !supabase) return null;
     const { data } = await supabase
@@ -62,3 +63,22 @@ export const getRelays = cache(
     return rows.toSorted((a, b) => order(a) - order(b));
   },
 );
+
+/** The friends they can read with. */
+export const getPartners = (user: Me) => readPartners(user.id);
+
+const readPartners = cache(async (me: string | null) => {
+  const supabase = me ? await getSupabase() : null;
+  const { data } = (await supabase
+    ?.from("friendships")
+    .select(
+      "requester, addressee, from:profiles!friendships_requester_fkey(username), to:profiles!friendships_addressee_fkey(username)",
+    )
+    .eq("status", "accepted")) ?? { data: null };
+  type Link = { requester: string; addressee: string; from: Name; to: Name };
+  return ((data ?? []) as unknown as Link[]).map((link) =>
+    link.requester === me
+      ? { id: link.addressee, name: link.to.username }
+      : { id: link.requester, name: link.from.username },
+  );
+});

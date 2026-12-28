@@ -1,13 +1,13 @@
 import { fail, sarvamKey } from "@/app/read/sarvam";
 import { getSummary, makeSummary } from "@/lib/books/summaries";
 import { isLanguage } from "@/lib/i18n/languages";
-import { getUser } from "@/lib/session";
+import { getMe } from "@/lib/session";
 
 type Context = RouteContext<"/api/books/[slug]/chapters/[chapter]/summary">;
 
 /** The summary if someone has asked for it before. This never makes one. */
 export async function GET(request: Request, { params }: Context) {
-  if (!(await getUser())) return fail("forbidden", 401);
+  if (!(await getMe())) return fail("forbidden", 401);
   const { slug, chapter } = await params;
   const language = new URL(request.url).searchParams.get("language");
   if (!isLanguage(language)) return fail("bad-language", 400);

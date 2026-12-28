@@ -14,7 +14,7 @@ import { PageTransition } from "@/components/ui/PageTransition";
 import { getAllBooks } from "@/lib/books/library";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
-import { requireUser } from "@/lib/session";
+import { requireMe, requireUser } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 import { endRelay } from "../actions";
 
@@ -25,26 +25,19 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RelayPage({
   params,
 }: PageProps<"/read/relay/[id]">) {
-  const user = await requireUser();
+  const { id: me } = await requireMe();
   const { id } = await params;
-  const me = user.id;
   const supabase = me ? await getSupabase() : null;
   if (!me || !supabase) notFound();
 
-  const { data } = await supabase
-    .from("relays")
-    .select(
-      "*, from:profiles!relays_creator_fkey(username), to:profiles!relays_partner_fkey(username)",
-    )
-    .eq("id", id)
-    .maybeSingle();
-  if (!data) notFound();
-  const relay = data as unknown as typeof data & {
-    from: { username: string };
-    to: { username: string };
-  };
-
-  const [language, messages, books, turns] = await Promise.all([
+  const [{ data }, language, messages, books, turns] = await Promise.all([
+    supabase
+      .from("relays")
+      .select(
+        "*, from:profiles!relays_creator_fkey(username), to:profiles!relays_partner_fkey(username)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
     getLanguage(),
     getMessages(),
     getAllBooks(),
@@ -54,7 +47,14 @@ export default async function RelayPage({
       .eq("relay_id", id)
       .order("created_at", { ascending: false })
       .limit(1),
+    requireUser(),
   ]);
+  if (!data) notFound();
+  const relay = data as unknown as typeof data & {
+    from: { username: string };
+    to: { username: string };
+  };
+
   const t = messages.relay;
   const turn = turns.data?.[0];
   const book = books.find(({ slug }) => slug === relay.book);
