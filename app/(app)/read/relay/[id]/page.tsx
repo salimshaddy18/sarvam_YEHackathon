@@ -103,7 +103,7 @@ export default async function RelayPage({
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="font-serif text-title font-medium text-balance">
+            <h1 className="font-serif text-section font-medium text-balance wrap-break-word sm:text-title">
               {title}
             </h1>
             <p className="text-muted">
