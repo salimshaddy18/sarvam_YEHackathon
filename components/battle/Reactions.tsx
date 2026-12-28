@@ -80,7 +80,7 @@ export function EmoteButton({
     <div
       ref={box}
       className={
-        playing ? "sticky top-2 z-20 h-0" : "relative z-20 shrink-0"
+        playing ? "sticky top-2 z-20 h-0" : `relative shrink-0 ${open ? "z-20" : ""}`
       }
     >
       <button

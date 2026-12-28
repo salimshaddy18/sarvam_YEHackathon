@@ -185,9 +185,14 @@ export function Telling({
 
       {phase === "ready" ? (
         <>
-          <p className="mt-4 text-center text-balance text-muted">{alone ? t.howAlone : t.how}</p>
+          {!alone && by && (
+            <p className="mt-4 text-center font-medium text-balance break-words">
+              {by.me ? t.youNext : fill(t.next, { name: by.name })}
+            </p>
+          )}
+          <p className={`text-center text-balance text-muted ${alone ? "mt-4" : "mt-1"}`}>{alone ? t.howAlone : t.how}</p>
           <div className="mt-2 flex items-end justify-center gap-4">
-            <EmoteArt kind="paper" live className="size-20" />
+            <EmoteArt kind="paper" live className="size-12 sm:size-20" />
             <p
               role="timer"
               aria-label={fill(battle.startsIn, { seconds })}
@@ -197,7 +202,7 @@ export function Telling({
                 {seconds}
               </span>
             </p>
-            <EmoteArt kind="pencil" live className="size-20" />
+            <EmoteArt kind="pencil" live className="size-12 sm:size-20" />
           </div>
           {!mic.way && <PickWay mic={mic} />}
         </>

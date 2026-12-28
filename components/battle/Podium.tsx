@@ -21,7 +21,7 @@ export function Podium({ scores }: { scores: FriendScores["scores"] }) {
   const played = ways.filter((way) => scores.some((score) => score.way === way));
   const [way, setWay] = useState(played[0]);
   const { perform, as } = useAct();
-  const number = new Intl.NumberFormat(language);
+  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
   const all = scores.filter((score) => score.way === way);
   const name = (score: (typeof all)[number]) =>
     score.me ? t.you : playerName(score, auth.guestName);

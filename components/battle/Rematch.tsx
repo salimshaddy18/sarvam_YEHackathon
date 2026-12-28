@@ -77,7 +77,7 @@ export function Rematch({ room, refresh }: { room: Room; refresh: () => void }) 
 function Tally({ room }: { room: Room }) {
   const { language, messages } = useI18n();
   const { battle: t, auth } = messages;
-  const number = new Intl.NumberFormat(language);
+  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
   const seated = room.players.map((player, seat) => ({ ...player, seat }));
   const me = seated.find((player) => player.me)!;
   const friend = seated.find((player) => !player.me)!;
