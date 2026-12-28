@@ -13,6 +13,8 @@ import {
 } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
+import stage from "./arena.module.css";
+import { Avatar } from "./Avatar";
 import { ClothBook } from "./ClothBook";
 import { EmoteArt, Scraps } from "./Emote";
 import css from "./fun.module.css";
@@ -22,11 +24,10 @@ import { PickBooks } from "./PickBooks";
 import { CountUp, signedPoints } from "./Points";
 import type { Shelved } from "./ReadNext";
 import { record } from "./recorder";
-import { Rivals } from "./Rivals";
-import { RoundCount } from "./RoundCount";
 import { Rules } from "./Rules";
 import { isMuted, play } from "./sound";
-import { TimeBar, useTimeLeft } from "./TimeBar";
+import { Play, Stage } from "./Stage";
+import { Clock, lastSeconds, useTimeLeft } from "./TimeBar";
 
 /** What the server made of an answer. The text is what it read or heard. */
 type Heard = { verdict: Verdict; text: string };
@@ -88,22 +89,22 @@ export function Scribble({
       prepare(line, language).catch(() => {});
   }, [spoken, t.hostSays, language]);
 
+  const last = left !== null && left <= lastSeconds;
+  const ready = round.phase === "ready";
+  const shelved = library.find((book) => book.by === round.author?.en);
+
   return (
     <>
-      <div className="text-center">
-        <RoundCount number={round.number} of={round.of} />
-        <h1
-          key={`${round.number}${round.phase === "ready"}`}
-          aria-live="polite"
-          className={`${css.stamp} mt-2 inline-block border-b-[3px] border-double border-line px-4 pb-2 font-serif text-title font-medium text-balance`}
-        >
-          {round.author ? round.author[language] : t.getReady}
-        </h1>
-      </div>
-      {round.phase === "ready" && (
-        <>
-          <div aria-hidden className="mt-6 flex justify-center">
-            <ClothBook className="w-40">
+      <Stage
+        room={room}
+        number={round.number}
+        of={round.of}
+        title={round.author ? round.author[language] : t.getReady}
+        shut={ready}
+      >
+        {ready && (
+          <div aria-hidden className="mt-8 flex justify-center">
+            <ClothBook index={2} className="w-40 border-2 border-ink lg:w-48">
               <span
                 key={seconds}
                 className={`${css.stamp} block font-serif text-display font-medium tabular-nums`}
@@ -113,74 +114,81 @@ export function Scribble({
             </ClothBook>
             <EmoteArt kind="clock" live className="-ml-6 size-24 self-end" />
           </div>
-          {room.voice &&
-            (mic.way ? (
-              <p className="mt-2 text-center text-balance text-muted">
-                {mic.way === "talk" ? t.micReady : t.debate.typeReady}
-              </p>
+        )}
+        {round.phase === "play" ? (
+          <>
+            <Clock
+              left={left}
+              seconds={room.seconds}
+              done={room.typing && round.mine.some((mine) => mine.right)}
+            />
+            {round.choices ? (
+              <PickBooks
+                key={round.number}
+                round={round}
+                choices={round.choices}
+                over={left === 0}
+                last={last}
+                streak={room.players.find((player) => player.me)?.streak}
+                send={async (title) => (await answer(title)).verdict}
+              />
             ) : (
-              <PickWay mic={mic} />
-            ))}
-          <Rules typing={room.typing} voice={room.voice} />
-        </>
-      )}
-      {round.phase === "play" ? (
-        <>
-          <TimeBar
-            left={left}
-            seconds={room.seconds}
-            done={room.typing && round.mine.some((mine) => mine.right)}
+              <NameBook
+                key={round.number}
+                round={round}
+                offset={offset}
+                over={left === 0}
+                last={last}
+                answer={answer}
+                mic={room.voice ? mic : undefined}
+                say={say}
+              />
+            )}
+          </>
+        ) : (
+          <p
+            role="timer"
+            // The book cover already shows the first countdown.
+            className={ready ? "sr-only" : "mt-3 text-center text-sm tabular-nums"}
+          >
+            {fill(
+              ready ? t.startsIn : round.number < round.of ? t.nextIn : t.resultsIn,
+              { seconds },
+            )}
+          </p>
+        )}
+        {round.phase === "reveal" && (
+          <Reveal
+            room={room}
+            round={round}
+            library={library}
+            say={spoken ? say : undefined}
           />
-          {room.players.length > 1 && <Rivals room={room} />}
-          {round.choices ? (
-            <PickBooks
-              key={round.number}
-              round={round}
-              choices={round.choices}
-              over={left === 0}
-              streak={room.players.find((player) => player.me)?.streak}
-              send={async (title) => (await answer(title)).verdict}
-            />
-          ) : (
-            <NameBook
-              key={round.number}
-              round={round}
-              offset={offset}
-              over={left === 0}
-              answer={answer}
-              mic={room.voice ? mic : undefined}
-              say={say}
-            />
-          )}
-        </>
-      ) : (
-        <p
-          role="timer"
-          className={
-            // The book cover already shows this countdown.
-            round.phase === "ready"
-              ? "sr-only"
-              : "mt-2 text-center text-muted tabular-nums"
-          }
-        >
-          {fill(
-            round.phase === "ready"
-              ? t.startsIn
-              : round.number < round.of
-                ? t.nextIn
-                : t.resultsIn,
-            { seconds },
-          )}
-        </p>
-      )}
-      {round.phase === "reveal" && (
-        <Reveal
-          room={room}
-          round={round}
-          library={library}
-          say={spoken ? say : undefined}
-        />
-      )}
+        )}
+      </Stage>
+      <div className="mx-auto max-w-[560px]">
+        {ready && (
+          <>
+            {room.voice &&
+              (mic.way ? (
+                <p className="mt-4 text-center text-balance text-muted">
+                  {mic.way === "talk" ? t.micReady : t.debate.typeReady}
+                </p>
+              ) : (
+                <PickWay mic={mic} />
+              ))}
+            <Rules typing={room.typing} voice={room.voice} />
+          </>
+        )}
+        {round.phase === "reveal" && shelved && (
+          <div className="rise mt-6 flex items-center gap-4">
+            <div className="w-12 shrink-0">
+              <Cover book={shelved} />
+            </div>
+            <p className="min-w-0">{fill(t.inLibrary, { book: shelved.title })}</p>
+          </div>
+        )}
+      </div>
     </>
   );
 }
@@ -190,6 +198,7 @@ function NameBook({
   round,
   offset,
   over,
+  last,
   answer,
   mic,
   say,
@@ -197,6 +206,8 @@ function NameBook({
   round: Round;
   offset: number;
   over: boolean;
+  /** Only seconds left. */
+  last: boolean;
   answer: (said: string | Blob) => Promise<Heard>;
   /** Only when saying the names. */
   mic?: Mic;
@@ -260,23 +271,36 @@ function NameBook({
     return () => clearTimeout(timer);
   }, [send, endsAt, offset]);
 
+  const panel = "rounded-control border-3 border-ink bg-surface p-4 lg:p-6";
   if (done)
     return (
-      <div role="status" className="mt-6 text-center">
-        <EmoteArt kind="mug" live className="size-24" />
-        <p className="font-serif text-section font-medium text-balance break-words">
-          {fill(t.verdicts.right, { book: right?.text ?? heard?.text ?? "" })}
-        </p>
-        {right && (
-          <p className={`mt-1 font-serif text-title font-medium text-accent tabular-nums ${css.stamp}`}>
-            <CountUp to={right.points} signed />
+      <Play kind="trophy" mood="glad" says={t.keeper.right}>
+        <div role="status" className={`text-center ${panel}`}>
+          <p className="font-serif text-section font-medium text-balance break-words">
+            {fill(t.verdicts.right, { book: right?.text ?? heard?.text ?? "" })}
           </p>
-        )}
-      </div>
+          {right && (
+            <p className={`relative mt-1 font-serif text-display font-medium text-accent tabular-nums ${css.stamp}`}>
+              <Scraps count={14} />
+              <CountUp to={right.points} signed />
+            </p>
+          )}
+        </div>
+      </Play>
     );
 
+  const misses = round.mine.length;
   return (
-    <>
+    <Play
+      {...(over
+        ? { kind: "clock", mood: "sad", says: t.timeUp }
+        : last
+          ? { kind: "clock", mood: "tense", says: t.keeper.hurry }
+          : misses
+            ? { kind: "paper", mood: "sad", says: t.keeper.wrong }
+            : { kind: "lamp", says: t.keeper.say })}
+    >
+      <div className={`${panel} *:first:mt-0`}>
       {mic && !mic.way ? (
         <PickWay mic={mic} />
       ) : stream ? (
@@ -334,7 +358,8 @@ function NameBook({
           </li>
         ))}
       </ul>
-    </>
+      </div>
+    </Play>
   );
 }
 
@@ -434,72 +459,97 @@ function Reveal({
       say?.(fill(t.hostSays.missed, { book }), language);
   });
   useEffect(() => tell(), []);
-  const nameOf = (id: string) => {
-    const player = room.players.find((other) => other.id === id);
-    return player ? [player.me ? t.you : playerName(player, auth.guestName)] : [];
-  };
-
   const me = room.players.find((player) => player.me);
-  const shelved = library.find((book) => book.by === round.author?.en);
+  const gained = me?.gained ?? 0;
   const [before, after] = t.gained.split("{points}");
+  // One shelf, or as many as they found between them.
+  const books = [
+    ...round.named,
+    ...round.missed.map((title) => ({ title, by: [] as string[] })),
+  ].slice(0, Math.max(4, round.named.length));
 
   return (
-    <div className="rise mt-6">
-      <div className="mb-6 text-center">
+    <Play
+      kind={me?.perfect ? "trophy" : gained > 0 ? "mug" : "paper"}
+      mood={gained > 0 ? "glad" : "sad"}
+      says={gained > 0 ? t.keeper.good : t.keeper.tough}
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
         <p className={`relative font-serif text-title font-medium text-accent tabular-nums ${css.stamp}`}>
           {me?.perfect && <Scraps count={20} far={120} />}
           {before}
-          <CountUp to={me?.gained ?? 0} signed />
+          <CountUp to={gained} signed />
           {after}
         </p>
-        {(me?.bonus ?? 0) > 0 && (
-          <p className={`mt-2 ${css.stamp}`}>
-            <span className="inline-flex items-center gap-1 rounded-full bg-highlight px-3 py-1 text-sm font-medium text-ink">
-              <Flame aria-hidden size={16} strokeWidth={1.5} />
-              {fill(t.rowBonus, { points: signedPoints(me!.bonus!, language) })}
-            </span>
-          </p>
-        )}
         {me?.perfect && (
-          <p className={`mt-2 ${css.stamp}`}>
-            <span className="inline-block -rotate-2 bg-highlight px-3 py-1 font-medium text-ink">
+          <span className={css.stamp}>
+            <span className="inline-block -rotate-2 border-2 border-ink bg-highlight px-3 font-medium text-ink">
               {t.perfect}
             </span>
-          </p>
+          </span>
+        )}
+        {(me?.bonus ?? 0) > 0 && (
+          <span className={`inline-flex items-center gap-1 rounded-full border-2 border-ink bg-highlight px-3 text-sm font-medium text-ink ${css.stamp}`}>
+            <Flame aria-hidden size={16} strokeWidth={1.5} />
+            {fill(t.rowBonus, { points: signedPoints(me!.bonus!, language) })}
+          </span>
         )}
       </div>
-      {round.named.length === 0 ? (
-        <p className="text-center">{t.noneNamed}</p>
-      ) : (
-        <ul className="divide-y divide-line">
-          {round.named.map(({ title, by }) => (
-            <li key={title} className="py-2">
-              <p className="font-serif font-medium" lang="en">
-                {title}
-              </p>
-              <p className="text-sm text-muted">
-                {by.flatMap(nameOf).join(", ")}
-              </p>
+      <ul className={`lg:grid-cols-4 ${stage.case}`}>
+        {books.map(({ title, by }, index) => {
+          const real = library.find((book) => book.name === title);
+          return (
+            <li key={title} className="flex">
+              <div
+                className={`flex min-w-0 flex-1 items-center gap-3 text-surface lg:flex-col lg:justify-end lg:gap-2 lg:text-center ${css.deal}`}
+                style={{ animationDelay: `${index * 90}ms` }}
+              >
+                <span className={`w-9 shrink-0 lg:order-last ${real ? "lg:w-32" : "lg:w-36"}`}>
+                  {real ? (
+                    <Cover book={real} />
+                  ) : (
+                    <ClothBook index={index} className="w-full border-2 border-ink">
+                      <span
+                        aria-hidden
+                        lang="en"
+                        className="hidden px-2 text-center font-serif text-sm font-medium break-words lg:line-clamp-5"
+                      >
+                        {title}
+                      </span>
+                    </ClothBook>
+                  )}
+                </span>
+                <span className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:block lg:flex-none">
+                  <span
+                    lang="en"
+                    className={`min-w-0 font-serif font-medium break-words ${real ? "lg:mb-1 lg:block lg:text-sm" : "lg:sr-only"}`}
+                  >
+                    {title}
+                  </span>
+                  <span className="flex max-w-36 shrink-0 flex-wrap items-center justify-end gap-1 pr-2 text-sm lg:justify-center lg:pr-0">
+                    {by.length === 0
+                      ? t.keeper.nobody
+                      : by.map((id) => {
+                          const seat = room.players.findIndex((player) => player.id === id);
+                          const player = room.players[seat];
+                          return (
+                            player && (
+                              <span key={id}>
+                                <Avatar seat={seat} small />
+                                <span className="sr-only">
+                                  {player.me ? t.you : playerName(player, auth.guestName)}
+                                </span>
+                              </span>
+                            )
+                          );
+                        })}
+                  </span>
+                </span>
+              </div>
             </li>
-          ))}
-        </ul>
-      )}
-      {round.missed.length > 0 && (
-        <p className="mt-4 text-sm text-muted">
-          {round.choices ? t.nobodyFound : t.missed}{" "}
-          <span lang="en" className="text-ink">
-            {round.missed.join(" · ")}
-          </span>
-        </p>
-      )}
-      {shelved && (
-        <div className="mt-4 flex items-center gap-4 border-t border-line pt-4">
-          <div className="w-12 shrink-0">
-            <Cover book={shelved} />
-          </div>
-          <p className="min-w-0">{fill(t.inLibrary, { book: shelved.title })}</p>
-        </div>
-      )}
-    </div>
+          );
+        })}
+      </ul>
+    </Play>
   );
 }

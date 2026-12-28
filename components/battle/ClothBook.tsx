@@ -4,7 +4,7 @@ import { frames } from "@/lib/card";
 
 const cloths = [
   "bg-accent text-on-accent",
-  "bg-accent/25 text-ink",
+  "bg-[color-mix(in_srgb,var(--accent)_25%,var(--surface))] text-ink",
   "bg-surface text-ink",
 ];
 

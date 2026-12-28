@@ -14,7 +14,8 @@ const tabs = [
   { id: "profile", href: "/profile", Icon: ProfileIcon, also: "/reader" },
 ] as const;
 
-/** The main navigation. Each icon has a small movement of its own. */
+/** The main navigation. Each icon has a small movement of its own. It steps
+ * aside while a Battle game is running. */
 export function Dock() {
   const { messages } = useI18n();
   const path = usePathname();
@@ -32,7 +33,7 @@ export function Dock() {
     <nav
       aria-label={messages.dock.label}
       style={{ viewTransitionName: "dock" }}
-      className="fixed inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface p-1 shadow-float"
+      className="in-[body:has([data-playing])]:hidden fixed inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface p-1 shadow-float"
     >
       <div className="relative grid grid-cols-4">
         {active >= 0 && (

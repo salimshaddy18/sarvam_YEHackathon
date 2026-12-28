@@ -151,6 +151,192 @@ body:has(.page) {
   from { transform: scale(0) rotate(-12deg); }
 }
 
+/* ---- A game on its own stage ---- */
+.room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 430px;
+  border-bottom: 4px solid var(--ink);
+}
+.room .floor { height: 112px; }
+.room .valance { z-index: 1; height: 32px; }
+.room .side { z-index: 0; display: none; }
+.room .drape { z-index: 0; }
+/* The lights go down, but for one cone from the top. */
+.dark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity var(--slow) var(--glide);
+}
+/* The front row, behind the edge of the stage. */
+.front {
+  position: relative;
+  z-index: 11;
+  padding-top: 36px;
+  pointer-events: none;
+}
+.front::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto -50vw 0;
+  height: 16px;
+  border-top: 4px solid var(--ink);
+  background: var(--wood);
+}
+/* On small screens they pop up over the scores, so nobody misses the laugh. */
+.popup {
+  position: sticky;
+  bottom: 0;
+}
+/* A thick book, open at the page that is being written. */
+.tome {
+  position: relative;
+  border: 3px solid var(--ink);
+  border-radius: 6px 6px 10px 10px;
+  background: var(--surface);
+  box-shadow: 0 0 0 7px var(--accent), 0 0 0 10px var(--ink);
+}
+/* The ribbon that marks the page. */
+.tome::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  right: 12px;
+  width: 14px;
+  height: 22px;
+  border: solid var(--ink);
+  border-width: 0 2px;
+  background: var(--trim);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+/* A board with everything they know so far. */
+.cork {
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  background: var(--wood);
+}
+.slip {
+  position: relative;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+}
+.slip:nth-child(odd) { rotate: -0.8deg; }
+.slip:nth-child(even) { rotate: 0.8deg; }
+/* The pin that holds it. */
+.slip::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* A second board, hung under the sign. */
+.hung {
+  position: relative;
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  transform-origin: 50% -140px;
+  animation: swing 1400ms ease-out 80ms both;
+}
+.hung::before,
+.hung::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 30%;
+  width: 4px;
+  height: 16px;
+  background: var(--ink);
+}
+.hung::after {
+  left: auto;
+  right: 30%;
+}
+/* What someone says, with a tail that points down at them. */
+.speech {
+  position: relative;
+  border: 3px solid var(--ink);
+}
+.speech::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 9px);
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  background: var(--surface);
+  transform: translateX(-50%) rotate(45deg);
+}
+.board {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  max-width: 100%;
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  transform-origin: 50% -90px;
+  animation: swing 1200ms ease-out both;
+}
+.play {
+  display: grid;
+  grid-template: "main main" auto "keeper aside" auto / 1fr auto;
+  gap: 8px 12px;
+  align-items: end;
+}
+.main { grid-area: main; }
+.aside { grid-area: aside; }
+.keeper {
+  grid-area: keeper;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.arrive {
+  flex-shrink: 0;
+  transform-origin: 50% 100%;
+  animation: arrive 420ms var(--boing) both;
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(60%) scaleY(0.4); }
+}
+.bubble {
+  border: 3px solid var(--ink);
+  transform-origin: 0 50%;
+  animation: bubble 300ms var(--boing) both;
+}
+@keyframes bubble {
+  from { transform: scale(0) rotate(-8deg); }
+}
+
+/* A bookcase. Its planks are the gaps between the rows. */
+.case {
+  display: grid;
+  gap: 6px 0;
+  padding: 6px;
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  background: var(--wood);
+}
+.case > li {
+  min-width: 0;
+  padding: 6px 4px 0;
+  background: color-mix(in srgb, var(--wood) 35%, var(--ink));
+}
+
 /* Two halves that close while the room opens. */
 .drape {
   position: absolute;
@@ -281,6 +467,19 @@ body:has(.page) {
     height: var(--tall);
   }
   .valance { height: 96px; }
+  .play {
+    grid-template: "keeper main aside" auto / minmax(0, 1fr) minmax(0, 640px) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .keeper { flex-direction: column-reverse; }
+  .bubble { transform-origin: 50% 100%; }
+  .aside { justify-self: center; }
+  .front { padding-top: 8px; }
+  .room { min-height: clamp(640px, 100svh - 84px, 760px); }
+  .room .floor { height: 160px; }
+  .room .side { display: block; width: 12vw; }
+  .case { border-radius: 16px; }
+  .case > li { padding: 10px 8px 0; }
   .side { width: 19vw; max-width: 260px; }
   .sign { top: 72px; }
   .show { bottom: 7%; width: min(32vw, var(--tall) * 0.8); max-width: 420px; }
@@ -288,6 +487,16 @@ body:has(.page) {
   .fighter.right { right: 15vw; left: auto; }
   .hero { bottom: 16%; left: 8%; }
   .hero.right { top: auto; right: 8%; bottom: 16%; left: auto; }
+}
+/* On phones the games and the Battle button must fit under it. */
+@media (max-width: 639px) {
+  .room .sun circle { display: none; }
+  .stage { height: 216px; }
+  .valance { height: 40px; }
+  .side { width: 40px; }
+  .sign { top: 32px; }
+  .show { bottom: 5%; width: 156px; }
+  .fighter { width: 84px; }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
   .fighter { left: 48px; width: 160px; }

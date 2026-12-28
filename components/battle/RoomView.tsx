@@ -80,15 +80,22 @@ export function RoomView({
         : "";
   const book = library.find(({ slug }) => slug === room.reading?.book);
 
+  // Every game has a stage of its own, with the scores on it.
+  const staged = playing && Boolean(room.round ?? room.party ?? room.quiz ?? room.story ?? room.guess);
+
   return (
-    <div className="lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
+    <div
+      // The bottom menu steps aside for a running game.
+      data-playing={playing || undefined}
+      className={staged ? "" : "lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16"}
+    >
       {layer}
       {curtain && <Finale room={room} onDone={next} />}
       <Unlocks awards={awards} user={user} hold={playing || curtain} />
       {room.status === "waiting" && room.players.length === 2 && <Versus room={room} />}
       <div className="relative min-w-0">
         {playing && !alone && <EmoteButton send={send} hush={hush} awards={awards} playing />}
-        <SoundButton />
+        {!staged && <SoundButton />}
         {playing && room.round ? (
           <Scribble
             room={room}
@@ -166,8 +173,12 @@ export function RoomView({
           {lost ? t.reconnecting : playing ? "" : waitingFor}
         </p>
       </div>
-      <div className="min-w-0 lg:-mt-8">
-        <PlayerList room={room} pages={book?.pages} />
+      <div className={staged ? "mx-auto max-w-[560px]" : "min-w-0 lg:-mt-8"}>
+        {!staged && (
+          <div className={playing ? "max-lg:hidden" : ""}>
+            <PlayerList room={room} pages={book?.pages} />
+          </div>
+        )}
         {room.game === "scribble" && room.status === "waiting" && (
           <Rules typing={room.typing} voice={room.voice} />
         )}

@@ -731,6 +731,17 @@ export const mr: Messages = {
   battle: {
     title: "पुस्तकांचा आखाडा",
     opening: "रूम तयार होत आहे…",
+    keeper: {
+      find: "यांची 4 पुस्तके कोणती?",
+      say: "एक पुस्तक सांगा!",
+      right: "वा! बरोबर!",
+      wrong: "अरे! हे यांचं नाही!",
+      hurry: "लवकर, लवकर!",
+      all: "चारही सापडली!",
+      nobody: "कोणालाच सापडले नाही",
+      tough: "हे जरा अवघड होतं!",
+      good: "मस्तच!",
+    },
     arena: {
       who: "कोणासोबत खेळणार?",
       friends: "मित्रांसोबत",
@@ -980,6 +991,7 @@ export const mr: Messages = {
       },
     },
     story: {
+      says: { listen: "शू… नीट ऐका!", odd: "हम्म… विचित्र शब्द?", twist: "अरे बापरे!" },
       part: "भाग {part} / {parts}",
       starts: "पुढे काय झालं?",
       yourTurn: "तुमची पाळी!",
@@ -1030,6 +1042,7 @@ export const mr: Messages = {
       },
     },
     party: {
+      crowd: { ready: "आम्हाला हसवा!", bravo: "वा, वा!", laugh: "हा हा!" },
       howLong: "तुमच्याकडे {seconds} सेकंद असतील. उत्तर कसं देणार?",
       micReady: "माइक सुरू आहे. टायमर सुरू झाला की बोला.",
       typeReady: "टायमर सुरू झाला की लिहा.",
@@ -1077,6 +1090,7 @@ export const mr: Messages = {
       },
     },
     guess: {
+      says: { start: "चला, शोधूया!", wrong: "नाही! पुन्हा विचार करा!", solved: "केस सुटली!" },
       which: "हे कोणतं पुस्तक आहे?",
       worth: "आत्ता ओळखलं तर {points} गुण",
       search: "पुस्तक किंवा लेखक शोधा",

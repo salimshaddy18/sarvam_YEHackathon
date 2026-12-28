@@ -731,6 +731,18 @@ export const en = {
   battle: {
     title: "The Book Arena",
     opening: "Opening your room…",
+    /** What the character on the stage of Book Hunt calls out. Short, for a small bubble. */
+    keeper: {
+      find: "Which 4 are theirs?",
+      say: "Name one book!",
+      right: "Yes! Got it!",
+      wrong: "Nope! Not theirs!",
+      hurry: "Quick, quick!",
+      all: "You found all 4!",
+      nobody: "Nobody found it",
+      tough: "That was a tough one!",
+      good: "Nicely done!",
+    },
     arena: {
       who: "Who are you playing with?",
       friends: "With friends",
@@ -980,6 +992,8 @@ export const en = {
       },
     },
     story: {
+      /** What the characters call out. Short, for a small bubble. */
+      says: { listen: "Shh… listen!", odd: "Hmm… odd word?", twist: "Whoa!" },
       part: "Part {part} of {parts}",
       starts: "How does it go on?",
       yourTurn: "Your turn!",
@@ -1030,6 +1044,8 @@ export const en = {
       },
     },
     party: {
+      /** What the front row calls out. Short, for a small bubble. */
+      crowd: { ready: "Make us laugh!", bravo: "Bravo!", laugh: "Ha ha!" },
       howLong: "You get {seconds} seconds. How do you want to answer?",
       micReady: "Your microphone is on. Talk when the timer starts.",
       typeReady: "Type when the timer starts.",
@@ -1077,6 +1093,7 @@ export const en = {
       },
     },
     guess: {
+      says: { start: "Let's find out!", wrong: "Nope! Think again!", solved: "Case closed!" },
       which: "Which book is this?",
       worth: "Guess now for {points} points",
       search: "Search for the book or its author",

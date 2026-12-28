@@ -57,7 +57,7 @@ export default async function BattlePage() {
             </Link>
           </p>
         )}
-        <div className="mt-4">
+        <div className="mt-3 sm:mt-4">
           <Arena shelf={shelf.map(({ slug, cover, title, author }) => ({ slug, cover, title, author }))} />
         </div>
         <div className="mx-auto grid max-w-[1120px] gap-16 px-6 py-16 lg:grid-cols-2">

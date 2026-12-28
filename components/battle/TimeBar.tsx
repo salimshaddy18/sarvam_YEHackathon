@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import css from "./fun.module.css";
 import { play } from "./sound";
@@ -20,7 +20,17 @@ export function useTimeLeft(until: number, offset: number) {
   return left;
 }
 
-/** The time left to answer. The last three seconds tick and tremble. */
+/** When it gets tense, in milliseconds. */
+export const lastSeconds = 5000;
+
+/** The time that is left, on a board of its own. */
+export const Clock = (props: ComponentProps<typeof TimeBar>) => (
+  <div className="mx-auto mt-2 max-w-[640px] rounded-control border-2 border-ink bg-surface px-3 *:mt-0">
+    <TimeBar {...props} />
+  </div>
+);
+
+/** The time left to answer. The last five seconds tick and tremble. */
 export function TimeBar({
   left,
   seconds,
@@ -33,7 +43,7 @@ export function TimeBar({
 }) {
   const t = useI18n().messages.battle;
   const count = left === null ? "" : Math.ceil(left / 1000);
-  const last = left !== null && left <= 3000;
+  const last = left !== null && left <= lastSeconds;
   useEffect(() => {
     if (last && Number(count) > 0) play("tick");
   }, [last, count]);

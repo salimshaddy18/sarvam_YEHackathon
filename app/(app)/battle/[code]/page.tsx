@@ -33,20 +33,24 @@ export default async function RoomPage({
   const [room, awards] = await Promise.all([getRoom(code), getMyAwards()]);
   const language = await getLanguage();
   const library = getBooks(language, messages).map(
-    ({ slug, cover, title, author, pages }) => ({
-      slug,
-      cover,
-      title,
-      author,
-      pages,
-      by: books.find((book) => book.slug === slug)?.text.en.author ?? author,
-    }),
+    ({ slug, cover, title, author, pages }) => {
+      const english = books.find((book) => book.slug === slug)?.text.en;
+      return {
+        slug,
+        cover,
+        title,
+        author,
+        pages,
+        by: english?.author ?? author,
+        name: english?.title ?? title,
+      };
+    },
   );
 
   return (
     <PageTransition>
       <main
-        className={`mx-auto overflow-x-clip max-w-[560px] px-6 pt-8 lg:pt-12 ${typeof room === "string" ? "" : "lg:max-w-[960px]"}`}
+        className={`mx-auto overflow-x-clip has-data-wide:overflow-x-visible max-w-[560px] px-6 pt-8 lg:pt-12 ${typeof room === "string" ? "" : "lg:max-w-[960px]"}`}
       >
         {room === "failed" ? (
           <p role="alert" className="text-center text-danger">

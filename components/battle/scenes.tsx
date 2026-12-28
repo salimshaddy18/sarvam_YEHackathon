@@ -23,6 +23,77 @@ export function beams(x: number, y: number, count: number, far: number) {
   }).join("");
 }
 
+/** A dot for every bulb or star, as one path. */
+const dots = (at: number[][], size: number) =>
+  at.map(([x, y]) => `M${x - size} ${y}a${size} ${size} 0 1 0 ${size * 2} 0a${size} ${size} 0 1 0 ${-size * 2} 0Z`).join("");
+const stars = [[170, 210], [250, 330], [330, 150], [400, 260], [470, 120], [540, 200], [735, 130], [800, 230], [900, 330], [1060, 270], [1130, 150], [300, 450], [1010, 440]];
+// Up the left side of the arch, over the top and down the right side
+const bulbs = Array.from({ length: 25 }, (_, i) => {
+  if (i < 6 || i > 18) return [i < 6 ? 258 : 1022, 640 - (i < 6 ? i : 24 - i) * 52];
+  const angle = ((i - 5) / 14) * Math.PI;
+  return [Math.round(640 - 382 * Math.cos(angle)), Math.round(380 - 280 * Math.sin(angle))];
+});
+
+export type Place = "beams" | "night" | "desk" | "show";
+const walls: Record<Place, React.ReactNode> = {
+  beams: (
+    <>
+      <path className="fill-surface" d={beams(640, 400, 18, 1000)} />
+      <circle cx={640} cy={400} r={215} strokeWidth={4} className="fill-paper stroke-ink" />
+    </>
+  ),
+  // A night sky, and the light of one lamp
+  night: (
+    <>
+      <path className="fill-(--deep)" d="M0 0H1280V670H0Z" />
+      <path className="fill-ink" opacity={0.35} d="M0 0H1280V670H0Z" />
+      <path className="fill-(--trim)" d={dots(stars, 4)} />
+      <path className="fill-(--trim)" d="M1000 130a46 46 0 1 0 44 60a38 38 0 0 1-44-60Z" />
+      <path className="fill-(--tint)" d="M560 0H720L1010 670H270Z" />
+    </>
+  ),
+  // Light that falls through a blind
+  desk: (
+    <path
+      className="fill-surface"
+      d={Array.from({ length: 9 }, (_, i) => `M0 ${i * 120 - 40}L1280 ${i * 120 - 330}V${i * 120 - 276}L0 ${i * 120 + 14}Z`).join("")}
+    />
+  ),
+  // The beams again, under an arch of bulbs. Phones only see the beams.
+  show: (
+    <>
+      <path className="fill-surface" d={beams(640, 400, 18, 1000)} />
+      <path
+        className="fill-accent stroke-ink"
+        strokeWidth={4}
+        d="M236 700V380A404 302 0 0 1 1044 380V700H1000V380A360 258 0 0 0 280 380V700Z"
+      />
+      <path className="fill-(--trim) stroke-ink" strokeWidth={3} d={dots(bulbs, 11)} />
+    </>
+  ),
+};
+
+/** The wall and the wooden floor. */
+export const Backdrop = ({ place = "beams" }: { place?: Place }) => (
+  <>
+    <svg aria-hidden viewBox="0 0 1280 670" preserveAspectRatio="xMidYMid slice" className={css.sun}>
+      <path className="fill-(--tint)" d="M0 0H1280V670H0Z" />
+      {walls[place]}
+      {/* In the evening the lights behind the fighters go down. */}
+      <path className="fill-(--shade)" d="M0 0H1280V670H0Z" />
+    </svg>
+    <svg aria-hidden viewBox="0 0 1280 160" preserveAspectRatio="none" className={css.floor}>
+      <path className="fill-(--wood)" d="M0 0H1280V160H0Z" />
+      <path
+        className="fill-none stroke-ink"
+        strokeWidth={3}
+        opacity={0.45}
+        d="M0 42H1280M0 96H1280M180 0L140 42M470 0L450 42M810 0L830 42M1100 0L1140 42M320 42L270 96M640 42V96M960 42L1010 96M110 96L40 160M500 96L470 160M780 96L810 160M1170 96L1240 160"
+      />
+    </svg>
+  </>
+);
+
 /** The curtain that hangs at the left. The right one is its mirror. */
 export const SideCurtain = ({ className }: { className: string }) => (
   <svg aria-hidden viewBox="0 0 260 700" preserveAspectRatio="none" className={`stroke-ink ${className}`} {...line}>
@@ -44,6 +115,28 @@ export const Valance = ({ className }: { className: string }) => (
         <path className="stroke-(--trim)" strokeWidth={9} d="M2 58Q80 134 158 58" />
       </g>
     ))}
+  </svg>
+);
+
+/** An old stage microphone on its stand. */
+export const Microphone = ({ className }: { className: string }) => (
+  <svg aria-hidden viewBox="0 0 100 260" className={`overflow-visible stroke-ink ${className}`} {...line}>
+    <path className="fill-(--trim)" d="M46 92H54V240H46Z" />
+    <path className="fill-(--deep)" d="M14 254Q16 236 50 236T86 254Z" />
+    <path className="fill-none" strokeWidth={5} d="M18 46V60Q18 92 50 92T82 60V46" />
+    <rect className="fill-line" x={26} y={4} width={48} height={76} rx={24} />
+    <path className="fill-accent" d="M26 38H74V50H26Z" />
+    <path className="fill-none" strokeWidth={3} d="M38 8V38M50 4V38M62 8V38M38 50V76M50 50V80M62 50V76" />
+  </svg>
+);
+
+/** For looking closely. */
+export const Magnifier = ({ className }: { className: string }) => (
+  <svg aria-hidden viewBox="0 0 160 220" className={`overflow-visible stroke-ink ${className}`} {...line}>
+    <path className="fill-(--wood)" d="M96 124L112 116 152 200Q148 216 132 212Z" />
+    <circle className="fill-(--trim)" cx={74} cy={68} r={64} />
+    <circle className="fill-surface" cx={74} cy={68} r={48} />
+    <path className="fill-none stroke-line" strokeWidth={8} d="M46 62Q50 42 68 36" />
   </svg>
 );
 
@@ -185,15 +278,16 @@ const fronts: Record<Game, React.ReactNode> = {
   ),
 };
 
-/** An open book, with a game standing up out of its pages. */
-export const Scene = ({ game, words }: { game: Game; words: Words }) => (
+/** An open book, with a game standing up out of its pages. `still` is for a
+ * small picture that is already up. */
+export const Scene = ({ game, words, still = false }: { game: Game; words: Words; still?: boolean }) => (
   <svg aria-hidden viewBox="0 0 420 306" className="block w-full overflow-visible fill-none stroke-ink" {...line}>
     <path className="fill-surface" d="M210 280Q110 246 14 272V252Q112 226 210 262 308 226 406 252V272Q310 246 210 280Z" />
     <path className="stroke-muted" strokeWidth={2} d="M210 262V280M30 262Q120 242 200 268M390 262Q300 242 220 268" />
     <path className="fill-accent" d="M4 276Q110 250 210 288 310 250 416 276V292Q310 266 210 304 110 266 4 292Z" />
-    <g className={css.up}>{backs[game](words)}</g>
-    <g className={`${css.up} ${css.late}`}>
-      <g className={fun.live}>{fronts[game]}</g>
+    <g className={still ? "" : css.up}>{backs[game](words)}</g>
+    <g className={still ? "" : `${css.up} ${css.late}`}>
+      <g className={still ? "" : fun.live}>{fronts[game]}</g>
     </g>
   </svg>
 );

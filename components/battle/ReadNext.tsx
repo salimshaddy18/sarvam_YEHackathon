@@ -7,8 +7,9 @@ import { useI18n } from "@/lib/i18n/client";
 
 /** What the game needs to know about a book in the Library. */
 export type Shelved = Pick<Book, "slug" | "cover" | "title" | "author" | "pages"> & {
-  /** In English, to match the authors of the game. */
+  /** The author and the title in English, to match those of the game. */
   by: string;
+  name: string;
 };
 
 /** Library books by the authors of this game, or a few others. */

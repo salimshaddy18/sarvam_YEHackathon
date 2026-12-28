@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
 import css from "./fun.module.css";
-import { Points, signedPoints } from "./Points";
+import { Points } from "./Points";
 
 /** Who is here. Once a game has started, a race to the most points. */
 export function PlayerList({
@@ -39,12 +39,15 @@ export function PlayerList({
         <h2 className="font-serif text-section font-medium">
           {scored ? t.scores : t.players}
         </h2>
-        <p aria-live="polite" className="text-sm text-muted">
-          {fill(t.playerCount, {
-            players: room.players.length,
-            seats: room.seats,
-          })}
-        </p>
+        {/* Someone who played alone does not need to be counted. */}
+        {(!scored || room.players.length > 1) && (
+          <p aria-live="polite" className="text-sm text-muted">
+            {fill(t.playerCount, {
+              players: room.players.length,
+              seats: room.seats,
+            })}
+          </p>
+        )}
       </div>
       <ul className="mt-2">
         {players.map((player) => {
@@ -79,11 +82,6 @@ export function PlayerList({
                   </span>
                   {scored && (
                     <span className="shrink-0 text-right font-medium">
-                      {room.status === "playing" && ((room.round ?? room.guess ?? room.party ?? room.story)?.phase === "reveal" || room.quiz?.phase === "show") && player.gained !== 0 && (
-                        <span className="rise mr-2 inline-block text-sm text-muted tabular-nums">
-                          {signedPoints(player.gained, language)}
-                        </span>
-                      )}
                       <Points value={player.score} />
                     </span>
                   )}

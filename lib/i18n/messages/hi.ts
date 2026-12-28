@@ -731,6 +731,17 @@ export const hi: Messages = {
   battle: {
     title: "किताबों का अखाड़ा",
     opening: "रूम बन रहा है…",
+    keeper: {
+      find: "इनकी 4 किताबें कौन-सी हैं?",
+      say: "एक किताब बताइए!",
+      right: "वाह! सही!",
+      wrong: "अरे! ये इनकी नहीं!",
+      hurry: "जल्दी, जल्दी!",
+      all: "चारों मिल गईं!",
+      nobody: "किसी को नहीं मिली",
+      tough: "ये वाला मुश्किल था!",
+      good: "बहुत बढ़िया!",
+    },
     arena: {
       who: "किसके साथ खेलेंगे?",
       friends: "दोस्तों के साथ",
@@ -980,6 +991,7 @@ export const hi: Messages = {
       },
     },
     story: {
+      says: { listen: "श्श… ध्यान से सुनिए!", odd: "हम्म… अजीब शब्द?", twist: "अरे बाप रे!" },
       part: "हिस्सा {part} / {parts}",
       starts: "फिर क्या हुआ?",
       yourTurn: "आपकी बारी!",
@@ -1030,6 +1042,7 @@ export const hi: Messages = {
       },
     },
     party: {
+      crowd: { ready: "हमें हँसाइए!", bravo: "वाह वाह!", laugh: "हा हा!" },
       howLong: "आपके पास {seconds} सेकंड होंगे। जवाब कैसे देंगे?",
       micReady: "माइक चालू है। टाइमर शुरू होते ही बोलें।",
       typeReady: "टाइमर शुरू होते ही लिखें।",
@@ -1077,6 +1090,7 @@ export const hi: Messages = {
       },
     },
     guess: {
+      says: { start: "चलिए, पता लगाते हैं!", wrong: "नहीं! फिर से सोचिए!", solved: "केस सुलझ गया!" },
       which: "यह कौन-सी किताब है?",
       worth: "अभी पहचानें तो {points} अंक",
       search: "किताब या लेखक का नाम खोजें",
