@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.bookedin_reads.twa",
+      "sha256_cert_fingerprints": ["D3:E8:20:5E:08:00:51:53:AD:D4:B9:5B:67:A2:B7:47:9F:6D:01:58:5B:C2:A8:1C:94:8D:D2:65:76:BF:2E:B5"]
+    }
+  }
+]
