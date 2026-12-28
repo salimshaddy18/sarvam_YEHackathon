@@ -27,3 +27,54 @@
     background-size: 0 100%;
   }
 }
+
+/*
+ * The bookmark in the page. It shows the middle 36 of the 120 wide weave, which
+ * is three of its figures, with the eye and the tassel in the centre.
+ */
+.ribbon {
+  --wide: 20px;
+  --peek: 104px;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  pointer-events: none;
+}
+.ribbon > div {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: var(--wide);
+  overflow: clip;
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition:
+    transform var(--slow) var(--glide),
+    visibility var(--slow);
+}
+.ribbon[data-peeking] > div {
+  visibility: visible;
+  transform: translateY(calc(var(--peek) - 100%));
+}
+.ribbon[data-marked] > div {
+  visibility: visible;
+  transform: none;
+}
+.ribbon svg {
+  display: block;
+  width: calc(var(--wide) * 120 / 36);
+  max-width: none;
+  height: auto;
+  margin-left: calc(var(--wide) * -42 / 36);
+}
+@media (min-width: 1024px) {
+  .ribbon {
+    --wide: 32px;
+    --peek: 152px;
+  }
+  .ribbon > div {
+    right: 12px;
+  }
+}

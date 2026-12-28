@@ -23,6 +23,10 @@ export type VoiceNote = Anchor & {
   by?: Writer;
 };
 export type Note = { id: string; paragraph: number; text: string };
+/** A place in a book: a paragraph, and how many letters into it. */
+export type Spot = { paragraph: number; letter: number };
+/** A bookmarked page, by the first letter that was on it. */
+export type PageMark = Spot & { id: string };
 export type Review = { rating: number; text: string };
 
 /** What one reader has done with one book. */
@@ -31,6 +35,7 @@ export type Marks = {
   comments: Comment[];
   voiceNotes: VoiceNote[];
   notes: Note[];
+  bookmarks: PageMark[];
   liked: boolean;
   review: Review | null;
 };
@@ -40,6 +45,7 @@ export const noMarks: Marks = {
   comments: [],
   voiceNotes: [],
   notes: [],
+  bookmarks: [],
   liked: false,
   review: null,
 };

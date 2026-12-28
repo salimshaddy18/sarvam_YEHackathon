@@ -72,6 +72,13 @@ function copyScreen({ pane, screen }: Spot, width: number, perScreen: number) {
     printed.style.width = `${pitch}px`;
     view.append(printed);
   }
+  // So does a bookmark left in this page.
+  const ribbon = pane.querySelector(`[data-ribbon="${screen}"][data-marked]`);
+  if (ribbon) {
+    const hanging = ribbon.cloneNode(true) as HTMLElement;
+    hanging.style.left = "0";
+    view.append(hanging);
+  }
   return view;
 }
 
