@@ -576,6 +576,10 @@ export const mr: Messages = {
     failed: "हे झालं नाही. पुन्हा प्रयत्न करा.",
   },
   habit: {
+    streakBegun: "तुमची साखळी सुरू झाली",
+    streakAgain: "पुन्हा सुरुवात करायची?",
+    streakAgainHint: "आज फक्त एक मिनिट वाचा, नवी साखळी सुरू होईल.",
+    streakToday: "आज एक मिनिट वाचा आणि सलग {days} पूर्ण करा.",
     todayCounts: "आजचा दिवसही जमा झाला. उद्या भेटू!",
     nextReward: "पुढचं बक्षीस {days} दूर: {reward}",
     rewardTitle: "तुम्हाला बक्षीस मिळालं",

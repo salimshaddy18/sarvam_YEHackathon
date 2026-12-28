@@ -576,6 +576,10 @@ export const kn: Messages = {
     failed: "ಇದು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   },
   habit: {
+    streakBegun: "ನಿಮ್ಮ ಓದಿನ ಸರಣಿ ಶುರುವಾಗಿದೆ",
+    streakAgain: "ಮತ್ತೆ ಶುರು ಮಾಡೋಣವೇ?",
+    streakAgainHint: "ಇವತ್ತು ಒಂದೇ ನಿಮಿಷ ಓದಿ, ಹೊಸ ಸರಣಿ ಶುರುವಾಗುತ್ತೆ.",
+    streakToday: "ಇವತ್ತು ಒಂದು ನಿಮಿಷ ಓದಿದರೆ ಸತತ {days} ಆಗುತ್ತೆ.",
     todayCounts: "ಇವತ್ತಿನ ದಿನವೂ ಲೆಕ್ಕಕ್ಕೆ ಸೇರಿತು. ನಾಳೆ ಮತ್ತೆ ಸಿಗೋಣ!",
     nextReward: "ಮುಂದಿನ ಬಹುಮಾನಕ್ಕೆ ಇನ್ನೂ {days}: {reward}",
     rewardTitle: "ನಿಮಗೆ ಒಂದು ಬಹುಮಾನ ಸಿಕ್ಕಿದೆ",

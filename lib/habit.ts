@@ -55,9 +55,11 @@ export const formatDay = (
   options: Omit<Parameters<typeof formatDate>[2], "timeZone">,
 ) => formatDate(parse(day), language, { ...options, timeZone: "UTC" });
 
-/** A short name for the day. Tamil's usual ones are too wide for a phone. */
+/** A short name for the day. Tamil's and Malayalam's usual ones are too wide for a phone. */
 export const formatWeekday = (day: string, language: Language) =>
-  formatDay(day, language, { weekday: language === "ta" ? "narrow" : "short" });
+  formatDay(day, language, {
+    weekday: language === "ta" || language === "ml" ? "narrow" : "short",
+  });
 
 /** "1 hour 20 minutes", in the reader's language. */
 export function formatTime(minutes: number, language: Language) {

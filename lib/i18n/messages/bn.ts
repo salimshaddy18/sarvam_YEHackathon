@@ -576,6 +576,10 @@ export const bn: Messages = {
     failed: "এটা হল না। আবার চেষ্টা করুন।",
   },
   habit: {
+    streakBegun: "আপনার ধারা শুরু হয়ে গেছে",
+    streakAgain: "আবার শুরু করবেন?",
+    streakAgainHint: "আজ মাত্র এক মিনিট পড়ুন, নতুন ধারা শুরু হয়ে যাবে।",
+    streakToday: "আজ এক মিনিট পড়লেই টানা {days} হয়ে যাবে।",
     todayCounts: "আজকের দিনটাও যোগ হল। কাল আবার দেখা হবে!",
     nextReward: "পরের পুরস্কার আর {days} দূরে: {reward}",
     rewardTitle: "আপনি একটা পুরস্কার পেলেন",

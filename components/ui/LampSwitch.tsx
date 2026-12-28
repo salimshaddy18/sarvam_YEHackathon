@@ -2,7 +2,7 @@
 
 import { useRef, useSyncExternalStore } from "react";
 import { useI18n } from "@/lib/i18n/client";
-import { themeCookie, type Theme } from "@/lib/theme";
+import { colourBars, themeCookie, type Theme } from "@/lib/theme";
 import styles from "./lamp.module.css";
 
 const page = () => document.documentElement;
@@ -27,6 +27,7 @@ export function LampSwitch({ theme }: { theme: Theme }) {
     document.cookie = `${themeCookie}=${next}; path=/; max-age=31536000; samesite=lax`;
     const apply = () => {
       page().dataset.theme = next;
+      colourBars();
     };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still || !document.startViewTransition || !button.current)

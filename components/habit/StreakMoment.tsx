@@ -1,12 +1,12 @@
 "use client";
 
-import { X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Streak } from "@/app/api/streak/route";
 import { ReaderBook } from "@/components/card/ReaderBook";
 import { EmblemArt } from "@/components/card/CoverArt";
+import { buttonStyle } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { titleOf } from "@/lib/card";
 import { formatUnit } from "@/lib/i18n/format";
@@ -15,25 +15,32 @@ import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { useNextReward } from "./useNextReward";
 import { WearButton } from "./WearButton";
+import { WeekRow } from "./WeekRow";
 
 /** What this device has already told this reader. */
-type Told = { day: string; rewards: string[] };
+type Told = {
+  /** The last day the streak greeted them. */
+  opened: string;
+  /** The last day they heard that their reading counts. */
+  day: string;
+  rewards: string[];
+};
 
 /** Time for the last minute of reading to be saved. */
 const pause = 1200;
-const noticeTime = 8000;
 /** A reward earned on another device is still news for this long. */
 const newsDays = 7;
 
+const nothing: Told = { opened: "", day: "", rewards: [] };
 // For browsers that do not let us store anything.
 const memory = new Map<string, Told>();
 
 function readTold(key: string): Told {
   try {
     const kept = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (kept) return { day: "", rewards: [], ...kept };
+    if (kept) return { ...nothing, ...kept };
   } catch {}
-  return memory.get(key) ?? { day: "", rewards: [] };
+  return memory.get(key) ?? nothing;
 }
 
 function tell(key: string, told: Told) {
@@ -44,21 +51,23 @@ function tell(key: string, told: Told) {
 }
 
 /**
- * Once a day, when today's reading counts: a short word about the run, or a
- * reward. It waits until they come out of the book, so it never interrupts the
- * reading, and stays out of Battle.
+ * The streak, in the middle of the screen: when they first open the app on a
+ * new day, and again when today's reading counts. A new reward takes its place.
+ * It waits until they come out of the book, so it never interrupts the reading,
+ * and stays out of Battle.
  */
 export function StreakMoment({ user }: { user: string }) {
   const path = usePathname();
   const quiet = path.startsWith("/battle");
   const [streak, setStreak] = useState<Streak | null>(null);
-  const [show, setShow] = useState<"notice" | "reward" | null>(null);
+  const [show, setShow] = useState<"streak" | "reward" | null>(null);
 
   useEffect(() => {
     const key = `bookedin:streak:${user}`;
-    if (quiet || readTold(key).day === today()) return;
+    if (quiet) return;
     let gone = false;
-    const timer = setTimeout(async () => {
+    let timer: ReturnType<typeof setTimeout>;
+    async function look() {
       const answer: Streak | null = await fetch("/api/streak", {
         cache: "no-store",
       })
@@ -66,78 +75,143 @@ export function StreakMoment({ user }: { user: string }) {
         .catch(() => null);
       if (gone || !answer) return;
       const told = readTold(key);
+      const counts = answer.week.some(({ day }) => day === answer.day);
       const news = answer.earned.filter(
         ({ emblem, on }) =>
           !told.rewards.includes(emblem) && on > addDays(answer.day, -newsDays),
       );
+      const isNew = counts
+        ? told.day !== answer.day
+        : told.opened !== answer.day;
+      if (!isNew) return;
       tell(key, {
-        day: answer.day,
+        opened: answer.day,
+        day: counts ? answer.day : told.day,
         rewards: answer.earned.map(({ emblem }) => emblem),
       });
-      if (news.length === 0 && answer.run < 2) return;
       setStreak(answer);
-      setShow(news.length > 0 ? "reward" : "notice");
-    }, pause);
+      setShow(news.length > 0 ? "reward" : "streak");
+    }
+    function wait() {
+      clearTimeout(timer);
+      if (document.hidden || readTold(key).day === today()) return;
+      timer = setTimeout(look, pause);
+    }
+    wait();
+    // On a phone the app often stays open overnight.
+    document.addEventListener("visibilitychange", wait);
     return () => {
       gone = true;
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", wait);
     };
   }, [path, quiet, user]);
 
-  useEffect(() => {
-    if (show !== "notice") return;
-    const timer = setTimeout(() => setShow(null), noticeTime);
-    return () => clearTimeout(timer);
-  }, [show]);
-
+  const close = () => setShow(null);
   return (
     <>
-      <div
-        role="status"
-        className="pointer-events-none fixed inset-x-4 top-4 z-30 mx-auto max-w-[400px]"
-      >
-        {show === "notice" && streak && !quiet && (
-          <Notice streak={streak} onClose={() => setShow(null)} />
-        )}
-      </div>
+      <Today
+        streak={streak}
+        open={show === "streak" && !quiet}
+        onClose={close}
+      />
       <Reward
         streak={streak}
         open={show === "reward" && !quiet}
-        onClose={() => setShow(null)}
+        onClose={close}
       />
     </>
   );
 }
 
-function Notice({ streak, onClose }: { streak: Streak; onClose: () => void }) {
+/** Their run, the week on its shelf, and the way back into the book. */
+function Today({
+  streak,
+  open,
+  onClose,
+}: {
+  streak: Streak | null;
+  open: boolean;
+  onClose: () => void;
+}) {
   const { language, messages } = useI18n();
   const t = messages.habit;
-  const next = useNextReward(streak.next);
+  const next = useNextReward(streak?.next ?? null);
+  const days = (count: number) => formatUnit(count, "day", language);
+  const run = streak?.run ?? 0;
+  const counts = streak?.week.some(({ day }) => day === streak.day);
+  const known = streak?.books.some(({ slug }) => slug === streak.last);
   return (
-    <div className="rise pointer-events-auto relative flex items-center gap-4 rounded-sheet border border-line bg-surface p-4 pr-12 shadow-float">
-      <EmblemArt
-        emblem={streak.next?.emblem ?? "crown"}
-        className="w-12 shrink-0 text-accent"
-      />
-      <div className="min-w-0">
-        <Link
-          href="/profile?tab=reading"
-          onNavigate={onClose}
-          className="block font-serif text-section font-medium after:absolute after:inset-0"
-        >
-          {fill(t.run, { days: formatUnit(streak.run, "day", language) })}
-        </Link>
-        <p className="mt-1 text-sm text-muted">{next ?? t.todayCounts}</p>
-      </div>
-      <button
-        type="button"
-        aria-label={messages.reader.closeSheet}
-        onClick={onClose}
-        className="absolute top-0 right-0 z-10 grid size-11 cursor-pointer place-items-center text-muted"
-      >
-        <X aria-hidden size={20} strokeWidth={1.5} />
-      </button>
-    </div>
+    <Sheet
+      centred
+      open={open}
+      onClose={onClose}
+      title={t.week}
+      closeLabel={messages.reader.closeSheet}
+    >
+      {open && streak && (
+        <div className="text-center">
+          <EmblemArt
+            emblem={streak.next?.emblem ?? "crown"}
+            className="rise mx-auto w-16 text-accent"
+          />
+          <p className="mt-2 font-serif text-title font-medium text-balance text-accent">
+            {run === 0 ? (
+              t.streakAgain
+            ) : run === 1 ? (
+              t.streakBegun
+            ) : (
+              <Run text={fill(t.run, { days: days(run) })} />
+            )}
+          </p>
+          <p className="mt-2 text-pretty">
+            {counts
+              ? t.todayCounts
+              : run === 0
+                ? t.streakAgainHint
+                : fill(t.streakToday, { days: days(run + 1) })}
+          </p>
+          <div className="mt-6">
+            <WeekRow
+              days={streak.week}
+              today={streak.day}
+              books={streak.books}
+            />
+          </div>
+          {next && <p className="mt-6 text-sm text-muted">{next}</p>}
+          <Link
+            href={
+              counts
+                ? "/profile?tab=reading"
+                : known
+                  ? `/read/${streak.last}`
+                  : "/library"
+            }
+            onNavigate={onClose}
+            className={`mt-4 w-full ${buttonStyle(counts ? "quiet" : "primary")}`}
+          >
+            {counts
+              ? t.seeAll
+              : known
+                ? messages.book.continue
+                : messages.book.start}
+          </Link>
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+/** "12 days in a row", with the number large wherever the language puts it. */
+function Run({ text }: { text: string }) {
+  return text.split(/(\p{Nd}+)/u).map((part, index) =>
+    index % 2 ? (
+      <span key={index} className="text-[48px] leading-[56px]">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   );
 }
 
@@ -157,6 +231,7 @@ function Reward({
   const won = streak?.earned.at(-1);
   return (
     <Sheet
+      centred
       open={open}
       onClose={onClose}
       title={t.rewardTitle}

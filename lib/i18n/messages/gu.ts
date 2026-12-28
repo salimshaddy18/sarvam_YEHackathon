@@ -576,6 +576,10 @@ export const gu: Messages = {
     failed: "આ ન થયું. ફરી પ્રયત્ન કરો.",
   },
   habit: {
+    streakBegun: "સળંગ વાંચન શરૂ થઈ ગયું",
+    streakAgain: "ફરી શરૂ કરીએ?",
+    streakAgainHint: "આજે બસ એક મિનિટ વાંચો, ગણતરી ફરી શરૂ થઈ જશે.",
+    streakToday: "આજે એક મિનિટ વાંચો એટલે સળંગ {days} થઈ જશે.",
     todayCounts: "આજનો દિવસ પણ ગણાઈ ગયો. કાલે ફરી મળીએ!",
     nextReward: "હવે પછીના ઇનામને હજી {days}: {reward}",
     rewardTitle: "તમને એક ઇનામ મળ્યું",

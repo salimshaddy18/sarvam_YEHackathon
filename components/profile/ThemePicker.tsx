@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import {
+  colourBars,
   paletteCookie,
   paletteOf,
   palettes,
@@ -22,6 +23,7 @@ function onChange(changed: () => void) {
 function choose(palette: Palette) {
   document.cookie = `${paletteCookie}=${palette}; path=/; max-age=31536000; samesite=lax`;
   page().dataset.palette = palette;
+  colourBars();
 }
 
 // A few books on a shelf, in the colours of the theme.

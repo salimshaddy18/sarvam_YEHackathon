@@ -110,13 +110,40 @@ export default async function BookPage({
       other.genres.includes(book.genres[0]),
   );
 
+  const credits = classic && (
+    <>
+      <p className="text-sm text-muted">
+        <a
+          href={classic.cover.url}
+          className="underline decoration-line underline-offset-4 hover:decoration-muted"
+        >
+          {fill(
+            classic.cover.kind === "cover" ? t.originalCover : t.titlePage,
+            { year: classic.cover.year },
+          )}
+        </a>
+      </p>
+      <p className="mt-1 text-sm text-muted">
+        <a
+          href={classic.art.url}
+          className="underline decoration-line underline-offset-4 hover:decoration-muted"
+        >
+          {fill(t.painting, {
+            title: classic.art.title,
+            artist: classic.art.artist,
+          })}
+        </a>
+      </p>
+    </>
+  );
+
   return (
     <PageTransition>
       <main className="px-6">
         <Link
           href={back}
           prefetch
-          className="group mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent"
+          className="group mt-2 inline-flex min-h-11 lg:mt-4 items-center gap-2 text-sm font-medium text-accent"
         >
           <ArrowLeft
             aria-hidden
@@ -129,7 +156,7 @@ export default async function BookPage({
 
         {/* Floats let each side flow at its own height, so a short one leaves no
             hole. The order stays right for phones and screen readers. */}
-        <div className="mt-4 flow-root lg:mt-8">
+        <div className="mt-2 flow-root lg:mt-8">
           <div className={left}>
             <OpeningBook
               key={slug}
@@ -137,41 +164,16 @@ export default async function BookPage({
               owner={await getName(user)}
               card={await getCard(user)}
             />
-            {classic && (
-              <>
-                <p className="mt-4 text-center text-sm text-muted">
-                  <a
-                    href={classic.cover.url}
-                    className="underline decoration-line underline-offset-4 hover:decoration-muted"
-                  >
-                    {fill(
-                      classic.cover.kind === "cover"
-                        ? t.originalCover
-                        : t.titlePage,
-                      { year: classic.cover.year },
-                    )}
-                  </a>
-                </p>
-                <p className="mt-1 text-center text-sm text-muted">
-                  <a
-                    href={classic.art.url}
-                    className="underline decoration-line underline-offset-4 hover:decoration-muted"
-                  >
-                    {fill(t.painting, {
-                      title: classic.art.title,
-                      artist: classic.art.artist,
-                    })}
-                  </a>
-                </p>
-              </>
-            )}
+            <div className="mt-4 hidden text-center lg:block">{credits}</div>
           </div>
 
-          <div className={`mt-8 lg:mt-0 ${right}`}>
-            <h1 className="font-serif text-title font-medium text-balance">
+          {/* On phones the way into the book comes right after its name, so
+              nobody has to scroll for it. */}
+          <div className={`mt-4 flex flex-col lg:mt-0 ${right}`}>
+            <h1 className="text-center font-serif text-title font-medium text-balance lg:text-left">
               {book.title}
             </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-6">
+            <p className="flex flex-wrap items-center justify-center gap-x-6 lg:mt-1 lg:justify-start">
               {book.authorSlug ? (
                 <Link
                   href={`/author/${book.authorSlug}`}
@@ -198,31 +200,11 @@ export default async function BookPage({
                 </a>
               )}
             </p>
-            <ul aria-label={t.genre} className="mt-4 flex flex-wrap gap-2">
-              {book.genres.map((name) => (
-                <li key={name}>
-                  <Link
-                    href={`/library?genre=${name}`}
-                    className="inline-flex min-h-11 items-center rounded-control border border-line px-4 text-sm font-medium text-muted hover:border-muted"
-                  >
-                    {messages.genres[name]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 font-serif text-book text-pretty">
-              {book.blurb}
-            </p>
-
-            <div className="mt-6">
-              <p className="mb-2 text-sm text-muted">{place}</p>
-              <ProgressBar value={page / book.pages} label={place} />
-            </div>
-            <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
+            <div className="mt-2 grid grid-cols-2 gap-3 sm:flex lg:order-4 lg:mt-6 sm:flex-wrap">
               <Link
                 href={`/read/${slug}`}
                 prefetch
-                className={`${buttonStyle("primary")}`}
+                className={`col-span-2 ${buttonStyle("primary")}`}
               >
                 {finished ? t.again : page > 0 ? t.continue : t.start}
               </Link>
@@ -251,7 +233,27 @@ export default async function BookPage({
               )}
             </div>
 
-            <div className="mt-6">
+            <div className="mt-6 lg:order-3">
+              <p className="mb-2 text-sm text-muted">{place}</p>
+              <ProgressBar value={page / book.pages} label={place} />
+            </div>
+            <p className="mt-6 lg:order-2 font-serif text-book text-pretty">
+              {book.blurb}
+            </p>
+            <ul aria-label={t.genre} className="mt-4 flex lg:order-1 flex-wrap gap-2">
+              {book.genres.map((name) => (
+                <li key={name}>
+                  <Link
+                    href={`/library?genre=${name}`}
+                    className="inline-flex min-h-11 items-center rounded-control border border-line px-4 text-sm font-medium text-muted hover:border-muted"
+                  >
+                    {messages.genres[name]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 lg:order-5">
               <TalkToBook
                 key={slug}
                 book={{
@@ -264,6 +266,7 @@ export default async function BookPage({
               />
             </div>
 
+            <div className="lg:order-6">
             {book.addedBy && (
               <BookSharing slug={slug} title={book.title} friends={friends} />
             )}
@@ -288,11 +291,13 @@ export default async function BookPage({
                 </a>
               </p>
             )}
+            <div className="mt-1 lg:hidden">{credits}</div>
+            </div>
           </div>
 
           <section
             aria-labelledby="author"
-            className={`mt-12 border-t border-line pt-8 ${left}`}
+            className={`mt-8 border-t border-line pt-6 lg:mt-12 lg:pt-8 ${left}`}
           >
             <h2 id="author" className="font-serif text-section font-medium">
               {about.about}
@@ -301,7 +306,7 @@ export default async function BookPage({
             {author?.years && (
               <p className="text-sm text-muted">{author.years}</p>
             )}
-            <p className="mt-2 line-clamp-6 font-serif text-book break-words">
+            <p className="mt-2 line-clamp-4 font-serif text-book break-words lg:line-clamp-6">
               {author?.about ||
                 fill(book.addedBy ? about.unknownAuthor : about.noAbout, {
                   name: book.author,
@@ -323,7 +328,7 @@ export default async function BookPage({
               </Link>
             )}
           </section>
-          <div className={`mt-12 border-t border-line pt-8 ${right}`}>
+          <div className={`mt-8 border-t border-line pt-6 lg:mt-12 lg:pt-8 ${right}`}>
             <BookReviews
               slug={slug}
               username={user.username}
@@ -337,7 +342,7 @@ export default async function BookPage({
 
           <section
             aria-labelledby="lines"
-            className={`mt-12 border-t border-line pt-8 ${left}`}
+            className={`mt-8 border-t border-line pt-6 lg:mt-12 lg:pt-8 ${left}`}
           >
             <h2 id="lines" className="font-serif text-section font-medium">
               {about.lines}
@@ -370,7 +375,7 @@ export default async function BookPage({
         </div>
 
         {byAuthor.length > 0 && (
-          <div className="mt-16">
+          <div className="mt-12 lg:mt-16">
             <Shelf
               title={fill(about.moreBooks, { name: book.author })}
               books={byAuthor}
@@ -379,7 +384,7 @@ export default async function BookPage({
           </div>
         )}
         {more.length > 0 && (
-          <div className="mt-16">
+          <div className="mt-12 lg:mt-16">
             <Shelf title={t.more} books={more} still />
           </div>
         )}
