@@ -1466,5 +1466,554 @@ export const books: BookData[] = [
         "blurb": "தாயகம் திரும்பும் முன், ஞானி ஒருவர் ஒரு நகரமே கேட்கும் கேள்விகளுக்குப் பதில் சொல்கிறார்: அன்பு, உழைப்பு, குழந்தைகள், துயரம், மகிழ்ச்சி. வாழ்நாள் முழுதும் வைத்திருக்கும் சிறு நூல்."
       }
     }
+  },
+  {
+    "slug": "kim",
+    "gutenberg": 2226,
+    "year": 1901,
+    "genres": [
+      "india",
+      "adventure"
+    ],
+    "cover": {
+      "kind": "titlePage",
+      "year": 1901,
+      "width": 601,
+      "height": 960,
+      "url": "https://commons.wikimedia.org/wiki/File:Kipling_-_Kim,_1901.djvu"
+    },
+    "opening": "He sat, in defiance of municipal orders, astride the gun Zam Zammah on her brick platform opposite the old Ajaib-Gher—the Wonder House, as the natives call the Lahore Museum.",
+    "art": {
+      "title": "An Open-Air Restaurant, Lahore",
+      "artist": "Edwin Lord Weeks",
+      "url": "https://commons.wikimedia.org/wiki/File:Weeks_Edwin_Lord_An_Open-Air_Restaurant_Lahore.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Kim",
+        "author": "Rudyard Kipling",
+        "blurb": "A street boy from Lahore walks the Grand Trunk Road with an old lama who is looking for a holy river. Along the way, spies notice how clever he is."
+      },
+      "hi": {
+        "title": "किम",
+        "author": "रुडयार्ड किपलिंग",
+        "blurb": "लाहौर की गलियों का एक लड़का, पवित्र नदी ढूँढते एक बूढ़े लामा के साथ ग्रैंड ट्रंक रोड पर निकल पड़ता है। रास्ते में जासूसों की नज़र उसकी चतुराई पर पड़ जाती है।"
+      },
+      "mr": {
+        "title": "किम",
+        "author": "रुडयार्ड किपलिंग",
+        "blurb": "लाहोरच्या गल्ल्यांमधला एक मुलगा पवित्र नदी शोधणाऱ्या म्हाताऱ्या लामासोबत ग्रँड ट्रंक रोडवर निघतो. वाटेत त्याची हुशारी हेरांच्या नजरेत भरते."
+      },
+      "ta": {
+        "title": "கிம்",
+        "author": "ருட்யார்ட் கிப்ளிங்",
+        "blurb": "லாகூர் தெருக்களில் வளர்ந்த ஒரு சிறுவன், புனித நதியைத் தேடும் முதிய லாமாவுடன் நெடுஞ்சாலையில் நடக்கிறான். வழியில் அவன் சாமர்த்தியம் உளவாளிகளின் கண்ணில் படுகிறது."
+      }
+    }
+  },
+  {
+    "slug": "indian-fairy-tales",
+    "gutenberg": 7128,
+    "year": 1892,
+    "genres": [
+      "india",
+      "children"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1892,
+      "width": 655,
+      "height": 960,
+      "url": "https://archive.org/details/indianfairytales00jaco"
+    },
+    "opening": "The Bodhisatta was at one time born in the region of Himavanta as a white crane; now Brahmadatta was at that time reigning in Benares.",
+    "art": {
+      "title": "Princess Damayanti Talking with the Royal Swan",
+      "artist": "Raja Ravi Varma",
+      "url": "https://commons.wikimedia.org/wiki/File:Ravi_Varma-Princess_Damayanthi_talking_with_Royal_Swan_about_Nala.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Indian Fairy Tales",
+        "author": "Joseph Jacobs",
+        "blurb": "A talking tortoise, a magic fiddle, a tiger who forgets to say thank you. Twenty-nine stories that Indian grandmothers have told for hundreds of years."
+      },
+      "hi": {
+        "title": "इंडियन फ़ेयरी टेल्स",
+        "author": "जोसेफ़ जेकब्स",
+        "blurb": "बातूनी कछुआ, जादुई सारंगी, और एहसान भूल जाने वाला बाघ। उनतीस कहानियाँ, जो हमारी दादी-नानी सदियों से सुनाती आई हैं।"
+      },
+      "mr": {
+        "title": "इंडियन फेअरी टेल्स",
+        "author": "जोसेफ जेकब्स",
+        "blurb": "बडबडं कासव, जादूची सारंगी आणि उपकार विसरणारा वाघ. आपल्या आजी शेकडो वर्षं सांगत आलेल्या एकोणतीस गोष्टी."
+      },
+      "ta": {
+        "title": "இந்தியன் ஃபேரி டேல்ஸ்",
+        "author": "ஜோசப் ஜேக்கப்ஸ்",
+        "blurb": "வாயாடி ஆமை, மந்திர வாத்தியம், நன்றி மறந்த புலி. நம் பாட்டிகள் பல நூறு ஆண்டுகளாகச் சொல்லிவரும் இருபத்தொன்பது கதைகள்."
+      }
+    },
+    "aliases": [
+      "Panchatantra",
+      "Jataka",
+      "folk tales"
+    ]
+  },
+  {
+    "slug": "twenty-two-goblins",
+    "gutenberg": 2290,
+    "year": 1917,
+    "genres": [
+      "india",
+      "mystery"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1917,
+      "width": 668,
+      "height": 960,
+      "url": "https://archive.org/details/twentytwogoblins00ryde"
+    },
+    "opening": "On the bank of the Godavari River is a kingdom called the Abiding Kingdom.",
+    "art": {
+      "title": "Two Men Contemplating the Moon",
+      "artist": "Caspar David Friedrich",
+      "url": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Zwei_M%C3%A4nner_in_Betrachtung_des_Mondes.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Twenty-Two Goblins",
+        "author": "Arthur W. Ryder",
+        "blurb": "Night after night a king carries a body through a burning ground, and the goblin inside it tells him riddles. You may know them as the tales of Vikram and Betal."
+      },
+      "hi": {
+        "title": "ट्वेंटी-टू गॉब्लिंस",
+        "author": "आर्थर राइडर",
+        "blurb": "एक राजा रात में श्मशान से शव उठाकर चलता है, और उसमें बैठा बेताल उसे पहेलियों भरी कहानियाँ सुनाता है। जी हाँ, वही विक्रम और बेताल।"
+      },
+      "mr": {
+        "title": "ट्वेंटी-टू गॉब्लिन्स",
+        "author": "आर्थर रायडर",
+        "blurb": "एक राजा रात्री स्मशानातून प्रेत खांद्यावर घेऊन निघतो, आणि त्यातला वेताळ त्याला कोड्यांच्या गोष्टी सांगतो. हो, तेच विक्रम आणि वेताळ."
+      },
+      "ta": {
+        "title": "ட்வென்டி-டூ காப்ளின்ஸ்",
+        "author": "ஆர்தர் ரைடர்",
+        "blurb": "ஓர் அரசன் இரவில் சுடுகாட்டிலிருந்து ஓர் உடலைச் சுமந்து செல்கிறான். அதற்குள் இருக்கும் வேதாளம் புதிர்க் கதைகள் சொல்கிறது. ஆம், அதே விக்ரமாதித்தனும் வேதாளமும்தான்."
+      }
+    },
+    "aliases": [
+      "Vikram Betal",
+      "Vikram and Vetal",
+      "Vikram aur Betaal",
+      "Baital Pachisi",
+      "विक्रम बेताल",
+      "विक्रम वेताळ",
+      "வேதாளம்"
+    ]
+  },
+  {
+    "slug": "golden-threshold",
+    "gutenberg": 680,
+    "year": 1905,
+    "genres": [
+      "poetry",
+      "india"
+    ],
+    "cover": {
+      "kind": "titlePage",
+      "year": 1916,
+      "width": 588,
+      "height": 960,
+      "url": "https://archive.org/details/goldenthreshold00naidiala"
+    },
+    "opening": "Lightly, O lightly we bear her along, She sways like a flower in the wind of our song; She skims like a bird on the foam of a stream, She floats like a laugh from the lips of a dream.",
+    "art": {
+      "title": "Lady Playing the Swarbat",
+      "artist": "Raja Ravi Varma",
+      "url": "https://commons.wikimedia.org/wiki/File:Ravi_Varma-Lady_playing_the_swarbat.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Golden Threshold",
+        "author": "Sarojini Naidu",
+        "blurb": "Palanquin bearers, songs in praise of henna, nightfall over Hyderabad. The first poems of the woman India came to call its nightingale."
+      },
+      "hi": {
+        "title": "द गोल्डन थ्रेशोल्ड",
+        "author": "सरोजिनी नायडू",
+        "blurb": "पालकी उठाते कहार, मेहंदी के गीत, और शाम के हैदराबाद की रौनक। भारत कोकिला की कविताओं की पहली किताब।"
+      },
+      "mr": {
+        "title": "द गोल्डन थ्रेशोल्ड",
+        "author": "सरोजिनी नायडू",
+        "blurb": "पालखीचे भोई, मेंदीची गाणी आणि संध्याकाळचं हैदराबाद. भारत कोकिळेच्या कवितांचं पहिलं पुस्तक."
+      },
+      "ta": {
+        "title": "த கோல்டன் த்ரெஷோல்ட்",
+        "author": "சரோஜினி நாயுடு",
+        "blurb": "பல்லக்குத் தூக்குவோர், மருதாணிப் பாடல்கள், அந்திநேர ஹைதராபாத். இந்தியாவின் கவிக்குயில் எழுதிய முதல் கவிதைத் தொகுப்பு."
+      }
+    }
+  },
+  {
+    "slug": "crescent-moon",
+    "gutenberg": 6520,
+    "year": 1913,
+    "genres": [
+      "poetry",
+      "children",
+      "india"
+    ],
+    "cover": {
+      "kind": "titlePage",
+      "year": 1913,
+      "width": 594,
+      "height": 960,
+      "url": "https://archive.org/details/crescentmoonchil01tago"
+    },
+    "opening": "I PACED alone on the road across the field while the sunset was hiding its last gold like a miser.",
+    "art": {
+      "title": "Yashoda with Krishna",
+      "artist": "Raja Ravi Varma",
+      "url": "https://commons.wikimedia.org/wiki/File:Yashoda_with_Krishna,_Raja_Ravi_Varma.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Crescent Moon",
+        "author": "Rabindranath Tagore",
+        "blurb": "Paper boats, clouds that ask you to play, a child asking where he came from. Tagore writes about childhood as if he never left it."
+      },
+      "hi": {
+        "title": "द क्रेसेंट मून",
+        "author": "रवींद्रनाथ ठाकुर",
+        "blurb": "काग़ज़ की नावें, खेलने बुलाते बादल, और माँ से पूछता बच्चा कि मैं कहाँ से आया। बचपन की कविताएँ, जैसे ठाकुर कभी बड़े हुए ही न हों।"
+      },
+      "mr": {
+        "title": "द क्रेसेंट मून",
+        "author": "रवींद्रनाथ टागोर",
+        "blurb": "कागदाच्या होड्या, खेळायला बोलावणारे ढग, आणि मी कुठून आलो असं आईला विचारणारं मूल. बालपणाच्या कविता, जणू टागोर कधी मोठे झालेच नाहीत."
+      },
+      "ta": {
+        "title": "த க்ரெசன்ட் மூன்",
+        "author": "ரவீந்திரநாத் தாகூர்",
+        "blurb": "காகிதக் கப்பல்கள், விளையாட அழைக்கும் மேகங்கள், நான் எங்கிருந்து வந்தேன் என்று அம்மாவிடம் கேட்கும் குழந்தை. குழந்தைப் பருவத்தைப் பற்றிய தாகூரின் கவிதைகள்."
+      }
+    },
+    "aliases": [
+      "Shishu"
+    ]
+  },
+  {
+    "slug": "little-women",
+    "gutenberg": 37106,
+    "year": 1868,
+    "genres": [
+      "classics",
+      "children"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1896,
+      "width": 320,
+      "height": 469,
+      "url": "https://www.gutenberg.org/ebooks/37106"
+    },
+    "opening": "\"Christmas won't be Christmas without any presents,\" grumbled Jo, lying on the rug.",
+    "art": {
+      "title": "The Daughters of Edward Darley Boit",
+      "artist": "John Singer Sargent",
+      "url": "https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_001.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Little Women",
+        "author": "Louisa May Alcott",
+        "blurb": "Meg, Jo, Beth and Amy have little money, a father away at war, and each other. Four sisters grow up, quarrel, dream and find out what they want."
+      },
+      "hi": {
+        "title": "लिटिल वीमेन",
+        "author": "लुइसा मे अल्कॉट",
+        "blurb": "मेग, जो, बेथ और एमी के पास पैसे कम हैं, पिता जंग पर हैं, पर वे एक-दूसरे के साथ हैं। चार बहनों के लड़ने-झगड़ने, सपने देखने और बड़े होने की कहानी।"
+      },
+      "mr": {
+        "title": "लिटल विमेन",
+        "author": "लुइसा मे अल्कॉट",
+        "blurb": "मेग, जो, बेथ आणि एमीकडे पैसे कमी आहेत, वडील युद्धावर आहेत, पण त्या एकमेकींसोबत आहेत. चार बहिणींच्या भांडणांची, स्वप्नांची आणि मोठं होण्याची गोष्ट."
+      },
+      "ta": {
+        "title": "லிட்டில் விமன்",
+        "author": "லூயிசா மே ஆல்காட்",
+        "blurb": "மெக், ஜோ, பெத், ஏமி. பணம் குறைவு, அப்பா போரில் இருக்கிறார், ஆனால் நால்வரும் ஒன்றாக இருக்கிறார்கள். சண்டையும் கனவுகளுமாக வளரும் நான்கு சகோதரிகளின் கதை."
+      }
+    }
+  },
+  {
+    "slug": "tom-sawyer",
+    "gutenberg": 74,
+    "year": 1876,
+    "genres": [
+      "children",
+      "adventure"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1876,
+      "width": 752,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/74"
+    },
+    "opening": "“Tom!” No answer. “TOM!” No answer.",
+    "art": {
+      "title": "Snap the Whip",
+      "artist": "Winslow Homer",
+      "url": "https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_Snap_the_Whip_(Butler_Institute_of_American_Art).jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Adventures of Tom Sawyer",
+        "author": "Mark Twain",
+        "blurb": "Tom would rather do anything than school. Then he and Huck Finn sneak into a graveyard at midnight, and see something they were never meant to see."
+      },
+      "hi": {
+        "title": "द एडवेंचर्स ऑफ़ टॉम सॉयर",
+        "author": "मार्क ट्वेन",
+        "blurb": "स्कूल से बचने के लिए टॉम कुछ भी कर सकता है। फिर एक आधी रात वह और हक फ़िन क़ब्रिस्तान जाते हैं, और वह देख लेते हैं जो उन्हें नहीं देखना था।"
+      },
+      "mr": {
+        "title": "द अ‍ॅडव्हेंचर्स ऑफ टॉम सॉयर",
+        "author": "मार्क ट्वेन",
+        "blurb": "शाळा चुकवण्यासाठी टॉम काहीही करू शकतो. मग एका मध्यरात्री तो आणि हक फिन कब्रस्तानात जातात, आणि जे पाहायला नको होतं तेच पाहतात."
+      },
+      "ta": {
+        "title": "தி அட்வென்ச்சர்ஸ் ஆஃப் டாம் சாயர்",
+        "author": "மார்க் ட்வைன்",
+        "blurb": "பள்ளிக்குப் போகாமலிருக்க டாம் என்ன வேண்டுமானாலும் செய்வான். ஒரு நள்ளிரவில் அவனும் ஹக் ஃபின்னும் கல்லறைக்குப் போய், பார்க்கக் கூடாத ஒன்றைப் பார்த்துவிடுகிறார்கள்."
+      }
+    },
+    "aliases": [
+      "Huckleberry Finn"
+    ]
+  },
+  {
+    "slug": "peter-pan",
+    "gutenberg": 16,
+    "year": 1911,
+    "genres": [
+      "children",
+      "adventure"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1911,
+      "width": 685,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/16"
+    },
+    "opening": "All children, except one, grow up.",
+    "art": {
+      "title": "Carnation, Lily, Lily, Rose",
+      "artist": "John Singer Sargent",
+      "url": "https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Carnation,_Lily,_Lily,_Rose_-_Google_Art_Project.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "Peter Pan",
+        "author": "J. M. Barrie",
+        "blurb": "A boy who will not grow up flies in through the nursery window, looking for his shadow. By morning Wendy and her brothers are on their way to the Neverland."
+      },
+      "hi": {
+        "title": "पीटर पैन",
+        "author": "जे. एम. बैरी",
+        "blurb": "एक लड़का जो कभी बड़ा नहीं होना चाहता, अपनी परछाईं ढूँढता हुआ खिड़की से उड़कर अंदर आ जाता है। फिर वेंडी और उसके भाई उड़ चलते हैं नेवरलैंड।"
+      },
+      "mr": {
+        "title": "पीटर पॅन",
+        "author": "जे. एम. बॅरी",
+        "blurb": "कधीच मोठं व्हायचं नसलेला एक मुलगा आपली सावली शोधत खिडकीतून उडत आत येतो. मग वेंडी आणि तिचे भाऊ नेव्हरलँडकडे उडत निघतात."
+      },
+      "ta": {
+        "title": "பீட்டர் பேன்",
+        "author": "ஜே. எம். பேரி",
+        "blurb": "வளரவே விரும்பாத ஒரு சிறுவன், தன் நிழலைத் தேடி ஜன்னல் வழியாகப் பறந்து வருகிறான். பிறகு வெண்டியும் அவள் தம்பிகளும் நெவர்லேண்டுக்குப் பறக்கிறார்கள்."
+      }
+    },
+    "aliases": [
+      "Peter and Wendy"
+    ]
+  },
+  {
+    "slug": "moonstone",
+    "gutenberg": 155,
+    "year": 1868,
+    "genres": [
+      "mystery",
+      "classics"
+    ],
+    "cover": {
+      "kind": "titlePage",
+      "year": 1868,
+      "width": 569,
+      "height": 960,
+      "url": "https://archive.org/details/moonstoneromance01coll"
+    },
+    "opening": "I address these lines—written in India—to my relatives in England.",
+    "art": {
+      "title": "Moonlight Scene near Leeds",
+      "artist": "John Atkinson Grimshaw",
+      "url": "https://commons.wikimedia.org/wiki/File:John_Atkinson_Grimshaw_(1836-1893)_-_Moonlight_Scene_near_Leeds_-_1983.396_-_Kirklees_Museums_and_Galleries.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Moonstone",
+        "author": "Wilkie Collins",
+        "blurb": "A yellow diamond, stolen long ago from an Indian temple, vanishes on the night of Rachel’s birthday. Everyone in the house tells the story, and nobody tells all of it."
+      },
+      "hi": {
+        "title": "द मूनस्टोन",
+        "author": "विल्की कॉलिंस",
+        "blurb": "भारत के एक मंदिर से बरसों पहले चुराया गया पीला हीरा, रेचल के जन्मदिन की रात ग़ायब हो जाता है। घर का हर आदमी कहानी सुनाता है, पर पूरी बात कोई नहीं बताता।"
+      },
+      "mr": {
+        "title": "द मूनस्टोन",
+        "author": "विल्की कॉलिन्स",
+        "blurb": "भारतातल्या एका देवळातून फार पूर्वी चोरलेला पिवळा हिरा, रेचलच्या वाढदिवसाच्या रात्री गायब होतो. घरातला प्रत्येक जण गोष्ट सांगतो, पण पूर्ण गोष्ट कुणीच सांगत नाही."
+      },
+      "ta": {
+        "title": "த மூன்ஸ்டோன்",
+        "author": "வில்கி காலின்ஸ்",
+        "blurb": "இந்தியக் கோயில் ஒன்றிலிருந்து முன்பு திருடப்பட்ட மஞ்சள் வைரம், ரேச்சலின் பிறந்தநாள் இரவில் காணாமல் போகிறது. வீட்டில் எல்லோரும் கதை சொல்கிறார்கள், யாரும் முழுவதையும் சொல்வதில்லை."
+      }
+    }
+  },
+  {
+    "slug": "phantom-of-the-opera",
+    "gutenberg": 175,
+    "year": 1910,
+    "genres": [
+      "mystery"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1911,
+      "width": 640,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/175"
+    },
+    "opening": "The Opera ghost really existed.",
+    "art": {
+      "title": "The Ballet Class",
+      "artist": "Edgar Degas",
+      "url": "https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_The_Ballet_Class_-_Google_Art_Project.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Phantom of the Opera",
+        "author": "Gaston Leroux",
+        "blurb": "A masked man lives beneath the Paris Opera. He teaches Christine to sing like an angel, and he does not mean to share her with anyone."
+      },
+      "hi": {
+        "title": "द फ़ैंटम ऑफ़ द ओपेरा",
+        "author": "गैस्टन लरू",
+        "blurb": "पेरिस ओपेरा के तहख़ानों में एक नक़ाबपोश रहता है। वह क्रिस्टीन को फ़रिश्तों जैसा गाना सिखाता है, और उसे किसी और का होने नहीं देना चाहता।"
+      },
+      "mr": {
+        "title": "द फँटम ऑफ द ऑपेरा",
+        "author": "गॅस्टन लरू",
+        "blurb": "पॅरिस ऑपेराच्या तळघरात एक मुखवटाधारी माणूस राहतो. तो क्रिस्टीनला देवदूतासारखं गायला शिकवतो, आणि तिला दुसऱ्या कुणाची होऊ द्यायला तयार नाही."
+      },
+      "ta": {
+        "title": "த ஃபேன்டம் ஆஃப் தி ஓபரா",
+        "author": "காஸ்டன் லெரூ",
+        "blurb": "பாரிஸ் ஓபராவின் நிலவறையில் ஒரு முகமூடி மனிதன் வாழ்கிறான். கிறிஸ்டீனுக்குத் தேவதைபோலப் பாடக் கற்றுத்தருகிறான். அவளை வேறு யாருக்கும் விட்டுத்தர அவன் தயாராக இல்லை."
+      }
+    }
+  },
+  {
+    "slug": "call-of-the-wild",
+    "gutenberg": 215,
+    "year": 1903,
+    "genres": [
+      "adventure"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1903,
+      "width": 463,
+      "height": 700,
+      "url": "https://www.gutenberg.org/ebooks/215"
+    },
+    "opening": "Buck did not read the newspapers, or he would have known that trouble was brewing, not alone for himself, but for every tide-water dog, strong of muscle",
+    "art": {
+      "title": "Lone Wolf",
+      "artist": "Alfred Wierusz-Kowalski",
+      "url": "https://commons.wikimedia.org/wiki/File:Alfred_Wierusz-Kowalski_-_Samotny_wilk.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Call of the Wild",
+        "author": "Jack London",
+        "blurb": "Buck, a pampered house dog, is stolen and sold to pull sleds in the frozen north. The harder life gets, the more clearly he hears something calling from the forest."
+      },
+      "hi": {
+        "title": "द कॉल ऑफ़ द वाइल्ड",
+        "author": "जैक लंदन",
+        "blurb": "लाड़-प्यार में पले कुत्ते बक को चुराकर बर्फ़ीले उत्तर में स्लेज खींचने के लिए बेच दिया जाता है। ज़िंदगी जितनी मुश्किल होती है, जंगल की पुकार उतनी ही साफ़ सुनाई देती है।"
+      },
+      "mr": {
+        "title": "द कॉल ऑफ द वाइल्ड",
+        "author": "जॅक लंडन",
+        "blurb": "लाडात वाढलेल्या बक नावाच्या कुत्र्याला चोरून, बर्फाळ उत्तरेत स्लेज ओढण्यासाठी विकलं जातं. आयुष्य जितकं कठीण होतं, तितकी जंगलाची हाक त्याला स्पष्ट ऐकू येते."
+      },
+      "ta": {
+        "title": "த கால் ஆஃப் த வைல்ட்",
+        "author": "ஜாக் லண்டன்",
+        "blurb": "செல்லமாக வளர்ந்த பக் என்ற நாயைத் திருடி, பனி உறைந்த வடக்கில் வண்டி இழுக்க விற்றுவிடுகிறார்கள். வாழ்க்கை கடினமாக ஆக, காட்டின் அழைப்பு அதற்குத் தெளிவாகக் கேட்கிறது."
+      }
+    }
+  },
+  {
+    "slug": "doctor-moreau",
+    "gutenberg": 159,
+    "year": 1896,
+    "genres": [
+      "scifi"
+    ],
+    "cover": {
+      "kind": "cover",
+      "year": 1896,
+      "width": 648,
+      "height": 960,
+      "url": "https://www.gutenberg.org/ebooks/159"
+    },
+    "opening": "On February the First 1887, the Lady Vain was lost by collision with a derelict when about the latitude 1° S.",
+    "art": {
+      "title": "The Dream",
+      "artist": "Henri Rousseau",
+      "url": "https://commons.wikimedia.org/wiki/File:Henri_Rousseau_005.jpg"
+    },
+    "text": {
+      "en": {
+        "title": "The Island of Doctor Moreau",
+        "author": "H. G. Wells",
+        "blurb": "A shipwrecked man is taken to an island where the servants have odd ears and recite strange laws at night. Then he learns what the doctor does in the locked room."
+      },
+      "hi": {
+        "title": "द आइलैंड ऑफ़ डॉक्टर मोरो",
+        "author": "एच. जी. वेल्स",
+        "blurb": "जहाज़ डूबने से बचा एक आदमी ऐसे टापू पर पहुँचता है, जहाँ के लोगों के कान अजीब हैं और वे रात को अनोखे नियम दोहराते हैं। फिर उसे पता चलता है कि बंद कमरे में डॉक्टर क्या करता है।"
+      },
+      "mr": {
+        "title": "द आयलंड ऑफ डॉक्टर मोरो",
+        "author": "एच. जी. वेल्स",
+        "blurb": "जहाज बुडून वाचलेला एक माणूस अशा बेटावर पोहोचतो, जिथल्या लोकांचे कान विचित्र आहेत आणि ते रात्री अजब नियम म्हणतात. मग बंद खोलीत डॉक्टर काय करतो, हे त्याला कळतं."
+      },
+      "ta": {
+        "title": "தி ஐலண்ட் ஆஃப் டாக்டர் மோரோ",
+        "author": "எச். ஜி. வெல்ஸ்",
+        "blurb": "கப்பல் விபத்தில் தப்பிய ஒருவர் ஒரு தீவை அடைகிறார். அங்கிருப்போரின் காதுகள் விசித்திரமானவை, இரவில் அவர்கள் வினோத விதிகளை ஓதுகிறார்கள். பூட்டிய அறையில் டாக்டர் என்ன செய்கிறார் என்பது பிறகு தெரிகிறது."
+      }
+    }
   }
 ];

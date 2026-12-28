@@ -37,6 +37,18 @@ const threads: Record<string, [cloth: string, pattern: string]> = {
   "war-of-the-worlds": ["#b3452c", "#262a33"],
   "wizard-of-oz": ["#2f8a5b", "#f6e08a"],
   "wuthering-heights": ["#75607a", "#ece0c6"],
+  kim: ["#8a6a3c", "#f1dfb4"],
+  "indian-fairy-tales": ["#b3202a", "#2a1416"],
+  "twenty-two-goblins": ["#6f6a35", "#e4cf8a"],
+  "golden-threshold": ["#c98f1f", "#2c3a63"],
+  "crescent-moon": ["#3b4a73", "#f4e2a8"],
+  "little-women": ["#8fb39a", "#a5432f"],
+  "tom-sawyer": ["#2f3d86", "#d9cda0"],
+  "peter-pan": ["#3f5a2a", "#d8b85a"],
+  moonstone: ["#2f6b5d", "#f3cf5e"],
+  "phantom-of-the-opera": ["#a3232b", "#f2e3c2"],
+  "call-of-the-wild": ["#4f6446", "#e9e4d6"],
+  "doctor-moreau": ["#d08a45", "#3a2a22"],
 };
 
 /** For books that readers wrote or brought themselves. */

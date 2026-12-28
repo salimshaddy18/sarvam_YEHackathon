@@ -23,22 +23,32 @@ START = {
     "alice-in-wonderland": r"CHAPTER I\.",
     "anne-of-green-gables": r"CHAPTER I\.",
     "around-the-world": r"CHAPTER I\.",
+    "call-of-the-wild": r"Chapter I\.",
     "christmas-carol": r"STAVE ONE",
+    "crescent-moon": r"THE HOME$",
+    "doctor-moreau": r"INTRODUCTION\.",
     "dorian-gray": r"THE PREFACE",
     "dracula": r"CHAPTER I\b",
     "emma": r"VOLUME I$",
     "frankenstein": r"Letter 1",
     "gitanjali": r"1\.$",
+    "golden-threshold": r"FOLK SONGS$",
     "great-expectations": r"Chapter I\.",
     "home-and-the-world": r"Chapter One",
     "hound-of-the-baskervilles": r"Chapter 1\.",
     "hungry-stones": r"THE HUNGRY STONES$",
+    "indian-fairy-tales": r"The Lion and the Crane$",
     "invisible-man": r"CHAPTER I\.",
     "jane-eyre": r"CHAPTER I$",
     "jekyll-and-hyde": r"STORY OF THE DOOR$",
     "jungle-book": r"Mowgli’s Brothers",
+    "kim": r"CHAPTER I$",
+    "little-women": r"I\. Playing Pilgrims",
     "looking-glass": r"CHAPTER I\.",
     "moby-dick": r"CHAPTER 1\.",
+    "moonstone": r"PROLOGUE$",
+    "peter-pan": r"Chapter I\.",
+    "phantom-of-the-opera": r"Prologue$",
     "pride-and-prejudice": r"Chapter I\.",
     "ramayana": r"Invocation",
     "secret-garden": r"CHAPTER I\.",
@@ -47,8 +57,10 @@ START = {
     "tale-of-two-cities": r"Book the First",
     "the-prophet": r"THE PROPHET$",
     "time-machine": r"I\.\s+Introduction",
+    "tom-sawyer": r"CHAPTER I$",
     "treasure-island": r"PART ONE",
     "twenty-thousand-leagues": r"PART ONE",
+    "twenty-two-goblins": r"INTRODUCTION$",
     "war-of-the-worlds": r"BOOK ONE",
     "wizard-of-oz": r"Chapter I\b",
     "wuthering-heights": r"CHAPTER I$",
@@ -56,12 +68,22 @@ START = {
 STOP = {
     "dracula": r"THE END$|There’s More to Follow",
     "emma": r"FINIS$",
+    "golden-threshold": r"\[end\]",
     "home-and-the-world": r"The Home and the World",
     "hound-of-the-baskervilles": r"THE END$",
+    "indian-fairy-tales": r"(?i)NOTES AND REFERENCES",
+    "little-women": r"The Works of Louisa",
     "looking-glass": r"THE END$",
+    "phantom-of-the-opera": r"The Paris Opera House$",
     "pride-and-prejudice": r"CHISWICK PRESS",
     "ramayana": r"APPENDIX",
     "shakuntala": r"THE STORY OF SHAKUNTALA|CONTENTS$",
+}
+# These mark their chapters with smaller headings than the others do.
+SMALL_CHAPTERS = {
+    "golden-threshold": {"h3", "h4"},
+    "moonstone": {"h3"},
+    "twenty-two-goblins": {"h3"},
 }
 
 BLOCKS = set(
@@ -74,14 +96,17 @@ SKIP = re.compile(
     r"|x-ebookmaker-pageno|fnanchor|noteref|footnotes?|caption|fig|illus)\b",
     re.I,
 )
+# Little Women prints its captions and every chapter title a second time.
+SKIP_ALSO = {"little-women": re.compile(r"\b(figcenter|figleft|figright|h2a?)\b")}
 ROMAN = re.compile(r"[IVXL]+\.?$")
 
 
 class Reader(html.parser.HTMLParser):
     """Collects (tag, text, group) for every block. A group is one verse."""
 
-    def __init__(self):
+    def __init__(self, skip_also=None):
         super().__init__(convert_charrefs=True)
+        self.skip_also = skip_also
         self.out, self.text, self.stack = [], [], []
         self.skipping = self.group = 0
 
@@ -111,7 +136,9 @@ class Reader(html.parser.HTMLParser):
             return
         if "tei-lg" in css:
             self.group += 1
-        skip = tag in {"style", "script", "title", "sup"} or bool(SKIP.search(css))
+        skip = tag in {"style", "script", "title", "sup"} or bool(
+            SKIP.search(css) or (self.skip_also and self.skip_also.search(css))
+        )
         self.stack.append((tag, css, skip))
         self.skipping += skip
         if skip:
@@ -133,7 +160,7 @@ class Reader(html.parser.HTMLParser):
             self.text.append(data)
 
 
-def read_blocks(path):
+def read_blocks(path, skip_also=None):
     book = zipfile.ZipFile(path)
     package = next(n for n in book.namelist() if n.endswith(".opf"))
     xml = book.read(package).decode()
@@ -146,7 +173,7 @@ def read_blocks(path):
         name = posixpath.join(posixpath.dirname(package), files[key])
         if not re.search(r"html?$", name) or re.search(r"toc|wrap", name):
             continue
-        reader = Reader()
+        reader = Reader(skip_also)
         reader.feed(book.read(name).decode())
         reader.flush()
         blocks += reader.out
@@ -189,6 +216,21 @@ def join_verse(blocks):
     return out
 
 
+def join_first_letters(blocks):
+    """Each tale starts with a picture of its first letter, as its own block."""
+    out, first = [], ""
+    for tag, text, group in blocks:
+        if tag == "p" and re.match(r"([A-Z]|In)$", text):
+            alone = text == "In" or text == "A"
+            first = text + (" " if alone else "")
+            continue
+        if first == "A " and re.match(r"(s|t) ", text):
+            first = "A"
+        out.append((tag, first + text, group))
+        first = ""
+    return out
+
+
 def mark_chapters(slug, blocks):
     """Yields (kind, text), where kind is chapter, heading or text."""
     if slug == "the-prophet":
@@ -215,7 +257,16 @@ def mark_chapters(slug, blocks):
             elif re.match(r"\d+\. ", text):
                 continue  # The footnotes at the end of each chapter.
             text = re.sub(r"\s*\[\d+\]", "", text)
-        elif tag in {"h1", "h2"} and not (
+        elif slug == "doctor-moreau" and re.match(
+            r"The Island of Doctor Moreau$|\(The Story written", text
+        ):
+            continue  # The title again, after the introduction.
+        elif slug == "crescent-moon" and text.startswith("["):
+            continue  # Captions of pictures that are not in our text.
+        elif slug == "golden-threshold" and tag == "h5":
+            # Most are the first line of a verse, set in capitals.
+            kind = "chapter" if text.startswith("ODE TO") else "text"
+        elif tag in SMALL_CHAPTERS.get(slug, {"h1", "h2"}) and not (
             ROMAN.match(text) and slug != "gitanjali"
         ):
             kind = "chapter"
@@ -247,18 +298,23 @@ def mark_prophet(blocks):
 
 
 def tidy_title(text):
-    return re.sub(r"\.?\s*\n\s*", " · ", text.strip()).strip(" .")
+    text = re.sub(r"^(Chapter [IVXL]+) (?=\S)", r"\1\n", text.strip())
+    return re.sub(r"\.?\s*\n\s*", " · ", text).strip(" .")
 
 
 def build(slug):
-    blocks = read_blocks(ROOT / f"public/downloads/{slug}.epub")
+    blocks = read_blocks(
+        ROOT / f"public/downloads/{slug}.epub", SKIP_ALSO.get(slug)
+    )
+    if slug == "indian-fairy-tales":
+        blocks = join_first_letters(blocks)
     if slug == "ramayana":
         blocks = join_verse(blocks)
     if slug != "the-prophet":
         start = next(
             i
             for i, (tag, text, _) in enumerate(blocks)
-            if re.match(START[slug], text) and (tag != "p" or slug == "shakuntala")
+            if re.match(START[slug], text) and (tag not in {"p", "h5"} or slug == "shakuntala")
         )
         blocks = blocks[start:]
         if slug in STOP:
@@ -268,7 +324,8 @@ def build(slug):
 
     paragraphs, chapters, part = [], [], None
     for kind, text in mark_chapters(slug, blocks):
-        if is_noise(text) and not (slug == "gitanjali" and kind == "chapter"):
+        named = slug in {"gitanjali", "crescent-moon"} and kind == "chapter"
+        if is_noise(text) and not named:
             continue
         empty = bool(chapters) and chapters[-1]["start"] == len(paragraphs)
         if kind == "chapter":

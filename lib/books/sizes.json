@@ -11,9 +11,21 @@
     "words": 62185,
     "pages": 282
   },
+  "call-of-the-wild": {
+    "words": 31716,
+    "pages": 151
+  },
   "christmas-carol": {
     "words": 28398,
     "pages": 121
+  },
+  "crescent-moon": {
+    "words": 8174,
+    "pages": 45
+  },
+  "doctor-moreau": {
+    "words": 43268,
+    "pages": 201
   },
   "dorian-gray": {
     "words": 78884,
@@ -35,6 +47,10 @@
     "words": 12034,
     "pages": 107
   },
+  "golden-threshold": {
+    "words": 5222,
+    "pages": 42
+  },
   "great-expectations": {
     "words": 184218,
     "pages": 822
@@ -50,6 +66,10 @@
   "hungry-stones": {
     "words": 48202,
     "pages": 210
+  },
+  "indian-fairy-tales": {
+    "words": 57591,
+    "pages": 256
   },
   "invisible-man": {
     "words": 48162,
@@ -67,6 +87,14 @@
     "words": 50746,
     "pages": 220
   },
+  "kim": {
+    "words": 104503,
+    "pages": 440
+  },
+  "little-women": {
+    "words": 185969,
+    "pages": 828
+  },
   "looking-glass": {
     "words": 29077,
     "pages": 121
@@ -74,6 +102,18 @@
   "moby-dick": {
     "words": 207781,
     "pages": 954
+  },
+  "moonstone": {
+    "words": 194412,
+    "pages": 872
+  },
+  "peter-pan": {
+    "words": 47017,
+    "pages": 198
+  },
+  "phantom-of-the-opera": {
+    "words": 82721,
+    "pages": 367
   },
   "pride-and-prejudice": {
     "words": 121547,
@@ -107,6 +147,10 @@
     "words": 32310,
     "pages": 161
   },
+  "tom-sawyer": {
+    "words": 69700,
+    "pages": 304
+  },
   "treasure-island": {
     "words": 67655,
     "pages": 302
@@ -114,6 +158,10 @@
   "twenty-thousand-leagues": {
     "words": 103985,
     "pages": 449
+  },
+  "twenty-two-goblins": {
+    "words": 38861,
+    "pages": 169
   },
   "war-of-the-worlds": {
     "words": 59738,
