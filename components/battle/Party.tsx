@@ -66,11 +66,13 @@ export function Party({
   return (
     <>
       <div className="text-center">
-        <p className="text-sm text-muted">{fill(battle.roundOf, { round: number, rounds: of })}</p>
+        <p className="text-sm text-muted">
+          {kind === "read" ? battle.quiz.final : fill(battle.roundOf, { round: number, rounds: of })}
+        </p>
         <h1 key={number} className={`mt-1 font-serif text-title font-medium text-balance ${css.stamp}`}>
           {t.kinds[kind].name}
         </h1>
-        {number === of && (
+        {number === of && kind !== "read" && (
           <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-highlight px-3 text-sm font-medium text-ink">
             <Sparkles aria-hidden size={16} strokeWidth={1.5} />
             {battle.double}
@@ -182,7 +184,7 @@ function Talk({
 }
 
 /** Everyone's seal, with a tick for those who are ready. */
-function Crowd({ room, ready }: { room: Room; ready: string[] }) {
+export function Crowd({ room, ready }: { room: Room; ready: string[] }) {
   if (room.players.length < 2) return null;
   return (
     <ul aria-hidden className="mt-3 flex flex-wrap justify-center gap-3">

@@ -2,7 +2,7 @@
 
 import { Flame } from "lucide-react";
 import { playerName, type Room } from "@/lib/battle/shared";
-import { giveTitles } from "@/lib/battle/titles";
+import { callNames, giveTitles } from "@/lib/battle/titles";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
@@ -10,7 +10,14 @@ import css from "./fun.module.css";
 import { Points, signedPoints } from "./Points";
 
 /** Who is here. Once a game has started, a race to the most points. */
-export function PlayerList({ room }: { room: Room }) {
+export function PlayerList({
+  room,
+  pages = 0,
+}: {
+  room: Room;
+  /** In the book they are reading together. */
+  pages?: number;
+}) {
   const { language, messages } = useI18n();
   const { battle: t, auth } = messages;
   const scored = room.status !== "waiting";
@@ -22,7 +29,8 @@ export function PlayerList({ room }: { room: Room }) {
     room.game === "scribble" && room.status === "finished" && room.players.length > 1
       ? giveTitles(room.players, room.typing)
       : null;
-  const called = room.party?.titles;
+  const called = callNames(room);
+  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
   const top = Math.max(1, ...players.map((player) => player.score));
 
   return (
@@ -71,7 +79,7 @@ export function PlayerList({ room }: { room: Room }) {
                   </span>
                   {scored && (
                     <span className="shrink-0 text-right font-medium">
-                      {room.status === "playing" && (room.round ?? room.guess ?? room.party ?? room.story)?.phase === "reveal" && player.gained !== 0 && (
+                      {room.status === "playing" && ((room.round ?? room.guess ?? room.party ?? room.story)?.phase === "reveal" || room.quiz?.phase === "show") && player.gained !== 0 && (
                         <span className="rise mr-2 inline-block text-sm text-muted tabular-nums">
                           {signedPoints(player.gained, language)}
                         </span>
@@ -80,11 +88,26 @@ export function PlayerList({ room }: { room: Room }) {
                     </span>
                   )}
                 </div>
-                {(titles || called?.[player.id]) && (
+                {(titles || called[player.id]) && (
                   <p className="text-sm font-medium text-accent">
-                    {called?.[player.id]
+                    {called[player.id]
                       ? t.party.titles[called[player.id]]
                       : t.titles[titles!.get(player.id)!]}
+                  </p>
+                )}
+                {room.reading && !scored && (
+                  <p className="text-sm text-muted">
+                    {player.page
+                      ? fill(t.reading.page, { page: number.format(player.page), pages: number.format(pages) })
+                      : t.reading.notStarted}
+                  </p>
+                )}
+                {room.quiz?.right && room.status === "finished" && (
+                  <p className="text-sm text-muted">
+                    {fill(t.quiz.score, {
+                      right: number.format(room.quiz.right[player.id] ?? 0),
+                      of: number.format(room.quiz.of),
+                    })}
                   </p>
                 )}
                 {scored && (
@@ -103,6 +126,9 @@ export function PlayerList({ room }: { room: Room }) {
           );
         })}
       </ul>
+      {room.reading && !scored && (
+        <p className="mt-2 text-sm text-muted">{t.reading.seen}</p>
+      )}
     </section>
   );
 }

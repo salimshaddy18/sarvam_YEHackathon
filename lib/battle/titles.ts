@@ -1,4 +1,4 @@
-import type { Player, Stats } from "./shared";
+import type { PartyTitle, Player, Room, Stats } from "./shared";
 
 export type Title =
   | "perfect"
@@ -33,4 +33,22 @@ export function giveTitles(
   }
   for (const { id } of players) if (!given.has(id)) given.set(id, "goodSport");
   return given;
+}
+
+/**
+ * What the AI calls everyone at the end, if this game has that. In Book with
+ * Friends, the questions decide who read the book and who surely did not.
+ */
+export function callNames({ status, players, party, quiz }: Room) {
+  const names: Record<string, PartyTitle | "reader" | "faker"> = { ...party?.titles };
+  const right = quiz?.right;
+  if (status !== "finished" || !right || players.length < 2) return names;
+  const counts = players.map(({ id }) => right[id] ?? 0);
+  const [most, least] = [Math.max(...counts), Math.min(...counts)];
+  if (most > least)
+    for (const { id } of players) {
+      if (right[id] === most) names[id] = "reader";
+      else if ((right[id] ?? 0) === least) names[id] = "faker";
+    }
+  return names;
 }

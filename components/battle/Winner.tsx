@@ -2,7 +2,7 @@
 
 import { ArrowRight, Crown } from "lucide-react";
 import { playerName, type Room } from "@/lib/battle/shared";
-import { giveTitles } from "@/lib/battle/titles";
+import { callNames, giveTitles } from "@/lib/battle/titles";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
@@ -20,7 +20,7 @@ export function Winner({ room }: { room: Room }) {
   const { battle: t, auth } = useI18n().messages;
   const { top, alone, text, beat, mine } = useOutcome(room);
   const titles = giveTitles(room.players, room.typing);
-  const called = room.party?.titles;
+  const called = callNames(room);
   const ranked = room.players
     .map((player, seat) => ({
       ...player,
@@ -103,9 +103,9 @@ export function Winner({ room }: { room: Room }) {
               <span className="text-sm text-muted">
                 <Points value={player.score} />
               </span>
-              {(room.game === "scribble" || called?.[player.id]) && (
+              {(room.game === "scribble" || called[player.id]) && (
                 <span className="max-w-full text-sm font-medium break-words text-accent">
-                  {called?.[player.id]
+                  {called[player.id]
                     ? t.party.titles[called[player.id]]
                     : t.titles[titles.get(player.id)!]}
                 </span>

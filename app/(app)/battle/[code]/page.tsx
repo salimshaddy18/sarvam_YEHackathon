@@ -33,11 +33,12 @@ export default async function RoomPage({
   const [room, awards] = await Promise.all([getRoom(code), getMyAwards()]);
   const language = await getLanguage();
   const library = getBooks(language, messages).map(
-    ({ slug, cover, title, author }) => ({
+    ({ slug, cover, title, author, pages }) => ({
       slug,
       cover,
       title,
       author,
+      pages,
       by: books.find((book) => book.slug === slug)?.text.en.author ?? author,
     }),
   );

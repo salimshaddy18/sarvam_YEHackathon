@@ -36,6 +36,7 @@ const tasks: Record<PartyKind, string> = {
   badly: "Explain this famous story in a terrible, funny way.",
   excuse: "This happened. Give your best excuse.",
   sell: "Sell us this silly, made-up book.",
+  read: "They have all read this book together. Do this silly task about it. Real things from the story make it better.",
 };
 
 const shape = (properties: Record<string, object>) => ({

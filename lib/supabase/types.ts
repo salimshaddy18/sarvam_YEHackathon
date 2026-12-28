@@ -442,6 +442,9 @@ export type Database = {
         Args: { p_code: string; p_round: number; p_text: string };
         Returns: string;
       };
+      create_book_room: { Args: { p_key: string; p_book: string }; Returns: string | null };
+      start_quiz: { Args: { p_key: string; p_code: string; p_quiz: unknown }; Returns: string };
+      pick_quiz: { Args: { p_code: string; p_number: number; p_choice: number }; Returns: boolean };
       start_story: {
         Args: { p_key: string; p_code: string; p_story: unknown };
         Returns: string;

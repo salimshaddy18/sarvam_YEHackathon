@@ -3,6 +3,7 @@ import type { Language } from "../i18n/languages";
 import { getSupabase } from "../supabase/server";
 import type { Claim, PartyVerdict, StoryClaim, StoryVerdict } from "./judge";
 import type { makeRounds } from "./prompts";
+import type { makeQuiz } from "./quiz";
 import type { makeStory } from "./story";
 import { isEmote, isGame } from "./shared";
 import type {
@@ -153,6 +154,7 @@ const serverKey = () => {
 
 type Rounds = ReturnType<typeof makeRounds>;
 type Plot = ReturnType<typeof makeStory>;
+type Questions = NonNullable<ReturnType<typeof makeQuiz>>;
 
 /** Starts Topic Battle, or starts it again. Returns null when it worked. */
 export async function startParty(code: string, rounds: Rounds): Promise<RoomError | null> {
@@ -167,11 +169,11 @@ export async function startParty(code: string, rounds: Rounds): Promise<RoomErro
   return result.data === "ok" ? null : (result.data as RoomError);
 }
 
-type RematchAnswer = "ok" | "waiting" | "topic" | "story" | RoomError;
+type RematchAnswer = "ok" | "waiting" | "topic" | "story" | "book" | RoomError;
 
 /** Asks for a rematch. The name of a game means that everyone is ready, and
- * that it needs new prompts or a new story. */
-export async function askRematch(code: string, content?: Rounds | Plot): Promise<RematchAnswer> {
+ * that it needs new prompts, a new story or new questions. */
+export async function askRematch(code: string, content?: Rounds | Plot | Questions): Promise<RematchAnswer> {
   const supabase = await getSupabase();
   const result = await supabase?.rpc("rematch", {
     p_code: code,
@@ -309,6 +311,39 @@ export async function saveStory(code: string, verdict: StoryVerdict | null) {
     p_verdict: verdict,
   });
   if (result?.error) console.error("save_story failed:", result.error.message);
+}
+
+/** Opens a room for reading one book together. Returns its code, or null. */
+export async function createBookRoom(book: string): Promise<string | null> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("create_book_room", { p_key: serverKey(), p_book: book });
+  if (result?.error) console.error("create_book_room failed:", result.error.message);
+  return result?.data ?? null;
+}
+
+/** Starts the questions about the book. Returns null when it worked. */
+export async function startQuiz(code: string, quiz: Questions): Promise<RoomError | null> {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("start_quiz", {
+    p_key: serverKey(),
+    p_code: code,
+    p_quiz: quiz,
+  });
+  if (result?.error) console.error("start_quiz failed:", result.error.message);
+  if (!result?.data) return "failed";
+  return result.data === "ok" ? null : (result.data as RoomError);
+}
+
+/** Picks one of the four answers. Returns whether it counted. */
+export async function pickAnswer(code: string, number: number, choice: number) {
+  const supabase = await getSupabase();
+  const result = await supabase?.rpc("pick_quiz", {
+    p_code: code,
+    p_number: number,
+    p_choice: choice,
+  });
+  if (result?.error) console.error("pick_quiz failed:", result.error.message);
+  return result?.data === true;
 }
 
 /** Returns whether it was sent. */

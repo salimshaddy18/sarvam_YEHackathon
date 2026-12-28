@@ -4,20 +4,25 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   askRematch,
+  createBookRoom,
   createRoom,
+  getRoom,
   joinRoom,
   leaveRoom,
   startGuess,
   startParty,
+  startQuiz,
   startScribble,
   startStory,
 } from "@/lib/battle/rooms";
 import { makeRounds } from "@/lib/battle/prompts";
+import { makeQuiz } from "@/lib/battle/quiz";
 import { makeStory } from "@/lib/battle/story";
 import {
   inviteCookie,
   isAnswerWay,
   isGame,
+  isQuizBook,
   roundSeconds,
   toCode,
   type RoomError,
@@ -30,7 +35,11 @@ export type RoomForm = { error?: RoomError; code?: string };
 export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
   if (!(await requireUser()).id) return { error: "needAccount" };
   const game = form.get("game");
-  const code = isGame(game) && (await createRoom(game));
+  const book = form.get("book");
+  const code =
+    game === "book"
+      ? isQuizBook(book) && (await createBookRoom(book))
+      : isGame(game) && (await createRoom(game));
   if (!code) return { error: "failed" };
   redirect(`/battle/${code}`);
 }
@@ -39,15 +48,22 @@ export async function host(_: RoomForm, form: FormData): Promise<RoomForm> {
 export async function solo(_: RoomForm, form: FormData): Promise<RoomForm> {
   if (!(await requireUser()).id) return { error: "needAccount" };
   const way = form.get("way");
-  const code = await createRoom(way === "topic" || way === "story" || way === "guess" ? way : "scribble");
+  const book = form.get("book");
+  const quiz = way === "book" && isQuizBook(book) ? makeQuiz(book) : null;
+  if (way === "book" && !quiz) return { error: "failed" };
+  const code = quiz
+    ? await createBookRoom(String(book))
+    : await createRoom(way === "topic" || way === "story" || way === "guess" ? way : "scribble");
   if (!code) return { error: "failed" };
-  const error = way === "topic"
-    ? await startParty(code, makeRounds())
-    : way === "story"
-      ? await startStory(code, makeStory())
-      : way === "guess"
-        ? await startGuess(code)
-        : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
+  const error = quiz
+    ? await startQuiz(code, quiz)
+    : way === "topic"
+      ? await startParty(code, makeRounds())
+      : way === "story"
+        ? await startStory(code, makeStory())
+        : way === "guess"
+          ? await startGuess(code)
+          : await startScribble(code, roundSeconds[0], isAnswerWay(way) ? way : "pick");
   if (error) {
     await leaveRoom(code);
     return { error };
@@ -132,6 +148,21 @@ export async function startTelling(_: RoomForm, form: FormData): Promise<RoomFor
   return error ? { error } : {};
 }
 
+/** New questions about the book that this room is reading. */
+async function quizFor(code: string) {
+  const room = await getRoom(code);
+  return typeof room === "object" && room.reading ? makeQuiz(room.reading.book) : null;
+}
+
+/** The reading is over, or the host does not want to wait. */
+export async function startReading(_: RoomForm, form: FormData): Promise<RoomForm> {
+  await requireUser();
+  const code = toCode(form.get("code"));
+  const quiz = code && (await quizFor(code));
+  const error = quiz ? await startQuiz(code, quiz) : "failed";
+  return error ? { error } : {};
+}
+
 /** Starts the same game again, once everyone who is here has asked for it. */
 export async function rematch(_: RoomForm, form: FormData): Promise<RoomForm> {
   await requireUser();
@@ -140,6 +171,10 @@ export async function rematch(_: RoomForm, form: FormData): Promise<RoomForm> {
   let answer = await askRematch(code);
   if (answer === "topic") answer = await askRematch(code, makeRounds());
   else if (answer === "story") answer = await askRematch(code, makeStory());
+  else if (answer === "book") {
+    const quiz = await quizFor(code);
+    if (quiz) answer = await askRematch(code, quiz);
+  }
   if (answer === "ok" || answer === "waiting") return {};
-  return { error: answer === "topic" || answer === "story" ? "failed" : answer };
+  return { error: answer === "topic" || answer === "story" || answer === "book" ? "failed" : answer };
 }

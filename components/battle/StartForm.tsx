@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { start, startTelling, startTopic, startGuessing } from "@/app/(app)/battle/actions";
+import { start, startTelling, startReading, startTopic, startGuessing } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
 import { answerWays, roundSeconds, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
@@ -86,6 +86,8 @@ export function StartForm({
   );
 }
 
+const starts = { topic: startTopic, story: startTelling, guess: startGuessing, book: startReading };
+
 /** Nothing to choose here: we pick the prompts and the books. */
 export function StartNow({
   room,
@@ -99,7 +101,7 @@ export function StartNow({
 }) {
   const t = useI18n().messages.battle;
   const [state, action, pending] = useActionState(
-    room.game === "guess" ? startGuessing : room.game === "story" ? startTelling : startTopic,
+    starts[room.game === "scribble" ? "topic" : room.game],
     {},
   );
   useEffect(() => {
@@ -110,7 +112,7 @@ export function StartNow({
     <form action={action} className="mt-8">
       <input type="hidden" name="code" value={room.code} />
       <Button disabled={pending} variant={quiet ? "quiet" : "primary"} className="w-full">
-        {room.status === "finished" ? t.playAgain : t.start}
+        {room.status === "finished" ? t.playAgain : room.game === "book" ? t.reading.start : t.start}
       </Button>
       {state.error && (
         <p role="alert" className="mt-2 text-sm text-danger">

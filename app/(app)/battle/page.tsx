@@ -10,9 +10,10 @@ import { TrophyShelf } from "@/components/battle/TrophyShelf";
 import { Unlocks } from "@/components/battle/Unlocks";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getMyAwards, getMyRooms } from "@/lib/battle/rooms";
-import { inviteCookie, toCode } from "@/lib/battle/shared";
+import { inviteCookie, quizBooks, toCode } from "@/lib/battle/shared";
+import { getBooks } from "@/lib/books";
 import { fill } from "@/lib/i18n/languages";
-import { getMessages } from "@/lib/i18n/server";
+import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The Book Arena: start a game, join a friend's, or go back to one you are in. */
 export default async function BattlePage() {
   const user = await requireUser();
-  const { battle: t } = await getMessages();
+  const messages = await getMessages();
+  const t = messages.battle;
+  const library = getBooks(await getLanguage(), messages);
+  const shelf = quizBooks.flatMap(
+    (slug) => library.find((book) => book.slug === slug) ?? [],
+  );
   const [rooms, awards] = user.id
     ? await Promise.all([getMyRooms(), getMyAwards()])
     : [null, []];
@@ -52,7 +58,7 @@ export default async function BattlePage() {
           </p>
         )}
         <div className="mt-4">
-          <Arena />
+          <Arena shelf={shelf.map(({ slug, cover, title, author }) => ({ slug, cover, title, author }))} />
         </div>
         <div className="mx-auto grid max-w-[1120px] gap-16 px-6 py-16 lg:grid-cols-2">
           <div className="min-w-0">

@@ -38,7 +38,7 @@ export async function Scores({ user, away = false }: { user: User; /** Shown out
         {t.errors.failed}
       </p>
     );
-  if (record.pick === null && record.type === null && record.topic == null && record.guess == null && record.story == null)
+  if (record.pick === null && record.type === null && record.topic == null && record.guess == null && record.story == null && record.book == null)
     return (
       <EmptyState kind="clock" text={profile.noGames}>
         {away && (

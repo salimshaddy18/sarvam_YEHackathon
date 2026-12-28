@@ -3,6 +3,8 @@
 import { BookOpen, Lightbulb, MessagesSquare, Search, VenetianMask } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { host, solo } from "@/app/(app)/battle/actions";
+import { Cover } from "@/components/library/Cover";
+import type { Book } from "@/lib/books";
 import { answerWays, games, type AnswerWay, type Game } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import daylight from "./daylight.module.css";
@@ -20,6 +22,8 @@ const covers = {
   guess: Lightbulb,
   book: BookOpen,
 };
+
+type Shelf = Pick<Book, "slug" | "cover" | "title" | "author">[];
 
 /** Two or more buttons in one frame, with one of them chosen. */
 function Choice<T extends string>({
@@ -50,8 +54,43 @@ function Choice<T extends string>({
   );
 }
 
+/** A shelf to take one book from. */
+function BookPicker({ shelf }: { shelf: Shelf }) {
+  const t = useI18n().messages.battle;
+  const [slug, setSlug] = useState(shelf[0]?.slug);
+  const book = shelf.find((one) => one.slug === slug);
+  return (
+    <fieldset className="min-w-0 lg:order-last lg:col-span-2">
+      <legend className="font-medium">{t.reading.pick}</legend>
+      <div className="-mx-6 flex items-end gap-4 overflow-x-auto px-6 pt-3 pb-3 lg:mx-0 lg:grid lg:grid-cols-10 lg:overflow-visible lg:px-0">
+        {shelf.map((one) => (
+          <label
+            key={one.slug}
+            className="relative block w-20 shrink-0 cursor-pointer rounded-cover transition-transform duration-(--base) ease-glide has-checked:-translate-y-1 has-checked:outline-3 has-checked:outline-offset-3 has-checked:outline-accent has-focus-visible:outline-ink lg:w-auto"
+          >
+            <input
+              type="radio"
+              name="book"
+              value={one.slug}
+              checked={one.slug === slug}
+              onChange={() => setSlug(one.slug)}
+              className="sr-only"
+            />
+            <Cover book={one} />
+            <span className="sr-only">{one.title}</span>
+          </label>
+        ))}
+      </div>
+      <p aria-live="polite" className="font-serif text-section font-medium text-balance">
+        {book?.title}
+        <span className="block font-sans text-sm font-normal text-muted">{book?.author}</span>
+      </p>
+    </fieldset>
+  );
+}
+
 /** The stage: pick a game, then play it with friends or alone. */
-export function Arena() {
+export function Arena({ shelf }: { /** The books to read and play together. */ shelf: Shelf }) {
   const t = useI18n().messages.battle;
   const [game, setGame] = useState<Game>("scribble");
   const [company, setCompany] = useState<"friends" | "alone">("friends");
@@ -158,11 +197,12 @@ export function Arena() {
           <div aria-live="polite" className="min-w-0">
             <h2 className="font-serif text-title font-medium">{t.games[game].name}</h2>
             <p className="mt-2 max-w-[46ch] text-muted">
-              {alone && game !== "book"
+              {alone
                 ? t.solo[game === "scribble" ? way : game]
                 : t.games[game].about}
             </p>
           </div>
+          {game === "book" && <BookPicker shelf={shelf} />}
           <div className="grid gap-4 lg:w-96">
             <Choice
               label={t.arena.who}
@@ -181,18 +221,12 @@ export function Arena() {
                 onChange={setWay}
               />
             )}
-            {game === "book" ? (
-              <p className="grid min-h-16 place-items-center font-serif text-section font-medium text-muted">
-                {t.soon}
-              </p>
-            ) : (
-              <button
-                disabled={pending}
-                className={`min-h-16 cursor-pointer rounded-control bg-accent px-6 py-2 font-serif text-title font-medium text-balance text-on-accent disabled:cursor-default ${css.big}`}
-              >
-                {t.arena.battle}
-              </button>
-            )}
+            <button
+              disabled={pending}
+              className={`min-h-16 cursor-pointer rounded-control bg-accent px-6 py-2 font-serif text-title font-medium text-balance text-on-accent disabled:cursor-default ${css.big}`}
+            >
+              {t.arena.battle}
+            </button>
             {error && !pending && (
               <p role="alert" className="text-danger">
                 {t.errors[error]}

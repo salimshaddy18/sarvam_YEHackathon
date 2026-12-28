@@ -16,9 +16,11 @@ import { Guessing } from "./Guessing";
 import { Moments, Party } from "./Party";
 import { PlayerList } from "./PlayerList";
 import { EmoteButton, useStickers } from "./Reactions";
+import { Quiz } from "./Quiz";
+import { Reading, readingOver } from "./Reading";
 import { ReadNext, type Shelved } from "./ReadNext";
 import { Rematch } from "./Rematch";
-import { GuessRules, PartyRules, Rules, StoryRules } from "./Rules";
+import { GuessRules, PartyRules, QuizRules, Rules, StoryRules } from "./Rules";
 import { Scribble } from "./Scribble";
 import { ShareResult } from "./ShareResult";
 import { SoundButton } from "./SoundButton";
@@ -54,9 +56,8 @@ export function RoomView({
   const alone = room.players.length < 2;
   const host = room.players.find((player) => player.host);
   const canStart =
-    room.game !== "book" &&
     !playing &&
-    Boolean(host?.me) &&
+    Boolean(host?.me || readingOver(room)) &&
     // Someone who played alone can go again. Others wait for a friend.
     (!alone || finished);
   // Without its database file, only the host can start the next game.
@@ -70,15 +71,14 @@ export function RoomView({
   const curtain = finished && top > 0 && stage === "finale";
 
   const waitingFor =
-    room.game === "book"
-      ? t.notReady
-      : alone
-        ? finished
-          ? ""
-          : t.needFriends
-        : host && !host.me && !canRematch
-          ? fill(t.waitingFor, { name: playerName(host, auth.guestName) })
-          : "";
+    alone
+      ? finished
+        ? ""
+        : t.needFriends
+      : host && !host.me && !canRematch && !canStart
+        ? fill(t.waitingFor, { name: playerName(host, auth.guestName) })
+        : "";
+  const book = library.find(({ slug }) => slug === room.reading?.book);
 
   return (
     <div className="lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
@@ -104,6 +104,14 @@ export function RoomView({
             offset={offset}
             refresh={refresh}
           />
+        ) : playing && room.quiz ? (
+          <Quiz
+            room={room}
+            quiz={room.quiz}
+            library={library}
+            offset={offset}
+            refresh={refresh}
+          />
         ) : playing && room.story ? (
           <Telling
             room={room}
@@ -122,6 +130,8 @@ export function RoomView({
           <>
             {room.status === "finished" ? (
               <Winner key={stage} room={room} />
+            ) : room.reading ? (
+              <Reading room={room} reading={room.reading} library={library} canStart={canStart} />
             ) : (
               <div className="text-center">
                 <div className="mb-2 flex items-end justify-center">
@@ -149,7 +159,7 @@ export function RoomView({
             {room.status === "finished" && (
               <ReadNext library={library} authors={room.authors} />
             )}
-            <Invite code={room.code} main={!canStart && !canRematch} />
+            <Invite code={room.code} book={room.reading ? book?.title : undefined} main={!canStart && !canRematch} />
           </>
         )}
         <p role="status" className="min-h-5 text-center text-sm text-muted">
@@ -157,13 +167,14 @@ export function RoomView({
         </p>
       </div>
       <div className="min-w-0 lg:-mt-8">
-        <PlayerList room={room} />
+        <PlayerList room={room} pages={book?.pages} />
         {room.game === "scribble" && room.status === "waiting" && (
           <Rules typing={room.typing} voice={room.voice} />
         )}
         {room.game === "topic" && room.status === "waiting" && <PartyRules />}
         {room.game === "story" && room.status === "waiting" && <StoryRules />}
         {room.game === "guess" && room.status === "waiting" && <GuessRules />}
+        {room.game === "book" && room.status === "waiting" && <QuizRules />}
         <Leave code={room.code} />
       </div>
     </div>
@@ -171,13 +182,22 @@ export function RoomView({
 }
 
 /** The code, and a button that shares it. */
-function Invite({ code, main }: { code: string; main: boolean }) {
+function Invite({
+  code,
+  book,
+  main,
+}: {
+  code: string;
+  /** The one to read together. */
+  book?: string;
+  main: boolean;
+}) {
   const t = useI18n().messages.battle;
   const [note, setNote] = useState("");
 
   const invite = async () => {
     const url = `${location.origin}/battle/${code}/invite`;
-    const text = fill(t.inviteText, { code });
+    const text = fill(book ? t.reading.invite : t.inviteText, { code, book: book ?? "" });
     try {
       if (navigator.share) await navigator.share({ text, url });
       else {

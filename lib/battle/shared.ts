@@ -91,6 +91,8 @@ export type Player = {
    * until the database file for it has run. */
   again?: boolean;
   wins?: number;
+  /** In Book with Friends, before the game: the page they are on. */
+  page?: number | null;
 };
 
 /** Remembers the room of an invite link while someone logs in. */
@@ -179,8 +181,9 @@ export function findTitles(titles: Title[], typed: string, most = 40) {
     .map(({ title }) => title);
 }
 
-/** The rounds of Topic Battle. battle.party.kinds has their names. */
-export type PartyKind = "hot" | "badly" | "excuse" | "sell";
+/** The rounds of Topic Battle, and "read", the last round of Book with Friends.
+ * battle.party.kinds has their names. */
+export type PartyKind = "hot" | "badly" | "excuse" | "sell" | "read";
 /** What someone is called at the end. battle.party.titles has the words. */
 export const partyTitles = [
   "dramatic",
@@ -294,6 +297,56 @@ export type Story = {
 /** What a tap on "Caught you!" came to. */
 export type Catch = "right" | "wrong" | "again" | "late" | "failed";
 
+/** What friends can read and play together. lib/battle/quizzes.ts has the questions. */
+export const quizBooks = [
+  "alice-in-wonderland",
+  "jungle-book",
+  "wizard-of-oz",
+  "treasure-island",
+  "hound-of-the-baskervilles",
+  "around-the-world",
+  "secret-garden",
+  "christmas-carol",
+  "jekyll-and-hyde",
+  "pride-and-prejudice",
+] as const;
+export const quizSeconds = 15;
+/** Points in the questions. public.pick_quiz() adds them up. */
+export const quizMarks = { right: 10, fast: 5 } as const;
+
+export const isQuizBook = (value: unknown): value is (typeof quizBooks)[number] =>
+  quizBooks.some((one) => one === value);
+
+export type QuizQuestion = {
+  /** Something that happens, or a line that someone says. */
+  kind: "fact" | "line";
+  text: Texts;
+  options: Texts[];
+};
+/** The questions of Book with Friends. Times are the server's clock, in
+ * milliseconds. After "done" comes the last round, in room.party. */
+export type Quiz = {
+  number: number;
+  of: number;
+  phase: "ready" | "ask" | "show" | "done";
+  changesAt: number;
+  question: QuizQuestion | null;
+  /** Your own pick, 0 to 3. */
+  mine: number | null;
+  /** Ids of the players who have answered. */
+  done: string[];
+  /** Both hidden until "show". */
+  answer: number | null;
+  picks: { by: string; choice: number }[];
+  /** How many each player got right. Null until "done". */
+  right: Record<string, number> | null;
+};
+/** The book that a room is reading. */
+export type Reading = {
+  book: string;
+  readBy: number;
+};
+
 export type Message = {
   id: number;
   text: string;
@@ -332,6 +385,9 @@ export type Room = {
   party?: Party | null;
   /** Null unless this is a story that has started. */
   story?: Story | null;
+  /** Null unless this is Book with Friends. The questions come once it starts. */
+  reading?: Reading | null;
+  quiz?: Quiz | null;
   /** Null unless Guess the Book is being played. */
   guess?: Guess | null;
   /** The English names of the game's authors. Empty until it is over. */
@@ -365,6 +421,7 @@ export type Battles = {
   /** Missing until the database file for it has run. */
   guess?: number | null;
   story?: number | null;
+  book?: number | null;
   friends: { username: string; name: string; mine: number; theirs: number }[];
 };
 
@@ -383,7 +440,7 @@ export type PastGame = {
 };
 
 /** The best scores since Monday, of you and your friends. */
-export const ways = ["pick", "type", "topic", "story", "guess"] as const;
+export const ways = ["pick", "type", "topic", "story", "guess", "book"] as const;
 export type FriendScores = {
   friends: number;
   scores: (Pick<Player, "username" | "name" | "me" | "score"> & {

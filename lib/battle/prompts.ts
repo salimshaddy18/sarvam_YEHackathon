@@ -4,11 +4,13 @@ import type { PartyKind } from "./shared";
 type Texts = Record<Language, string>;
 const say = (en: string, hi: string, mr: string, ta: string): Texts => ({ en, hi, mr, ta });
 
+type Kind = Exclude<PartyKind, "read">;
+
 /**
  * What people talk about in Topic Battle. battle.party.kinds has the question
  * above each one. Every kind needs at least eight, one for each player.
  */
-const prompts: Record<PartyKind, Texts[]> = {
+const prompts: Record<Kind, Texts[]> = {
   hot: [
     say("The villain was right all along.", "असल में विलेन ही सही था।", "खरं तर खलनायकच बरोबर होता.", "உண்மையில் வில்லன் செய்ததுதான் சரி."),
     say("The film is always better than the book.", "फ़िल्म हमेशा किताब से अच्छी होती है।", "पुस्तकापेक्षा सिनेमाच नेहमी भारी असतो.", "புத்தகத்தைவிடப் படம்தான் எப்போதும் சூப்பர்."),
@@ -75,7 +77,7 @@ const shuffled = <T>(list: T[]) =>
 
 /** Four rounds with a prompt for each seat. Selling is always the double one. */
 export const makeRounds = () =>
-  [...shuffled<PartyKind>(["hot", "badly", "excuse"]), "sell" as const].map((kind) => ({
+  [...shuffled<Kind>(["hot", "badly", "excuse"]), "sell" as const].map((kind) => ({
     kind,
     topics: shuffled(prompts[kind]).slice(0, 8),
   }));

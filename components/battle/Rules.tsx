@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  BookOpen,
   Check,
   Eye,
   Flame,
   Lightbulb,
   Lock,
+  Quote,
   Search,
   Sparkles,
   Star,
@@ -14,7 +16,7 @@ import {
   VenetianMask,
   type LucideIcon,
 } from "lucide-react";
-import { guessSeconds, partyMarks, partySeconds, storyMarks, storySeconds, storyTries, type Room } from "@/lib/battle/shared";
+import { guessSeconds, partyMarks, partySeconds, quizMarks, quizSeconds, storyMarks, storySeconds, storyTries, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 
@@ -46,6 +48,23 @@ export function PartyRules() {
         [Users, fill(t.rules.vote, { points: partyMarks.vote })],
         [Sparkles, fill(t.rules.ai, { points: partyMarks.ai })],
         [Star, t.rules.last],
+        [Lock, debate.rules.voice],
+      ]}
+    />
+  );
+}
+
+/** What the quiz asks, and where the points come from. */
+export function QuizRules({ alone = false }: { alone?: boolean }) {
+  const { quiz: t, party, debate } = useI18n().messages.battle;
+  return (
+    <RuleList
+      rules={[
+        [BookOpen, fill(t.rules.ask, { seconds: quizSeconds })],
+        [Timer, fill(t.rules.fast, quizMarks)],
+        [Quote, t.rules.line],
+        [Sparkles, fill(t.rules.final, { seconds: partySeconds })],
+        ...(alone ? [] : [[Users, fill(party.rules.vote, { points: partyMarks.vote * 2 })] as Rule]),
         [Lock, debate.rules.voice],
       ]}
     />
