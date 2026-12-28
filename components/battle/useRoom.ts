@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { db } from "@/components/reading/db";
 import type { Room } from "@/lib/battle/shared";
 
 /**
@@ -59,12 +60,18 @@ export function useRoom(first: Room) {
       again = false;
     };
 
+    // Behind another tab nothing is fetched, but the room must not count as empty.
+    const beat = setInterval(() => {
+      if (document.hidden) db()?.rpc("keep_room", { p_code: code }).then(() => {});
+    }, 60_000);
+
     askNow.current = ask;
     ask();
     document.addEventListener("visibilitychange", ask);
     return () => {
       stopped = true;
       clearTimeout(timer);
+      clearInterval(beat);
       document.removeEventListener("visibilitychange", ask);
     };
   }, [code, router]);
