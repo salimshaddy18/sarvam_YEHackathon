@@ -2,9 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import {
+  useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -14,12 +17,13 @@ import {
 } from "@/app/(app)/author/desk/actions";
 import { Cover } from "@/components/library/Cover";
 import { Button, buttonStyle } from "@/components/ui/Button";
+import { useStored } from "@/components/reading/storage";
 import { TextField } from "@/components/ui/TextField";
 import { genres, longestText } from "@/lib/books/shared";
 import { splitText } from "@/lib/books/split";
 import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
-import { fill, isLanguage, languages } from "@/lib/i18n/languages";
+import { fill, languages } from "@/lib/i18n/languages";
 
 type Picture = { file: Blob; url: string; width: number; height: number };
 
@@ -65,12 +69,42 @@ const choice =
   "flex min-h-11 cursor-pointer items-center rounded-control border border-line px-4 text-sm font-medium text-muted hover:border-muted has-checked:border-accent has-checked:bg-surface has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-accent";
 const picker = `relative has-focus-visible:outline-2 has-focus-visible:outline-accent ${buttonStyle("quiet")}`;
 
-export function PublishForm({ author }: { author: string }) {
+const noDraft = {
+  title: "",
+  blurb: "",
+  text: "",
+  genre: genres[0] as string,
+  /** Empty for the language of the app. */
+  language: "",
+};
+type Draft = typeof noDraft;
+
+/** Keeps what they write in this browser until it is published. */
+export function PublishForm({ author, username }: { author: string; username: string }) {
+  const [draft, save] = useStored(`bookedin:draft:${username}`, noDraft);
+  // The browser has it a moment after the page.
+  return draft && <Form author={author} draft={draft} save={save} />;
+}
+
+function Form({
+  author,
+  draft,
+  save,
+}: {
+  author: string;
+  draft: Draft;
+  save: (change: () => Partial<Draft>) => boolean;
+}) {
   const { language, messages } = useI18n();
   const t = messages.author;
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [text, setText] = useState("");
+  // Later changes are already in the fields.
+  const [first] = useState(draft);
+  const [title, setTitle] = useState(first.title);
+  const [text, setText] = useState(first.text);
+  const [kept, setKept] = useState(
+    Boolean(first.title || first.blurb || first.text),
+  );
   const [picture, setPicture] = useState<Picture | null>(null);
   const [error, setError] = useState<PublishError | null>(null);
   const [publishing, startPublishing] = useTransition();
@@ -88,6 +122,42 @@ export function PublishForm({ author }: { author: string }) {
     },
     [picture],
   );
+
+  const form = useRef<HTMLFormElement>(null);
+  const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const published = useRef(false);
+
+  /** Writes the draft down once they pause, or at once when they leave. */
+  const keep = useCallback(() => {
+    clearTimeout(waiting.current);
+    waiting.current = undefined;
+    if (!form.current || published.current) return;
+    const data = new FormData(form.current);
+    const now = (name: string) => String(data.get(name) ?? "");
+    setKept(
+      save(() => ({
+        title: now("title"),
+        blurb: now("blurb"),
+        genre: now("genre"),
+        language: now("language"),
+        text: now("text"),
+      })),
+    );
+  }, [save]);
+  const keepSoon = () => {
+    clearTimeout(waiting.current);
+    waiting.current = setTimeout(keep, 600);
+  };
+  useLayoutEffect(() => {
+    const leaving = () => {
+      if (waiting.current) keep();
+    };
+    window.addEventListener("pagehide", leaving);
+    return () => {
+      window.removeEventListener("pagehide", leaving);
+      leaving();
+    };
+  }, [keep]);
 
   const say = (name: PublishError) =>
     fill(t.errors[name], {
@@ -131,13 +201,17 @@ export function PublishForm({ author }: { author: string }) {
         error: "failed" as const,
       }));
       if ("error" in result) return fail(result.error);
+      published.current = true;
+      save(() => noDraft);
       router.push(`/book/${result.slug}`);
     });
   }
 
   return (
     <form
+      ref={form}
       noValidate
+      onChange={keepSoon}
       onSubmit={(event) => {
         event.preventDefault();
         submit(new FormData(event.currentTarget));
@@ -160,6 +234,7 @@ export function PublishForm({ author }: { author: string }) {
           <textarea
             id="blurb"
             name="blurb"
+            defaultValue={first.blurb}
             rows={3}
             maxLength={600}
             aria-describedby="blurb-hint"
@@ -174,13 +249,13 @@ export function PublishForm({ author }: { author: string }) {
         <fieldset>
           <legend className="text-sm font-medium">{t.shelf}</legend>
           <div className="mt-1 flex flex-wrap gap-2">
-            {genres.map((genre, index) => (
+            {genres.map((genre) => (
               <label key={genre} className={choice}>
                 <input
                   type="radio"
                   name="genre"
                   value={genre}
-                  defaultChecked={index === 0}
+                  defaultChecked={genre === first.genre}
                   className="sr-only"
                 />
                 {messages.genres[genre]}
@@ -197,7 +272,7 @@ export function PublishForm({ author }: { author: string }) {
                   type="radio"
                   name="language"
                   value={code}
-                  defaultChecked={isLanguage(code) && code === language}
+                  defaultChecked={code === (first.language || language)}
                   className="sr-only"
                 />
                 <span lang={code}>{name}</span>
@@ -214,6 +289,7 @@ export function PublishForm({ author }: { author: string }) {
           </p>
           <textarea
             id="text"
+            name="text"
             rows={14}
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -238,6 +314,7 @@ export function PublishForm({ author }: { author: string }) {
                     if (file.size > longestText * 4) return fail("long");
                     const read = new TextDecoder("utf-8", { fatal: true });
                     setText(read.decode(await file.arrayBuffer()));
+                    keepSoon();
                     setError(null);
                   } catch {
                     fail("file");
@@ -255,6 +332,9 @@ export function PublishForm({ author }: { author: string }) {
             </p>
           </div>
           <p className="mt-4 text-sm text-muted">{t.lasting}</p>
+          <p role="status" className="mt-1 text-sm text-muted">
+            {kept && t.draft}
+          </p>
         </div>
       </div>
 

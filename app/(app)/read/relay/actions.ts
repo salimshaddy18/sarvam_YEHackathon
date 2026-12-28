@@ -193,6 +193,7 @@ export async function answerQuiz(
 
 export async function endRelay(relayId: string) {
   const who = await signedIn();
-  if (who) await who.supabase.from("relays").delete().eq("id", relayId);
+  const result = await who?.supabase.from("relays").delete().eq("id", relayId);
+  if (!result || result.error) return false;
   redirect("/read");
 }

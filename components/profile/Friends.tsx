@@ -15,7 +15,6 @@ import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Section } from "./Section";
 
-type Visibility = "public" | "friends";
 type Friend = {
   id: string;
   name: string;
@@ -24,14 +23,13 @@ type Friend = {
   card?: Card;
   state: "friend" | "asked" | "asking";
 };
-type Social = { visibility: Visibility; friends: Friend[] };
+type Social = { friends: Friend[] };
 
 const person =
   "username, display_name, genres, motto, emblem, frame, ink, card_made_at";
 
 /** Made-up people, for the test account and until the tables exist. */
 const samples = {
-  visibility: "friends" as Visibility,
   friends: [
     { id: "s1", name: "Meera", username: "meera", state: "friend" },
     { id: "s2", name: "Kabir", username: "kabir", state: "asking" },
@@ -42,16 +40,12 @@ async function load(): Promise<Social | "missing" | null> {
   const supabase = db();
   const me = await myId();
   if (!supabase || !me) return null;
-  const [links, settings] = await Promise.all([
-    supabase
-      .from("friendships")
-      .select(
-        `requester, addressee, status, from:profiles!friendships_requester_fkey(${person}), to:profiles!friendships_addressee_fkey(${person})`,
-      )
-      .order("created_at"),
-    supabase.from("profile_settings").select("visibility").maybeSingle(),
-  ]);
-  const error = links.error ?? settings.error;
+  const { data, error } = await supabase
+    .from("friendships")
+    .select(
+      `requester, addressee, status, from:profiles!friendships_requester_fkey(${person}), to:profiles!friendships_addressee_fkey(${person})`,
+    )
+    .order("created_at");
   if (error) return missingTable(error) ? "missing" : null;
 
   type Link = {
@@ -68,8 +62,7 @@ async function load(): Promise<Social | "missing" | null> {
     card_made_at: string | null;
   };
   return {
-    visibility: settings.data?.visibility === "public" ? "public" : "friends",
-    friends: (links.data as unknown as Link[]).map((link) => {
+    friends: (data as unknown as Link[]).map((link) => {
       const mine = link.requester === me;
       const them = mine ? link.to : link.from;
       return {
@@ -88,7 +81,7 @@ async function load(): Promise<Social | "missing" | null> {
   };
 }
 
-/** Friend requests, your friends as their own books, and who sees your profile. */
+/** Friend requests, and your friends as their own books. */
 export function Friends({
   username,
   onDevice,
@@ -96,7 +89,7 @@ export function Friends({
 }: {
   username: string;
   onDevice: boolean;
-  /** Shown between your friends and the settings. */
+  /** Shown under your friends. */
   children: ReactNode;
 }) {
   const { messages } = useI18n();
@@ -169,14 +162,6 @@ export function Friends({
     setWorking(false);
     // The number on the tab and the books from friends come from the server.
     router.refresh();
-  };
-
-  const setVisibility = (visibility: Visibility) => {
-    if (local) return store(() => ({ visibility }));
-    setRemote((now) => now && { ...now, visibility });
-    run((me) =>
-      db()!.from("profile_settings").upsert({ user_id: me, visibility }),
-    );
   };
 
   const accept = (id: string) => {
@@ -450,28 +435,6 @@ export function Friends({
           </>
         )}
       </Sheet>
-
-      <Section id="visibility" title={t.visibility}>
-        <fieldset aria-labelledby="visibility">
-          <div className="grid grid-cols-2 gap-2">
-            {(["friends", "public"] as const).map((value) => (
-              <label
-                key={value}
-                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-line px-4 has-checked:border-accent"
-              >
-                <input
-                  type="radio"
-                  name="visibility"
-                  checked={social.visibility === value}
-                  onChange={() => setVisibility(value)}
-                  className="size-4 accent-accent"
-                />
-                {value === "friends" ? t.friendsOnly : t.public}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      </Section>
     </>
   );
 }

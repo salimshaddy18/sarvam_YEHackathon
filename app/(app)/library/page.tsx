@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { LibraryBrowser } from "@/components/library/LibraryBrowser";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getAllBooks } from "@/lib/books/library";
@@ -6,8 +7,13 @@ import { favouritesFirst } from "@/lib/card";
 import { getCard, getName } from "@/lib/card-store";
 import { today } from "@/lib/habit";
 import { getReadingDays } from "@/lib/habit-store";
+import { getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
 import { requireUser } from "@/lib/session";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getMessages()).dock.library} · BookedIn` };
+}
 
 export default async function LibraryPage({
   searchParams,

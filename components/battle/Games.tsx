@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/Button";
 import type { Book } from "@/lib/books";
 import { faces, games, isQuizBook, type Game, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import css from "./arena.module.css";
 import daylight from "./daylight.module.css";
 import { EmoteArt } from "./Emote";
 import { Backdrop, Scene, SideCurtain, Valance } from "./scenes";
 import { SoundButton } from "./SoundButton";
+
+const chooseGameSteadily = steady(chooseGame, () => ({ error: "failed" }));
 
 type Shelf = Pick<Book, "slug" | "cover" | "title" | "author">[];
 
@@ -27,7 +30,7 @@ function GameShelf({
 }) {
   const t = useI18n().messages.battle;
   return (
-    <div role="group" aria-label={t.arena.pickGame} className="grid grid-cols-5 gap-3 lg:gap-4">
+    <div role="group" aria-label={t.arena.pickGame} className="flex flex-wrap justify-center gap-3 sm:grid sm:grid-cols-5 lg:gap-4">
       {games.map((option) => (
         <button
           key={option}
@@ -35,15 +38,15 @@ function GameShelf({
           aria-pressed={game === option}
           disabled={disabled}
           onClick={() => onPick(option)}
-          className={`grid min-w-0 cursor-pointer content-start rounded-r-control rounded-l-[4px] bg-surface p-1 text-center text-ink aria-pressed:bg-accent aria-pressed:text-on-accent lg:p-2 ${css.cover}`}
+          className={`grid min-w-0 max-sm:w-[calc((100%-24px)/3)] cursor-pointer content-start rounded-r-control rounded-l-[4px] bg-surface p-1 text-center text-ink aria-pressed:bg-accent aria-pressed:text-on-accent lg:p-2 ${css.cover}`}
         >
           <span
             aria-hidden
-            className={`grid aspect-square place-items-center overflow-hidden rounded-[4px] bg-(--tint) ${daylight.day} ${css.set}`}
+            className={`grid aspect-[4/3] place-items-center overflow-hidden sm:aspect-square rounded-[4px] bg-(--tint) ${daylight.day} ${css.set}`}
           >
             <EmoteArt key={`${game === option}`} kind={faces[option]} live={game === option} className="size-5/6" />
           </span>
-          <span className="grid min-h-12 min-w-0 place-items-center pt-1 font-serif text-sm font-medium text-balance break-words max-sm:sr-only">
+          <span className="grid min-h-12 min-w-0 place-items-center pt-1 font-serif text-sm font-medium text-balance break-words">
             {t.games[option].name}
           </span>
         </button>
@@ -89,7 +92,7 @@ function BookPicker({ shelf }: { shelf: Shelf }) {
 
 /** The game this room plays next, and how the host changes it. */
 export function useChoice(room: Room, refresh: () => void) {
-  const [state, action, pending] = useActionState(chooseGame, {});
+  const [state, action, pending] = useActionState(chooseGameSteadily, {});
   const [, begin] = useTransition();
   // What they tapped shows at once, before the room itself has changed.
   const [wanted, setWanted] = useState<Game | null>(null);

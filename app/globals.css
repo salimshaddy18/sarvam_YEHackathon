@@ -270,6 +270,16 @@ html:not([data-palette="banyan"]) .paper {
   animation: rise var(--slow) var(--glide) both;
 }
 
+/* Placeholders stay away while a page is quick. */
+.late {
+  animation: late var(--base) 200ms both;
+}
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+
 /* A progress bar fills once, from empty. */
 .fill-up {
   animation: fill-up var(--slow) var(--glide) both;

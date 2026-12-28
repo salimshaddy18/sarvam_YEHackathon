@@ -15,6 +15,8 @@ export type RelayRow = {
   other: string | null;
   /** What this reader has to do now. Null while the other one is busy. */
   turn: "explain" | "answer" | null;
+  /** When it last moved on. */
+  at: string;
 };
 
 /**
@@ -29,7 +31,7 @@ export const getRelays = cache(
     const { data } = await supabase
       .from("relays")
       .select(
-        "id, book, chapter, chapters, creator, partner, teacher, stage, from:profiles!relays_creator_fkey(username), to:profiles!relays_partner_fkey(username)",
+        "id, book, chapter, chapters, creator, partner, teacher, stage, updated_at, from:profiles!relays_creator_fkey(username), to:profiles!relays_partner_fkey(username)",
       )
       .order("updated_at", { ascending: false });
     const rows = (data ?? []).map((row) => {
@@ -52,6 +54,7 @@ export const getRelays = cache(
             ? null
             : (row.creator === me ? to : from).username,
         turn,
+        at: row.updated_at,
       };
     });
     const order = (row: RelayRow) =>

@@ -5,6 +5,7 @@ import { useActionState, useRef } from "react";
 import { host } from "@/app/(app)/battle/actions";
 import { faces, type MyRoom } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import daylight from "./daylight.module.css";
 import css from "./arena.module.css";
 import { EmoteArt } from "./Emote";
@@ -14,10 +15,12 @@ import { SoundButton } from "./SoundButton";
 import { play } from "./sound";
 import { useAct } from "./useAct";
 
+const hostSteadily = steady(host, () => ({ error: "failed" }));
+
 /** The stage, and the three ways in: a room, a game alone, or a friend's code. */
 export function Arena({ rooms }: { /** The ones they can go back to. */ rooms: MyRoom[] }) {
   const t = useI18n().messages.battle;
-  const [{ error }, action, pending] = useActionState(host, {});
+  const [{ error }, action, pending] = useActionState(hostSteadily, {});
   const { acting, perform, as } = useAct();
   const stage = useRef<HTMLElement>(null);
 

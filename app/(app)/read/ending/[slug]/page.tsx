@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Ending } from "@/components/reading/ending/Ending";
 import { moodOf } from "@/components/reading/voices";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getAllBooks } from "@/lib/books/library";
 import { formatDate } from "@/lib/i18n/format";
@@ -71,11 +72,12 @@ export default async function EndingPage({
                   >
                     {ending.story}
                   </p>
-                  <form action={removeEnding.bind(null, slug, ending.id)}>
-                    <button className="min-h-11 cursor-pointer text-sm font-medium text-danger">
-                      {t.remove}
-                    </button>
-                  </form>
+                  <ConfirmButton
+                    label={t.remove}
+                    text={messages.marks.deleteAsk}
+                    keep={messages.marks.keep}
+                    onYes={removeEnding.bind(null, slug, ending.id)}
+                  />
                 </li>
               ))}
             </ul>

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { answerQuiz } from "@/app/(app)/read/relay/actions";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import { fill } from "@/lib/i18n/languages";
 import { useTranslation } from "../useTranslation";
 import { Player } from "../VoiceNotes";
@@ -83,7 +84,7 @@ export function Quiz({
           event.preventDefault();
           setProblem("");
           start(async () => {
-            const next = await answerQuiz(relayId, choices);
+            const next = await steady(answerQuiz, () => "answerFailed" as const)(relayId, choices);
             if (typeof next === "string") setProblem(t[next]);
             else setResult(next);
           });

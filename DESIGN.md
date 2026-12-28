@@ -134,7 +134,7 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)`. It starts quickly and settles softly. 
 ## Feeling smooth
 
 - Show grey placeholder shapes in the real layout while loading. No full-screen spinners.
-- Likes, comments and highlights appear at once and save in the background. If saving fails, undo it and say so.
+- Likes, comments and highlights appear at once and save in the background. Without a connection they wait on the device, and we say so. If saving is refused, undo it and say so.
 - Set image sizes in advance so nothing jumps.
 - Load the next page of a book before it is needed.
 - Keep the scroll position when someone goes back.

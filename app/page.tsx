@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthPanel } from "@/components/landing/AuthPanel";
 import { BookScene } from "@/components/landing/BookScene";
@@ -5,11 +6,13 @@ import styles from "@/components/landing/landing.module.css";
 import { LanguagePicker } from "@/components/ui/LanguagePicker";
 import { getMessages } from "@/lib/i18n/server";
 import { getUser } from "@/lib/session";
+import { knownCookie } from "@/lib/return-to";
 
 /** A cloth cover with an open book on it, next to the form. */
 export default async function LandingPage() {
   if (await getUser()) redirect("/library");
   const { landing } = await getMessages();
+  const known = (await cookies()).has(knownCookie);
 
   return (
     <div className="relative lg:grid lg:min-h-dvh lg:grid-cols-[3fr_2fr]">
@@ -42,7 +45,7 @@ export default async function LandingPage() {
 
       <main className="relative bg-surface lg:flex lg:items-center">
         <div className="mx-auto w-full max-w-[448px] px-6 py-8 lg:pt-20 lg:pb-8">
-          <AuthPanel />
+          <AuthPanel known={known} />
         </div>
       </main>
     </div>

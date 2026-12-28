@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import type { Note } from "./storage";
@@ -76,13 +77,13 @@ export function NotesSheet({
                 </span>
                 <span className="block break-words">{note.text}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => onDelete(note.id)}
+              <ConfirmButton
+                label={t.delete}
+                text={t.deleteAsk}
+                keep={t.keep}
+                onYes={() => onDelete(note.id)}
                 className="min-h-12 min-w-12 cursor-pointer text-sm font-medium text-danger"
-              >
-                {t.delete}
-              </button>
+              />
             </li>
           ))}
         </ul>

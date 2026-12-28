@@ -4,12 +4,15 @@ import { useActionState, useState } from "react";
 import { join } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import css from "./arena.module.css";
+
+const joinSteadily = steady(join, () => ({ error: "failed" }));
 
 /** Type a code, or just agree when a friend's link already has it. */
 export function JoinForm({ code }: { code?: string }) {
   const t = useI18n().messages.battle;
-  const [state, action, pending] = useActionState(join, {});
+  const [state, action, pending] = useActionState(joinSteadily, {});
   const error = state.error && t.errors[state.error];
 
   if (code)

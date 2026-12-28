@@ -8,14 +8,17 @@ import { getMessages } from "@/lib/i18n/server";
 export async function RelaySteps({
   current,
   quizMine,
+  solo,
 }: {
   current?: number;
   quizMine?: boolean;
+  /** Practising alone, so there is no friend. */
+  solo?: boolean;
 }) {
   const t = (await getMessages()).relay;
   const steps = [
     { Icon: Mic, text: t.stepExplain },
-    { Icon: ListChecks, text: quizMine ? t.turnQuiz : t.stepQuiz },
+    { Icon: ListChecks, text: quizMine ? t.turnQuiz : solo ? t.stepQuizAlone : t.stepQuiz },
     { Icon: BookOpen, text: t.stepNext },
   ];
   return (

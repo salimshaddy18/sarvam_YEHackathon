@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { returnCookie, toReturn } from "@/lib/return-to";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 /** Keeps people logged in by renewing their session before it runs out. */
@@ -20,7 +22,19 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+
+  // They will be asked to log in, and come back here after that.
+  const { pathname, search } = request.nextUrl;
+  const wanted = toReturn(pathname + search);
+  const opens = request.headers.get("accept")?.includes("text/html");
+  const out = !data && !(error && isAuthRetryableFetchError(error));
+  if (out && wanted && opens && !pathname.endsWith("/invite"))
+    response.cookies.set(returnCookie, wanted, {
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 3600,
+    });
   return response;
 }
 

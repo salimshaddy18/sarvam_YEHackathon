@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { endSession } from "@/app/login/actions";
 import { AddBook } from "@/components/library/AddBook";
-import { Button } from "@/components/ui/Button";
+import { buttonStyle } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getMessages } from "@/lib/i18n/server";
 import { canPublish, requireUser } from "@/lib/session";
@@ -35,10 +36,16 @@ export default async function AddBookPage() {
         {canPublish(user) ? (
           <AddBook />
         ) : (
-          <form action={endSession} className="mt-4 max-w-[560px]">
+          <div className="mt-4 max-w-[560px]">
             <p className="font-serif text-book text-pretty">{t.needAccount}</p>
-            <Button className="mt-6">{auth.logOut}</Button>
-          </form>
+            <ConfirmButton
+              label={auth.logOut}
+              text={auth.guestLeave}
+              keep={auth.guestStay}
+              onYes={endSession}
+              className={`mt-6 ${buttonStyle("primary")}`}
+            />
+          </div>
         )}
       </main>
     </PageTransition>

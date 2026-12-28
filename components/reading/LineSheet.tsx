@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, buttonStyle } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { useI18n } from "@/lib/i18n/client";
 import { languageOptions, type Language } from "@/lib/i18n/languages";
 import type { Comment } from "./storage";
@@ -127,13 +128,13 @@ export function LineSheet({
                 )}
               </div>
               {!comment.by && (
-                <button
-                  type="button"
-                  onClick={() => onDelete(comment.id)}
+                <ConfirmButton
+                  label={t.delete}
+                  text={t.deleteAsk}
+                  keep={t.keep}
+                  onYes={() => onDelete(comment.id)}
                   className="min-h-12 min-w-12 cursor-pointer text-sm font-medium text-danger"
-                >
-                  {t.delete}
-                </button>
+                />
               )}
             </li>
           ))}

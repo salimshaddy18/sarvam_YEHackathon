@@ -4,10 +4,12 @@ import { Swords } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { leave } from "@/app/(app)/battle/actions";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonStyle } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { playerName, type Award, type Game, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import { fill } from "@/lib/i18n/languages";
 import { Chat } from "./Chat";
 import { CodeTiles } from "./CodeTiles";
@@ -227,7 +229,7 @@ export function RoomView({
               </div>
             )}
             {finished && !lonely && invite}
-            <Leave code={room.code} />
+            <Leave code={room.code} playing={playing} />
           </div>
         </>
       )}
@@ -321,9 +323,28 @@ function Invite({
   );
 }
 
-function Leave({ code }: { code: string }) {
+const leaveSteadily = steady(leave, () => ({ error: "failed" }));
+
+/** In the middle of a game it asks first: nobody can come back into it. */
+function Leave({ code, playing = false }: { code: string; playing?: boolean }) {
   const t = useI18n().messages.battle;
-  const [state, action, pending] = useActionState(leave, {});
+  const [state, action, pending] = useActionState(leaveSteadily, {});
+  if (playing)
+    return (
+      <div className="mt-8">
+        <ConfirmButton
+          label={t.leave}
+          text={t.leaveAsk}
+          keep={t.stay}
+          onYes={async () => {
+            const form = new FormData();
+            form.set("code", code);
+            return !(await leave({}, form)).error;
+          }}
+          className={`w-full ${buttonStyle("quiet")}`}
+        />
+      </div>
+    );
   return (
     <form action={action} className="mt-8">
       <input type="hidden" name="code" value={code} />

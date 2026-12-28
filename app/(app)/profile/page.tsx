@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { endSession } from "@/app/login/actions";
 import { YourBooks } from "@/components/author/YourBooks";
@@ -14,7 +15,8 @@ import { OtherReaders } from "@/components/profile/OtherReaders";
 import { ProfileTabs } from "@/components/profile/ProfileTabs";
 import { Section } from "@/components/profile/Section";
 import { ThemePicker } from "@/components/profile/ThemePicker";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonStyle } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { countRequests } from "@/lib/books/sharing";
 import { today } from "@/lib/habit";
@@ -23,6 +25,10 @@ import { getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
 import { requireUser } from "@/lib/session";
 import { paletteCookie, paletteOf } from "@/lib/theme";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getMessages()).dock.profile} · BookedIn` };
+}
 
 export default async function ProfilePage() {
   const user = await requireUser();
@@ -49,7 +55,17 @@ export default async function ProfilePage() {
                 action={endSession}
                 className="border-t border-line pt-8 md:pl-[364px]"
               >
-                <Button variant="quiet">{auth.logOut}</Button>
+                {user.guest ? (
+                  <ConfirmButton
+                    label={auth.logOut}
+                    text={auth.guestLeave}
+                    keep={auth.guestStay}
+                    onYes={endSession}
+                    className={buttonStyle("quiet")}
+                  />
+                ) : (
+                  <Button variant="quiet">{auth.logOut}</Button>
+                )}
               </form>
             </>
           }

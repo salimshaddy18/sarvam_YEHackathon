@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, buttonStyle } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { useI18n } from "@/lib/i18n/client";
 import type { Review } from "./storage";
 
@@ -86,18 +87,18 @@ export function BookSheet({ liked, review, onLike, onReview }: Props) {
           {review ? t.updateReview : t.saveReview}
         </Button>
         {review && (
-          <button
-            type="button"
-            onClick={() => {
-              if (!onReview(null)) return;
+          <ConfirmButton
+            label={t.deleteReview}
+            text={t.deleteAsk}
+            keep={t.keep}
+            onYes={() => {
+              if (!onReview(null)) return false;
               setText("");
               setRating(0);
               setStatus({ message: t.reviewDeleted, failed: false });
             }}
             className="mt-2 min-h-12 w-full cursor-pointer text-sm font-medium text-danger"
-          >
-            {t.deleteReview}
-          </button>
+          />
         )}
       </form>
     </>

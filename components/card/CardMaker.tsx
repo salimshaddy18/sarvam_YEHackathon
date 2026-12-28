@@ -98,6 +98,7 @@ export function CardMaker({
   rewards,
   fallbackName,
   books,
+  next,
 }: {
   first: Card;
   /** The streak emblems they have earned. */
@@ -105,6 +106,8 @@ export function CardMaker({
   /** Stands on the card until they type a name. */
   fallbackName: string;
   books: MakerBook[];
+  /** The screen they came for, before they had to sign up. */
+  next?: string;
 }) {
   const { language, messages } = useI18n();
   const t = messages.card;
@@ -133,7 +136,7 @@ export function CardMaker({
     setFailed(false);
     startSaving(async () => {
       const saved = await saveCard(card).catch(() => false);
-      if (saved) router.push("/profile");
+      if (saved) router.push(next ?? "/profile");
       else setFailed(true);
     });
   }
@@ -394,7 +397,7 @@ export function CardMaker({
       <div className="flex min-h-11 items-center justify-between gap-4 text-sm font-medium">
         <p className="font-serif text-section text-accent">BookedIn</p>
         <Link
-          href={first.made ? "/profile" : "/library"}
+          href={next ?? (first.made ? "/profile" : "/library")}
           className="inline-flex min-h-11 items-center text-right text-accent"
         >
           {first.made ? t.cancel : t.later}

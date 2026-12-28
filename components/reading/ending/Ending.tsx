@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { saveEnding, writeEnding } from "@/app/(app)/read/ending/[slug]/actions";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import type { Language } from "@/lib/i18n/languages";
 import { ListenButton } from "../ListenButton";
 import type { BookMood } from "../voices";
@@ -28,7 +29,7 @@ export function Ending({ slug, mood }: { slug: string; mood: BookMood }) {
         event.preventDefault();
         setNote(null);
         write(async () => {
-          const next = await writeEnding(slug, answers);
+          const next = await steady(writeEnding, () => "writeFailed" as const)(slug, answers);
           if (typeof next === "string") setNote(next);
           else setMade(next);
         });
@@ -70,7 +71,11 @@ export function Ending({ slug, mood }: { slug: string; mood: BookMood }) {
             key={made.story}
             mood={mood}
             from={made.language}
-            text={() => made.story}
+            page={1}
+            last={1}
+            textOf={async () => made.story}
+            shows={() => true}
+            show={() => {}}
           />
           <p className="mt-2 text-sm text-muted">{t.byAi}</p>
           <Button
@@ -80,7 +85,7 @@ export function Ending({ slug, mood }: { slug: string; mood: BookMood }) {
             onClick={() =>
               save(async () =>
                 setNote(
-                  await saveEnding(
+                  await steady(saveEnding, () => "saveFailed" as const)(
                     slug,
                     made.language,
                     answers.filter((answer) => answer.trim()).join("\n"),

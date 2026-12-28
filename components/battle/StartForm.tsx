@@ -5,7 +5,11 @@ import { start, startTelling, startReading, startTopic, startGuessing } from "@/
 import { Button } from "@/components/ui/Button";
 import { answerWays, roundSeconds, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import { fill } from "@/lib/i18n/languages";
+
+const failed = () => ({ error: "failed" as const });
+const startSteadily = steady(start, failed);
 
 const option =
   "flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-line bg-surface has-checked:border-accent";
@@ -22,7 +26,7 @@ export function StartForm({
   quiet?: boolean;
 }) {
   const t = useI18n().messages.battle;
-  const [state, action, pending] = useActionState(start, {});
+  const [state, action, pending] = useActionState(startSteadily, {});
 
   // Show the first round without waiting for the next look at the room.
   useEffect(() => {
@@ -86,7 +90,12 @@ export function StartForm({
   );
 }
 
-const starts = { topic: startTopic, story: startTelling, guess: startGuessing, book: startReading };
+const starts = {
+  topic: steady(startTopic, failed),
+  story: steady(startTelling, failed),
+  guess: steady(startGuessing, failed),
+  book: steady(startReading, failed),
+};
 
 /** Nothing to choose here: we pick the prompts and the books. */
 export function StartNow({

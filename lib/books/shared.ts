@@ -26,6 +26,39 @@ export const searchable = (text: string) =>
     .replace(/[\u0300-\u036f\u093c]/g, "")
     .toLowerCase();
 
+/** How many letters must change to turn one word into the other. */
+function slips(a: string, b: string) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(
+        row[j] + 1,
+        next[j - 1] + 1,
+        row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    row = next;
+  }
+  return row[b.length];
+}
+
+/**
+ * Whether every typed word is nearly in the text: "austin" finds Austen. Short
+ * words must be right, and long ones may have two slips.
+ */
+export function soundsLike(text: string, words: string[]) {
+  const known = text.split(/[^\p{L}\p{M}\p{N}]+/u);
+  return words.every((word) => {
+    if (text.includes(word)) return true;
+    const most = word.length < 4 ? 0 : word.length < 7 ? 1 : 2;
+    return known.some(
+      (other) =>
+        Math.abs(other.length - word.length) <= most &&
+        slips(word, other) <= most,
+    );
+  });
+}
+
 /** Null when nobody has rated it yet. */
 export const averageOf = (reviews: { rating: number }[]) =>
   reviews.length === 0

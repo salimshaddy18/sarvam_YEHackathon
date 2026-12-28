@@ -1,3 +1,4 @@
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -121,13 +122,18 @@ export const getUser = cache(async (): Promise<User | null> => {
   if (testUserAllowed && (await cookies()).has(testCookie)) return testUser;
 
   const supabase = await getSupabase();
-  const claims = (await supabase?.auth.getClaims())?.data?.claims;
-  if (!supabase || !claims) return null;
-  const { data: profile } = await supabase
+  if (!supabase) return null;
+  const { data, error } = await supabase.auth.getClaims();
+  // Nobody answered. That is not the same as being logged out.
+  if (error && isAuthRetryableFetchError(error)) throw error;
+  const claims = data?.claims;
+  if (!claims) return null;
+  const { data: profile, error: unread } = await supabase
     .from("profiles")
     .select("username, role, created_at")
     .eq("id", claims.sub)
     .maybeSingle();
+  if (unread) throw new Error("The profile could not be read.");
   return (
     profile && {
       id: claims.sub,

@@ -6,6 +6,12 @@ import { useEffect, useState } from "react";
 const every = 30_000;
 const changed = "bookedin:turn";
 
+/** A friend who waits for this reader in a relay. */
+export type Turn = { id: string; name: string; at: string };
+
+/** Heard on the window with every answer, so others need not ask again. */
+export const turnsEvent = "bookedin:turns";
+
 /** Say that a turn was just taken, so the dot need not wait. */
 export function turnTaken() {
   window.dispatchEvent(new Event(changed));
@@ -28,8 +34,10 @@ export function useTurns() {
       try {
         const response = await fetch("/api/turns", { cache: "no-store" });
         if (!response.ok) return;
-        const { turns } = await response.json();
-        if (!gone && mine === last) setWaiting(turns > 0);
+        const { turns }: { turns: Turn[] } = await response.json();
+        if (gone || mine !== last) return;
+        setWaiting(turns.length > 0);
+        window.dispatchEvent(new CustomEvent(turnsEvent, { detail: turns }));
       } catch {
         // Offline. The dot stays as it was until the next look.
       }

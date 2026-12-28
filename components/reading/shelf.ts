@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { deleteAudio, loadAudio } from "./audio";
-import { db, missingTable, myId } from "./db";
+import { db, missingTable, myId, newId } from "./db";
 import {
   anchorKey,
   noMarks,
@@ -34,6 +34,10 @@ export type Action =
   | { type: "review"; book: string; review: Review | null }
   | { type: "author"; author: string; on: boolean };
 
+/** Adds something, unless it is already there from an earlier try. */
+const put = <T extends { id: string }>(list: T[], item: T) =>
+  list.some(({ id }) => id === item.id) ? list : [...list, item];
+
 function changeBook(marks: Marks, action: Action): Partial<Marks> {
   switch (action.type) {
     case "highlight": {
@@ -42,11 +46,11 @@ function changeBook(marks: Marks, action: Action): Partial<Marks> {
       return { highlights: action.on ? [...others, key] : others };
     }
     case "addComment":
-      return { comments: [...marks.comments, action.comment] };
+      return { comments: put(marks.comments, action.comment) };
     case "deleteComment":
       return { comments: marks.comments.filter((c) => c.id !== action.id) };
     case "addVoice":
-      return { voiceNotes: [...marks.voiceNotes, action.note] };
+      return { voiceNotes: put(marks.voiceNotes, action.note) };
     case "transcript":
       return {
         voiceNotes: marks.voiceNotes.map((note) =>
@@ -56,11 +60,11 @@ function changeBook(marks: Marks, action: Action): Partial<Marks> {
     case "deleteVoice":
       return { voiceNotes: marks.voiceNotes.filter((n) => n.id !== action.id) };
     case "addNote":
-      return { notes: [...marks.notes, action.note] };
+      return { notes: put(marks.notes, action.note) };
     case "deleteNote":
       return { notes: marks.notes.filter((n) => n.id !== action.id) };
     case "addBookmark":
-      return { bookmarks: [...marks.bookmarks, action.mark] };
+      return { bookmarks: put(marks.bookmarks, action.mark) };
     case "deleteBookmark":
       return { bookmarks: marks.bookmarks.filter((m) => m.id !== action.id) };
     case "like":
@@ -90,13 +94,54 @@ function apply(shelf: Shelf, action: Action): Shelf {
   };
 }
 
-/** Writes one change to Supabase. Returns false if it did not stick. */
-async function send(action: Action): Promise<boolean> {
+type Unsaved = { key: string; action: Action };
+/** For browsers that store nothing. */
+const inMemory: Record<string, Unsaved[]> = {};
+const unsavedKey = (username: string) => `bookedin:unsaved:${username}`;
+
+/** Changes that are on screen but not in Supabase yet, oldest first. */
+function getUnsaved(username: string): Unsaved[] {
+  try {
+    const stored = localStorage.getItem(unsavedKey(username));
+    return stored ? JSON.parse(stored) : (inMemory[username] ?? []);
+  } catch {
+    return inMemory[username] ?? [];
+  }
+}
+
+function setUnsaved(username: string, list: Unsaved[]) {
+  inMemory[username] = list;
+  try {
+    if (list.length > 0)
+      localStorage.setItem(unsavedKey(username), JSON.stringify(list));
+    else localStorage.removeItem(unsavedKey(username));
+  } catch {
+    // Then they are kept only while the app is open.
+  }
+}
+
+/** "later" when nobody answered, "refused" when trying again cannot help. */
+type Sent = "saved" | "later" | "refused";
+
+const answerOf = (error: { code?: string } | null, status = 0): Sent => {
+  // Saved by an earlier try whose answer never came back.
+  if (!error || error.code === "23505" || status === 409) return "saved";
+  return status === 0 || status === 401 || status === 429 || status >= 500
+    ? "later"
+    : "refused";
+};
+
+/** Writes one change to Supabase. */
+async function send(action: Action): Promise<Sent> {
   const supabase = db();
   const me = await myId();
-  if (!supabase || !me) return false;
-  const ok = async (request: PromiseLike<{ error: unknown }>) =>
-    !(await request).error;
+  if (!supabase || !me) return "later";
+  const ok = async (
+    request: PromiseLike<{ error: { code?: string } | null; status: number }>,
+  ) => {
+    const { error, status } = await request;
+    return answerOf(error, status);
+  };
 
   switch (action.type) {
     case "highlight": {
@@ -120,24 +165,25 @@ async function send(action: Action): Promise<boolean> {
     case "addVoice": {
       const { id, paragraph, sentence, seconds, transcript } = action.note;
       const audio = await loadAudio(id).catch(() => undefined);
-      if (!audio) return false;
-      const uploaded = await ok(
-        supabase.storage.from("voice-notes").upload(`${me}/${id}`, audio, {
+      if (!audio) return "refused";
+      const { error } = await supabase.storage
+        .from("voice-notes")
+        .upload(`${me}/${id}`, audio, {
           contentType: audio.type.split(";")[0],
+        });
+      // Storage names its codes differently, but it means the same by them.
+      const { status, statusCode } = (error ?? {}) as Record<string, unknown>;
+      const uploaded = answerOf(error && {}, Number(statusCode ?? status) || 0);
+      if (uploaded !== "saved") return uploaded;
+      return ok(
+        supabase.from("voice_notes").insert({
+          id,
+          book: action.book,
+          paragraph,
+          sentence,
+          seconds,
+          transcript,
         }),
-      );
-      return (
-        uploaded &&
-        ok(
-          supabase.from("voice_notes").insert({
-            id,
-            book: action.book,
-            paragraph,
-            sentence,
-            seconds,
-            transcript,
-          }),
-        )
       );
     }
     case "transcript":
@@ -298,41 +344,67 @@ async function load(book?: string): Promise<Shelf | "missing" | "failed"> {
   return { books, authors: authors.map((row) => row.author) };
 }
 
+// One thing at a time on the whole page, so a reload never overtakes a save.
+let queue: Promise<unknown> = Promise.resolve();
+const next = (task: () => Promise<unknown>) => {
+  queue = queue.then(task).catch(() => {});
+};
+
+/** How often we try again while something waits to be saved. */
+const retryEvery = 15_000;
+
 /**
  * What a person has marked. Real accounts keep it in Supabase; the test account,
  * and a database without the tables yet, keep it in this browser. Changes show
- * at once and save behind; if saving fails we reload what was really saved.
+ * at once and save behind. Without a connection they wait in this browser, and
+ * go to Supabase when it is back. If Supabase refuses one, we reload what was
+ * really saved.
  */
 export function useShelf(username: string, onDevice: boolean, book?: string) {
   const [stored, store] = useStored(`bookedin:shelf:${username}`, emptyShelf);
   const [remote, setRemote] = useState<Shelf | null>(null);
   const [missing, setMissing] = useState(false);
-  const [problem, setProblem] = useState<"" | "loadFailed" | "syncFailed">("");
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
-  /** Changes that are on screen but not saved yet. */
-  const waiting = useRef<Action[]>([]);
+  const [problem, setProblem] = useState<
+    "" | "loadFailed" | "syncFailed" | "savedHere"
+  >("");
   const local = onDevice || missing || !db();
-
-  // One thing at a time, so a reload never overtakes a save.
-  const next = (task: () => Promise<unknown>) => {
-    queue.current = queue.current.then(task).catch(() => {});
-  };
 
   const fetchShelf = useCallback(async () => {
     const result = await load(book);
     if (result === "missing") return setMissing(true);
+    const unsaved = getUnsaved(username).map(({ action }) => action);
     if (result === "failed") {
-      setRemote((now) => now ?? emptyShelf);
-      return setProblem("loadFailed");
+      setRemote((now) => unsaved.reduce(apply, now ?? emptyShelf));
+      return setProblem(unsaved.length > 0 ? "savedHere" : "loadFailed");
     }
     // They may have marked something while this was loading.
-    setRemote(waiting.current.reduce(apply, result));
-  }, [book]);
+    setRemote(unsaved.reduce(apply, result));
+    setProblem((now) => (now === "loadFailed" ? "" : now));
+  }, [book, username]);
+
+  const sendAll = useCallback(async () => {
+    let first: Unsaved | undefined;
+    while ((first = getUnsaved(username)[0])) {
+      const { key, action } = first;
+      const answer = await send(action).catch((): Sent => "later");
+      if (answer === "later") return setProblem("savedHere");
+      setUnsaved(
+        username,
+        getUnsaved(username).filter((other) => other.key !== key),
+      );
+      if (answer === "refused") {
+        setProblem("syncFailed");
+        await fetchShelf();
+      }
+    }
+    setProblem((now) => (now === "savedHere" ? "" : now));
+  }, [username, fetchShelf]);
 
   const refresh = useCallback(() => {
     if (local) return;
-    queue.current = queue.current.then(fetchShelf).catch(() => {});
-  }, [local, fetchShelf]);
+    next(sendAll);
+    next(fetchShelf);
+  }, [local, sendAll, fetchShelf]);
 
   // Friends may have written something while we were away.
   useEffect(() => {
@@ -341,21 +413,26 @@ export function useShelf(username: string, onDevice: boolean, book?: string) {
       if (document.visibilityState === "visible") refresh();
     };
     document.addEventListener("visibilitychange", back);
-    return () => document.removeEventListener("visibilitychange", back);
+    window.addEventListener("online", back);
+    return () => {
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("online", back);
+    };
   }, [refresh]);
+
+  const waiting = problem === "savedHere";
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => next(sendAll), retryEvery);
+    return () => clearInterval(timer);
+  }, [waiting, sendAll]);
 
   const act = (action: Action) => {
     if (local) return store((now) => apply(now, action));
-    setProblem("");
+    setProblem((now) => (now === "savedHere" ? now : ""));
     setRemote((now) => apply(now ?? emptyShelf, action));
-    waiting.current.push(action);
-    next(async () => {
-      const saved = await send(action).catch(() => false);
-      waiting.current = waiting.current.filter((other) => other !== action);
-      if (saved) return;
-      setProblem("syncFailed");
-      await fetchShelf();
-    });
+    setUnsaved(username, [...getUnsaved(username), { key: newId(), action }]);
+    next(sendAll);
     return true;
   };
 

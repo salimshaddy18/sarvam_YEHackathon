@@ -1,7 +1,7 @@
 "use client";
 
 import { Square, Volume2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { useI18n } from "@/lib/i18n/client";
 import {
@@ -99,10 +99,20 @@ type Listening = {
   mood: BookMood;
   /** The language the book is written in. */
   from: Language;
-  text: () => string;
+  /** The page they are on, and the last one there is. */
+  page: number;
+  last: number;
+  textOf: (page: number) => Promise<string>;
+  /** Whether the page begins on the screen now. */
+  shows: (page: number) => boolean;
+  /** Turns to a page. */
+  show: (page: number) => void;
 };
 
-/** Reads the page aloud, in the listener's language and the book's own tone. */
+/**
+ * Reads aloud in the listener's language and the book's own tone, page after
+ * page. If they turn the page themselves, the voice goes along.
+ */
 export function ListenButton(props: Listening) {
   const [language] = useListenLanguage();
   // Another language is another voice, so the old one stops.
@@ -110,25 +120,32 @@ export function ListenButton(props: Listening) {
 }
 
 function Voice({
-  mood,
-  from,
-  text,
   language,
+  ...props
 }: Listening & { language: Language }) {
+  const { mood, from, page } = props;
   const t = useI18n().messages.marks;
   const [state, setState] = useState<State>("idle");
   const [problem, setProblem] = useState("");
   const player = useRef<HTMLAudioElement | null>(null);
   // Goes up on every stop, so an older reading knows to give up.
   const run = useRef(0);
+  /** The page being read, or null while it is quiet. */
+  const reading = useRef<number | null>(null);
+  // A reading goes on for many pages, so it asks for the book as it is now.
+  const book = useRef(props);
+  useEffect(() => {
+    book.current = props;
+  });
 
   const stop = () => {
     run.current += 1;
+    reading.current = null;
     player.current?.pause();
     setState("idle");
   };
 
-  // Turning the page takes this button away, which stops the voice.
+  // Leaving the book stops the voice.
   useEffect(
     () => () => {
       run.current += 1;
@@ -139,7 +156,7 @@ function Voice({
 
   const play = async (parts: string[], index: number, mine: number) => {
     const part = parts[index];
-    if (!part) return setState("idle");
+    if (!part) return begin((reading.current ?? 0) + 1, mine);
     try {
       setState("loading");
       const clip = await voiceFor(mood, from, language, part);
@@ -153,6 +170,7 @@ function Voice({
       if (next) voiceFor(mood, from, language, next).catch(() => {});
     } catch (error) {
       if (run.current !== mine) return;
+      reading.current = null;
       setState("idle");
       setProblem(
         error instanceof Error && error.message === "no-key"
@@ -161,6 +179,39 @@ function Voice({
       );
     }
   };
+
+  const begin = async (n: number, mine: number) => {
+    if (n > book.current.last) return stop();
+    reading.current = n;
+    setState("loading");
+    if (!book.current.shows(n)) book.current.show(n);
+    const text = await book.current.textOf(n).catch(() => null);
+    if (run.current !== mine) return;
+    if (text === null) {
+      stop();
+      return setProblem(t.listenFailed);
+    }
+    // A short first piece, so the voice starts soon.
+    const [first, ...rest] = chunks(text, 250);
+    play(first ? [first, ...chunks(rest.join(" "), 900)] : [], 0, mine);
+  };
+
+  // They turned the page themselves. Wait until they settle on one.
+  const follow = useEffectEvent(() => {
+    if (reading.current === null || book.current.shows(reading.current)) return;
+    const mine = ++run.current;
+    // No page at all, so coming back to the old one also starts it again.
+    reading.current = 0;
+    player.current?.pause();
+    setState("loading");
+    return setTimeout(() => {
+      if (run.current === mine) begin(page, mine);
+    }, 700);
+  });
+  useEffect(() => {
+    const timer = follow();
+    return () => clearTimeout(timer);
+  }, [page]);
 
   return (
     <div>
@@ -173,10 +224,7 @@ function Voice({
           audio.onended = null;
           audio.src = silence;
           audio.play().catch(() => {});
-          // A short first piece, so the voice starts soon.
-          const [first, ...rest] = chunks(text(), 250);
-          const parts = first ? [first, ...chunks(rest.join(" "), 900)] : [];
-          play(parts, 0, ++run.current);
+          begin(page, ++run.current);
         }}
         className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-2 text-left font-medium text-accent"
       >

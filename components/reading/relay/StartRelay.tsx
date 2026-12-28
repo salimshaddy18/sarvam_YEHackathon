@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import type { Book } from "@/lib/books";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 
 const field =
   "mt-1 h-12 w-full cursor-pointer rounded-control border border-line bg-surface px-3 text-ink";
@@ -34,7 +35,7 @@ export function StartRelay({
       onSubmit={(event) => {
         event.preventDefault();
         setProblem(null);
-        start(async () => setProblem(await startRelay(book, friend)));
+        start(async () => setProblem(await steady(startRelay, () => "startFailed" as const)(book, friend)));
       }}
     >
       <div className="w-24 shrink-0 pt-6">

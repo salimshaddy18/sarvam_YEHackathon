@@ -9,6 +9,7 @@ import { RelaySteps } from "@/components/reading/relay/RelaySteps";
 import { Waiting } from "@/components/reading/relay/Waiting";
 import { Cover } from "@/components/library/Cover";
 import { buttonStyle } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getAllBooks } from "@/lib/books/library";
 import { fill } from "@/lib/i18n/languages";
@@ -58,6 +59,7 @@ export default async function RelayPage({
   const turn = turns.data?.[0];
   const book = books.find(({ slug }) => slug === relay.book);
   const title = book?.title ?? relay.book;
+  const solo = relay.creator === relay.partner;
   const other = (relay.creator === me ? relay.to : relay.from).username;
   const listener =
     relay.teacher === relay.creator ? relay.partner : relay.creator;
@@ -107,7 +109,7 @@ export default async function RelayPage({
               {title}
             </h1>
             <p className="text-muted">
-              {relay.creator === relay.partner
+              {solo
                 ? t.practice
                 : fill(t.withName, { name: other })}
               {" · "}
@@ -123,6 +125,7 @@ export default async function RelayPage({
             <RelaySteps
               current={relay.stage === "answer" ? 1 : 0}
               quizMine={listening}
+              solo={solo}
             />
           </div>
         )}
@@ -159,7 +162,7 @@ export default async function RelayPage({
             relayId={id}
             teacher={turn.teacher}
             name={other}
-            solo={relay.creator === relay.partner}
+            solo={solo}
             clips={turn.clips as Clip[]}
             transcript={turn.transcript}
             questions={questions}
@@ -193,11 +196,14 @@ export default async function RelayPage({
           </section>
         )}
 
-        <form action={endRelay.bind(null, id)} className="mt-12 text-center">
-          <button className="min-h-11 cursor-pointer text-sm font-medium text-danger">
-            {t.remove}
-          </button>
-        </form>
+        <div className="mt-12 text-center">
+          <ConfirmButton
+            label={t.remove}
+            text={solo ? t.removeAskAlone : fill(t.removeAsk, { name: other })}
+            keep={t.keep}
+            onYes={endRelay.bind(null, id)}
+          />
+        </div>
       </main>
     </PageTransition>
   );

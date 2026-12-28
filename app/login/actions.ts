@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { knownCookie, returnCookie, toReturn } from "@/lib/return-to";
 import {
   enterAsGuest,
   logIn,
@@ -87,7 +89,20 @@ export async function authenticate(
         ? await enterAsGuest()
         : await logIn(values.identifier, password);
   }
-  if (!error) redirect(intent === "signup" ? "/welcome" : "/library");
+  if (!error) {
+    const store = await cookies();
+    const wanted = toReturn(store.get(returnCookie)?.value);
+    store.delete(returnCookie);
+    if (intent !== "guest")
+      store.set(knownCookie, "1", {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 365,
+      });
+    // New readers make their card first, and then go on.
+    if (intent !== "signup") redirect(wanted ?? "/library");
+    redirect(wanted ? `/welcome?next=${encodeURIComponent(wanted)}` : "/welcome");
+  }
 
   const field = intent === "guest" ? undefined : fields[error];
   return field

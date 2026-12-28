@@ -27,6 +27,7 @@ import {
   toCode,
   type RoomError,
 } from "@/lib/battle/shared";
+import { returnCookie } from "@/lib/return-to";
 import { enterAsGuest, getUser, requireUser } from "@/lib/session";
 
 /** `code` is what they typed, sent back so the form keeps it. */
@@ -65,10 +66,17 @@ export async function joinAsGuest(
 }
 
 /** They log in first. The Battle screen then shows the room they came for. */
-export async function rememberInvite(form: FormData) {
+export async function rememberInvite(_: RoomForm, form: FormData): Promise<RoomForm> {
   const code = toCode(form.get("code"));
   if (code)
     (await cookies()).set(inviteCookie, code, {
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 3600,
+    });
+  // The Battle screen offers that room, so they go there after logging in.
+  if (code)
+    (await cookies()).set(returnCookie, "/battle", {
       httpOnly: true,
       sameSite: "lax",
       maxAge: 3600,

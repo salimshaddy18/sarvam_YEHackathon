@@ -29,7 +29,7 @@ export function ProfileTabs({
   const open = tabs.find((tab) => tab === wanted) ?? "you";
   const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
-  // On a phone the tabs are wider than the screen, so bring the open one in.
+  // On a tablet the tabs can be wider than the screen, so bring the open one in.
   useEffect(() => {
     const button = buttons.current[open];
     const row = button?.parentElement;
@@ -65,7 +65,7 @@ export function ProfileTabs({
         role="tablist"
         aria-label={names.label}
         onKeyDown={onKeyDown}
-        className="relative -mx-6 mb-8 flex overflow-x-auto border-b border-line px-6 [scrollbar-width:none] sm:mx-0 sm:px-0"
+        className="relative mb-8 grid grid-cols-3 border-b border-line sm:flex sm:overflow-x-auto sm:[scrollbar-width:none]"
       >
         {tabs.map((tab) => (
           <button
@@ -80,7 +80,7 @@ export function ProfileTabs({
             aria-controls={`panel-${tab}`}
             tabIndex={tab === open ? 0 : -1}
             onClick={() => show(tab)}
-            className="group relative min-h-12 flex-none cursor-pointer px-3 text-sm -outline-offset-2 font-medium whitespace-nowrap text-muted aria-selected:text-accent sm:px-4 sm:text-base md:px-6"
+            className="group relative min-h-12 min-w-0 flex-none cursor-pointer px-1 text-sm -outline-offset-2 font-medium break-words sm:whitespace-nowrap text-muted aria-selected:text-accent sm:px-4 sm:text-base md:px-6"
           >
             {names[tab]}
             {tab === "friends" && requests > 0 && (

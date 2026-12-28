@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
 import { leastLetters } from "@/lib/books/elsewhere";
-import { searchable, type Genre } from "@/lib/books/shared";
+import { searchable, soundsLike, type Genre } from "@/lib/books/shared";
 import { formatUnit } from "@/lib/i18n/format";
 import { runUntil } from "@/lib/habit";
 import { useI18n } from "@/lib/i18n/client";
@@ -73,11 +73,18 @@ export function LibraryBrowser({
     ? runUntil(habit.today, new Set(habit.days.map(({ day }) => day)))
     : 0;
   const words = searchable(filter.search).split(/\s+/).filter(Boolean);
-  const found = books.filter(
-    (book) =>
-      (!filter.genre || book.genres.includes(filter.genre)) &&
-      words.every((word) => book.searchText.includes(word)),
+  const inGenre = books.filter(
+    (book) => !filter.genre || book.genres.includes(filter.genre),
   );
+  const exact = inGenre.filter((book) =>
+    words.every((word) => book.searchText.includes(word)),
+  );
+  // Nothing has these letters, so forgive a slip or two.
+  const near =
+    exact.length === 0 && words.length > 0
+      ? inGenre.filter((book) => soundsLike(book.searchText, words))
+      : [];
+  const found = near.length > 0 ? near : exact;
   const elsewhere =
     !filter.genre && filter.search.trim().length >= leastLetters;
   const reading = books.filter(
@@ -168,7 +175,7 @@ export function LibraryBrowser({
       {query ? (
         <section key={filter.genre} className="rise mt-12">
           <p role="status" className="text-muted">
-            {fill(t.results, { count: found.length })}
+            {near.length > 0 ? t.near : fill(t.results, { count: found.length })}
           </p>
           {found.length > 0 ? (
             <ul className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-12 lg:justify-start">
@@ -198,24 +205,8 @@ export function LibraryBrowser({
         </section>
       ) : (
         <div>
-          <div className="mt-8 grid gap-12 lg:grid-cols-2">
-            {genres.map((genre) => (
-              <div key={genre} className="min-w-0 first:lg:col-span-2">
-                <Shelf
-                  title={messages.genres[genre]}
-                  books={books.filter((book) => book.genres[0] === genre)}
-                  lifted={lifted}
-                />
-              </div>
-            ))}
-          </div>
-          {habit && (
-            <div className="mt-12">
-              <WeekShelf {...habit} books={books} />
-            </div>
-          )}
           {reading.length > 0 && (
-            <section aria-labelledby="continue" className="mt-12">
+            <section aria-labelledby="continue" className="mt-8">
               <h2 id="continue" className="font-serif text-section font-medium">
                 {t.continueReading}
               </h2>
@@ -262,6 +253,22 @@ export function LibraryBrowser({
                 })}
               </ul>
             </section>
+          )}
+          <div className={`grid gap-12 lg:grid-cols-2 ${reading.length > 0 ? "mt-12" : "mt-8"}`}>
+            {genres.map((genre) => (
+              <div key={genre} className="min-w-0 first:lg:col-span-2">
+                <Shelf
+                  title={messages.genres[genre]}
+                  books={books.filter((book) => book.genres[0] === genre)}
+                  lifted={lifted}
+                />
+              </div>
+            ))}
+          </div>
+          {habit && (
+            <div className="mt-12">
+              <WeekShelf {...habit} books={books} />
+            </div>
           )}
         </div>
       )}

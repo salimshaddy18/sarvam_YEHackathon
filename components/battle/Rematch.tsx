@@ -6,15 +6,18 @@ import { Button } from "@/components/ui/Button";
 import { playerName, type Room } from "@/lib/battle/shared";
 import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
 import css from "./fun.module.css";
 import { StartForm, StartNow } from "./StartForm";
 
+const rematchSteadily = steady(rematch, () => ({ error: "failed" }));
+
 /** One tap from everyone here, and the same game starts again. */
 export function Rematch({ room, refresh }: { room: Room; refresh: () => void }) {
   const { battle: t, auth } = useI18n().messages;
-  const [state, action, pending] = useActionState(rematch, {});
+  const [state, action, pending] = useActionState(rematchSteadily, {});
   useEffect(() => {
     refresh();
   }, [state, refresh]);

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArrowDown, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Cover } from "@/components/library/Cover";
@@ -13,6 +14,10 @@ import { fill } from "@/lib/i18n/languages";
 import { getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
 import { requireUser } from "@/lib/session";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getMessages()).dock.reading} · BookedIn` };
+}
 
 /** So many books show at once. The others open with a tap. */
 const shown = 3;

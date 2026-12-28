@@ -78,6 +78,8 @@ export async function saveEnding(
 
 export async function removeEnding(slug: string, id: string) {
   const supabase = await getSupabase();
-  await supabase?.from("my_endings").delete().eq("id", id);
+  const result = await supabase?.from("my_endings").delete().eq("id", id);
+  if (!result || result.error) return false;
   revalidatePath(`/read/ending/${slug}`);
+  return true;
 }

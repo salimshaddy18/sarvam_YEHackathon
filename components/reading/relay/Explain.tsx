@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { explainChapter, type Problem } from "@/app/(app)/read/relay/actions";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/client";
+import { steady } from "@/lib/steady";
 import { fill } from "@/lib/i18n/languages";
 import { saveAudio } from "../audio";
 import { db, myId, newId } from "../db";
@@ -129,7 +130,7 @@ export function Explain({
         event.preventDefault();
         setProblem(null);
         start(async () => {
-          const failed = await explainChapter(relayId, text, clips);
+          const failed = await steady(explainChapter, () => "checkFailed" as const)(relayId, text, clips);
           setProblem(failed);
           if (failed) return;
           saveDraft(() => emptyDraft);

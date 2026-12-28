@@ -747,6 +747,25 @@ export function Reader({
     );
   }
 
+  /** The words of a page, from every chapter that has a part of it. */
+  async function textOf(n: number) {
+    const from = pages[n - 1];
+    const to = pages[n] ?? Infinity;
+    const parts = chapters.flatMap(({ start }, index) =>
+      start < to && (chapters[index + 1]?.start ?? Infinity) > from
+        ? [texts[index] ?? load(index)]
+        : [],
+    );
+    return (await Promise.all(parts))
+      .flatMap(({ start, paragraphs }) =>
+        paragraphs.filter(
+          (p, i): p is string =>
+            typeof p === "string" && start + i >= from && start + i < to,
+        ),
+      )
+      .join(" ");
+  }
+
   function change(next: (now: ReaderSettings) => Partial<ReaderSettings>) {
     relayout.current = true;
     setSettings((now) => ({ ...now, ...next(now) }));
@@ -1123,7 +1142,7 @@ export function Reader({
           />
         )}
 
-        {problem && !sheet && (
+        {problem && !sheet && (controls || problem !== "savedHere") && (
           <p
             role="alert"
             className="absolute inset-x-6 top-20 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-danger shadow-float"
@@ -1311,24 +1330,17 @@ export function Reader({
               {t.summary}
             </button>
             <ListenButton
-              key={page}
               mood={mood}
               from={language}
-              text={() => {
-                const from = pages[page - 1];
-                const to = pages[page] ?? Infinity;
-                return Object.values(texts)
-                  .sort((a, b) => a.start - b.start)
-                  .flatMap(({ start, paragraphs }) =>
-                    paragraphs.filter(
-                      (p, i): p is string =>
-                        typeof p === "string" &&
-                        start + i >= from &&
-                        start + i < to,
-                    ),
-                  )
-                  .join(" ");
-              }}
+              page={page}
+              last={pages.length}
+              textOf={textOf}
+              shows={(n) =>
+                measured.starts[chapter]?.some(
+                  ([first, at]) => at === screen && first === pages[n - 1],
+                ) ?? false
+              }
+              show={(n) => goTo(pages[n - 1])}
             />
             <ListenChoices
               mood={mood}
@@ -1567,6 +1579,11 @@ export function Reader({
               goTo(target);
             }}
           />
+          {problem && (
+            <p role="alert" className="mt-2 text-sm text-danger">
+              {messages.marks[problem]}
+            </p>
+          )}
           <BookmarkList
             marks={marks.bookmarks}
             marked={marked}
@@ -1596,6 +1613,11 @@ export function Reader({
               onLike={() => act({ type: "like", book: slug, on: !marks.liked })}
               onReview={(review) => act({ type: "review", book: slug, review })}
             />
+          )}
+          {problem && (
+            <p role="alert" className="mt-2 text-sm text-danger">
+              {messages.marks[problem]}
+            </p>
           )}
         </Sheet>
 
