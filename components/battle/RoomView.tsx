@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { leave } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
+import { Sheet } from "@/components/ui/Sheet";
 import { playerName, type Award, type Game, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
@@ -12,6 +13,7 @@ import { Chat } from "./Chat";
 import { CodeTiles } from "./CodeTiles";
 import { Finale } from "./Finale";
 import { Lobby, useChoice } from "./Games";
+import { InviteFriends } from "./InviteFriends";
 import { Guessing } from "./Guessing";
 import { Moments, Party } from "./Party";
 import { PlayerList } from "./PlayerList";
@@ -254,9 +256,10 @@ function Invite({
   book?: string;
   main: boolean;
 }) {
-  const t = useI18n().messages.battle;
+  const { battle: t, reader } = useI18n().messages;
   const { code } = room;
   const [note, setNote] = useState("");
+  const [open, setOpen] = useState(false);
 
   const share = async () => {
     const url = `${location.origin}/battle/${code}/invite`;
@@ -292,14 +295,28 @@ function Invite({
       <Button
         type="button"
         variant={main ? "primary" : "quiet"}
-        onClick={share}
+        onClick={() => {
+          setNote("");
+          setOpen(true);
+        }}
         className="mt-4 w-full"
       >
         {t.invite}
       </Button>
-      <p role="status" className="mt-2 text-sm text-muted">
-        {note}
-      </p>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t.invite} closeLabel={reader.closeSheet}>
+        {open && (
+          <div className="text-left">
+            <InviteFriends room={room} />
+            <p className="mt-8 font-medium">{t.friends.others}</p>
+            <Button type="button" variant="quiet" onClick={share} className="mt-3 w-full">
+              {t.friends.share}
+            </Button>
+            <p role="status" className="mt-2 text-sm text-muted">
+              {note}
+            </p>
+          </div>
+        )}
+      </Sheet>
     </div>
   );
 }

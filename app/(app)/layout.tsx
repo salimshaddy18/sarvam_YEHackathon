@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { Notices } from "@/components/battle/Notices";
 import { StreakMoment } from "@/components/habit/StreakMoment";
 import { Dock } from "@/components/ui/Dock";
 import { LampSwitch } from "@/components/ui/LampSwitch";
@@ -28,6 +29,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       </header>
       <div className="mx-auto max-w-[1120px] pb-32">{children}</div>
       {user.id && <StreakMoment user={user.id} />}
+      {user.id && <Notices user={user.id} />}
       <Dock />
     </>
   );

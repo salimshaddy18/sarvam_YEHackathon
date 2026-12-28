@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ReaderBook } from "@/components/card/ReaderBook";
+import { newsEvent } from "@/components/battle/useNews";
 import { db, missingTable, myId } from "@/components/reading/db";
 import { useStored } from "@/components/reading/storage";
 import { Button, buttonStyle } from "@/components/ui/Button";
@@ -128,6 +129,19 @@ export function Friends({
         else setStatus({ message: t.friendsFailed, failed: true });
       });
   }, [onDevice, t]);
+
+  // A request or an answer arrives while this is open.
+  useEffect(() => {
+    if (onDevice || !remote) return;
+    const look = async () => {
+      const now = await load();
+      if (!now || now === "missing" || JSON.stringify(now) === JSON.stringify(remote)) return;
+      setRemote(now);
+      router.refresh();
+    };
+    window.addEventListener(newsEvent, look);
+    return () => window.removeEventListener(newsEvent, look);
+  }, [onDevice, remote, router]);
 
   if (!social)
     return (
