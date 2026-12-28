@@ -47,3 +47,13 @@ fetch("bookedin.apk", { method: "HEAD" })
       "The APK is on its way. Until then, open the live app in Chrome and choose Add to Home screen from its menu.";
   })
   .catch(() => {});
+
+// Counts the visit on our own server. The browser is only a random number there.
+if (location.protocol === "https:" && !navigator.webdriver)
+  try {
+    const visitor = localStorage.getItem("visitor") ?? crypto.randomUUID();
+    localStorage.setItem("visitor", visitor);
+    navigator.sendBeacon("https://bookedin-reads.vercel.app/api/visit", visitor);
+  } catch {
+    // The browser keeps nothing for us, so this visit goes uncounted.
+  }

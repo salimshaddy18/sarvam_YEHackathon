@@ -412,6 +412,10 @@ export type Database = {
         Returns: undefined;
       };
       /** Returns the text that is saved. */
+      count_visit: {
+        Args: { p_key: string; p_visitor: string; p_place: string };
+        Returns: undefined;
+      };
       save_chapter_summary: {
         Args: {
           p_key: string;
