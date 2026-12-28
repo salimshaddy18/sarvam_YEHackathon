@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Sparkles, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   partySeconds,
   playerName,
@@ -12,13 +12,16 @@ import {
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
+import stage from "./arena.module.css";
 import { EmoteArt, Scraps } from "./Emote";
 import css from "./fun.module.css";
 import { prepare, useHost } from "./host";
 import { CountUp, signedPoints } from "./Points";
+import { Microphone } from "./scenes";
 import { chirp, isMuted, play } from "./sound";
+import { Audience, panel, Stage } from "./Stage";
 import { Answer, PickWay, useJudge, useTalk, type Talking } from "./Talking";
-import { TimeBar, useTimeLeft } from "./TimeBar";
+import { Clock, lastSeconds, useTimeLeft } from "./TimeBar";
 
 /** Finds a player's name and seat. Null for someone who left. */
 export function usePeople(room: Room) {
@@ -63,22 +66,42 @@ export function Party({
 
   useJudge(code, ready, refresh);
 
+  // Behind the curtain: before a round, and while the AI writes its joke.
+  const shut = phase === "ready" || phase === "judge";
+  // The host's joke comes a moment after the points.
+  const [joked, setJoked] = useState(0);
+  const onJoke = useCallback(() => setJoked(number), [number]);
+  const laughing = phase === "reveal" && joked === number;
+  const tense = phase === "talk" && left !== null && left <= lastSeconds;
+  const spot = phase === "show" ? spotOf(party, left) : null;
+
   return (
-    <>
-      <div className="text-center">
-        <p className="text-sm text-muted">
-          {kind === "read" ? battle.quiz.final : fill(battle.roundOf, { round: number, rounds: of })}
-        </p>
-        <h1 key={number} className={`mt-1 font-serif text-title font-medium text-balance ${css.stamp}`}>
-          {t.kinds[kind].name}
-        </h1>
-        {number === of && kind !== "read" && (
-          <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-highlight px-3 text-sm font-medium text-ink">
-            <Sparkles aria-hidden size={16} strokeWidth={1.5} />
-            {battle.double}
-          </p>
-        )}
-      </div>
+    <Stage
+      room={room}
+      number={number}
+      of={of}
+      label={kind === "read" ? battle.quiz.final : undefined}
+      title={t.kinds[kind].name}
+      shut={shut}
+      dim={phase === "show"}
+      done={phase === "vote" ? party.voted : phase === "talk" || phase === "settle" ? party.done : undefined}
+      front={
+        <Audience
+          at={`${number}${phase}${spot?.index}`}
+          {...(laughing
+            ? { mood: "laugh", says: t.crowd.laugh }
+            : spot?.say?.text
+              ? { mood: "clap", says: t.crowd.bravo }
+              : tense
+                ? { mood: "tense", says: battle.keeper.hurry }
+                : { says: phase === "ready" && kind !== "read" ? t.crowd.ready : undefined })}
+        />
+      }
+    >
+      {(phase === "talk" || phase === "settle" || phase === "vote") && (
+        <Microphone className="absolute bottom-0 left-12 hidden h-64 lg:block" />
+      )}
+      <div className="mx-auto max-w-[640px]">
       {phase === "ready" || phase === "talk" || phase === "settle" ? (
         <Talk room={room} party={party} left={left} mic={mic} />
       ) : phase === "show" ? (
@@ -86,9 +109,9 @@ export function Party({
       ) : phase === "vote" ? (
         <Vote key={number} room={room} party={party} left={left} me={me} refresh={refresh} />
       ) : phase === "judge" ? (
-        <div className="mt-8 text-center">
-          <EmoteArt kind="lamp" live className="size-32" />
-          <p role="status" className="mt-2 font-serif text-section font-medium text-balance">
+        <div className="mt-6 text-center">
+          <EmoteArt kind="lamp" live className="size-32 lg:size-48" />
+          <p role="status" className={`mx-auto mt-2 w-fit font-serif text-section font-medium text-balance ${panel}`}>
             {t.judging}
           </p>
         </div>
@@ -98,10 +121,21 @@ export function Party({
           room={room}
           round={party.rounds.at(-1)!}
           spoken={mic.way === "talk"}
+          onJoke={onJoke}
         />
       )}
-    </>
+      </div>
+    </Stage>
   );
+}
+
+/** Whose answer is on stage right now. */
+function spotOf(party: State, left: number | null) {
+  const now = party.changesAt - (left ?? Infinity);
+  const at = Math.max(0, party.says.findIndex((say) => say.until > now));
+  // At the very end none is left, so the last one stays.
+  const index = left === 0 ? party.says.length - 1 : at;
+  return { index, say: party.says[index] };
 }
 
 /** Your prompt, and twenty seconds to answer it. */
@@ -126,84 +160,62 @@ function Talk({
 
   return (
     <>
-      <p className="mt-4 text-center text-balance">{t.kinds[kind].ask}</p>
       {topic && (
-        <p
-          key={number}
-          className={`mt-3 rounded-sheet border-2 border-ink bg-surface px-6 py-6 text-center font-serif text-section font-medium text-balance break-words lg:text-title ${css.deal}`}
-        >
-          {topic[language]}
-        </p>
+        <div key={`${number}${phase === "ready"}`} className={`mt-4 rounded-control bg-surface px-4 py-3 text-center lg:px-8 lg:py-4 ${stage.hung}`}>
+          <p className="text-sm text-balance text-muted lg:text-base">{t.kinds[kind].ask}</p>
+          <p className="mt-1 font-serif text-section font-medium text-balance break-words lg:text-title">
+            {topic[language]}
+          </p>
+        </div>
       )}
 
       {phase === "ready" && (
-        <>
-          <div className="mt-6 flex items-end justify-center gap-4">
-            <EmoteArt kind="lamp" live className="size-20" />
-            <p
-              role="timer"
-              aria-label={fill(battle.startsIn, { seconds })}
-              className="min-w-16 text-center font-serif text-display font-medium text-accent tabular-nums"
-            >
-              <span key={seconds} className={`inline-block ${css.stamp}`}>
-                {seconds}
-              </span>
-            </p>
-            <EmoteArt kind="clock" live className="size-20" />
-          </div>
-          <p className="mt-2 text-center text-balance text-muted">
+        <div className={`mt-4 text-center ${panel}`}>
+          <p
+            role="timer"
+            aria-label={fill(battle.startsIn, { seconds })}
+            className="font-serif text-display font-medium text-accent tabular-nums"
+          >
+            <span key={seconds} className={`inline-block ${css.stamp}`}>
+              {seconds}
+            </span>
+          </p>
+          <p className="text-balance text-muted">
             {fill(way === "talk" ? t.micReady : way === "type" ? t.typeReady : t.howLong, {
               seconds: partySeconds,
             })}
           </p>
-          {!way && <PickWay mic={mic} />}
-        </>
+          {!way && (
+            <div className="*:mt-3">
+              <PickWay mic={mic} />
+            </div>
+          )}
+        </div>
       )}
 
       {phase === "talk" && !waiting && (
         <>
-          <TimeBar left={left} seconds={partySeconds} />
-          <Answer mic={mic} number={number} left={left} label={t.yourAnswer} />
+          <Clock left={left} seconds={partySeconds} />
+          <div className={`mt-2 *:first:mt-0 ${panel}`}>
+            <Answer mic={mic} number={number} left={left} label={t.yourAnswer} />
+          </div>
         </>
       )}
 
       {waiting && (
-        <div className="mt-6 text-center">
-          {mine && <p className="font-serif break-words">“{mine}”</p>}
-          <p role="status" className="mt-4 text-muted">
+        <div className={`mt-4 text-center ${panel}`}>
+          {mine && <p className="font-serif break-words lg:text-section">“{mine}”</p>}
+          <p role="status" className="mt-1 text-muted">
             {room.players.length > 1 ? t.waiting : t.judging}
           </p>
-          <Crowd room={room} ready={party.done} />
         </div>
       )}
-      <p role="alert" className="mt-4 text-center text-sm text-danger">
-        {problem && battle.debate[problem]}
-      </p>
+      {problem && (
+        <p role="alert" className="mx-auto mt-2 w-fit rounded-control bg-surface px-3 py-1 text-center text-sm text-danger">
+          {battle.debate[problem]}
+        </p>
+      )}
     </>
-  );
-}
-
-/** Everyone's seal, with a tick for those who are ready. */
-export function Crowd({ room, ready }: { room: Room; ready: string[] }) {
-  if (room.players.length < 2) return null;
-  return (
-    <ul aria-hidden className="mt-3 flex flex-wrap justify-center gap-3">
-      {room.players.map((player, seat) => {
-        const done = ready.includes(player.id);
-        return (
-          <li key={player.id} className={`relative ${done ? "" : "opacity-40"}`}>
-            <Avatar seat={seat} />
-            {done && (
-              <span
-                className={`absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full border border-line bg-surface text-accent ${css.stamp}`}
-              >
-                <Check size={16} strokeWidth={2.5} />
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
@@ -212,11 +224,7 @@ function Show({ room, party, left }: { room: Room; party: State; left: number | 
   const { language, messages } = useI18n();
   const t = messages.battle.party;
   const person = usePeople(room);
-  const now = party.changesAt - (left ?? Infinity);
-  const at = Math.max(0, party.says.findIndex((say) => say.until > now));
-  // At the very end none is left, so the last one stays.
-  const index = left === 0 ? party.says.length - 1 : at;
-  const say = party.says[index];
+  const { index, say } = spotOf(party, left);
   const by = person(say?.by);
   useEffect(() => {
     chirp(null);
@@ -224,33 +232,38 @@ function Show({ room, party, left }: { room: Room; party: State; left: number | 
   if (!say || !by) return null;
 
   return (
-    <div className="mt-6">
-      <figure
-        key={say.by}
-        aria-live="polite"
-        className={`rounded-sheet border-2 border-ink bg-surface px-6 py-6 text-center ${css.deal}`}
-      >
-        <figcaption>
-          <span className="flex items-center justify-center gap-2">
-            <Avatar seat={by.seat} />
-            <span className="min-w-0 font-medium break-words">{by.name}</span>
+    <div className="mt-4 text-center">
+      <figure key={say.by} aria-live="polite">
+        <div className={`rounded-sheet bg-surface px-4 py-3 lg:px-8 lg:py-4 ${stage.speech} ${css.deal}`}>
+          <p className="text-sm text-balance text-muted">{say.topic[language]}</p>
+          {say.text ? (
+            <blockquote
+              className={`mt-2 font-serif font-medium text-balance break-words ${say.text.length > 240 ? "" : say.text.length > 90 ? "sm:text-section" : "text-section lg:text-title"}`}
+            >
+              “{say.text}”
+            </blockquote>
+          ) : (
+            <p className="mt-2 font-serif text-section">{t.silent}</p>
+          )}
+        </div>
+        <figcaption className="mt-5">
+          <span className="flex items-end justify-center">
+            <span className={`rounded-full ring-4 ring-ink ${stage.arrive}`}>
+              <Avatar seat={by.seat} big />
+            </span>
+            <Microphone className="-ml-4 h-28 lg:h-32" />
           </span>
-          <span className="mt-3 block text-sm text-balance text-muted">{say.topic[language]}</span>
+          <span className="mt-1 inline-block max-w-full rounded-control bg-surface px-3 font-medium break-words">
+            {by.name}
+          </span>
         </figcaption>
-        {say.text ? (
-          <blockquote className="mt-3 font-serif text-section font-medium text-balance break-words">
-            “{say.text}”
-          </blockquote>
-        ) : (
-          <p className="mt-3 text-muted">{t.silent}</p>
-        )}
       </figure>
-      <ol aria-hidden className="mt-4 flex justify-center gap-2">
+      <ol aria-hidden className="mx-auto mt-2 flex w-fit gap-2 rounded-full bg-surface p-1">
         {party.says.map(({ by }, i) => (
           <li key={by} className={`h-2 w-6 rounded-full ${i <= index ? "bg-accent" : "bg-line"}`} />
         ))}
       </ol>
-      <p className="mt-4 text-center text-sm text-balance text-muted">{t.thenVote}</p>
+      <p className="sr-only">{t.thenVote}</p>
     </div>
   );
 }
@@ -276,7 +289,10 @@ function Vote({
   const [picked, setPicked] = useState(party.vote);
   const [failed, setFailed] = useState(false);
   const two = party.says.length === 2;
-  const answers = party.says.filter((say) => say.text);
+  // Your own comes last, so the ones you can pick are at the top.
+  const answers = party.says
+    .filter((say) => say.text)
+    .toSorted((a, b) => Number(a.by === me) - Number(b.by === me));
   const choices = answers.filter((say) => two || say.by !== me);
 
   const vote = async (player: string) => {
@@ -301,12 +317,14 @@ function Vote({
 
   return (
     <>
-      <TimeBar left={left} seconds={15} done={Boolean(picked)} />
-      <h2 className="mt-4 text-center font-serif text-section font-medium text-balance">
-        {choices.length ? t.vote : t.noVote}
-      </h2>
-      {two && <p className="mt-1 text-center text-sm text-balance text-muted">{t.voteTwo}</p>}
-      <ul className="mt-4 grid gap-3">
+      <Clock left={left} seconds={15} done={Boolean(picked)} />
+      <div className="mt-3 text-center">
+        <h2 className="mx-auto w-fit rounded-control bg-surface px-3 font-serif text-section font-medium text-balance">
+          {choices.length ? t.vote : t.noVote}
+        </h2>
+        {two && <p className="mx-auto w-fit rounded-control bg-surface px-3 pb-1 text-sm text-balance text-muted">{t.voteTwo}</p>}
+      </div>
+      <ul className={`mt-3 grid gap-2 lg:gap-3 ${answers.length > 3 ? "lg:grid-cols-2" : ""}`}>
         {answers.map((say) => {
           const by = person(say.by);
           const on = picked === say.by;
@@ -319,7 +337,7 @@ function Vote({
                 aria-pressed={on}
                 disabled={left === 0 || (own && !two)}
                 onClick={() => vote(say.by)}
-                className={`flex w-full items-start gap-3 rounded-sheet border-2 bg-surface px-4 py-3 text-left transition-transform duration-(--fast) ease-glide enabled:cursor-pointer enabled:active:scale-98 ${on ? `border-accent ${css.hop}` : "border-line"} ${own && !two ? "opacity-60" : ""}`}
+                className={`flex w-full items-start gap-3 rounded-control border-3 bg-surface px-3 py-2 text-left lg:px-4 lg:py-3 transition-transform duration-(--fast) ease-glide enabled:cursor-pointer enabled:active:scale-98 ${on ? `border-accent ${css.hop}` : "border-ink"} ${own && !two ? "text-muted" : ""}`}
               >
                 <Avatar seat={by.seat} />
                 <span className="min-w-0 flex-1">
@@ -338,10 +356,11 @@ function Vote({
           );
         })}
       </ul>
-      <Crowd room={room} ready={party.voted} />
-      <p role="alert" className="mt-2 min-h-5 text-center text-sm text-danger">
-        {failed && battle.notSent}
-      </p>
+      {failed && (
+        <p role="alert" className="mx-auto mt-2 w-fit rounded-control bg-surface px-3 py-1 text-sm text-danger">
+          {battle.notSent}
+        </p>
+      )}
     </>
   );
 }
@@ -351,18 +370,20 @@ function Reveal({
   room,
   round,
   spoken,
+  onJoke,
 }: {
   room: Room;
   round: PartyRound;
   /** They answered with their voice, so the host does too. */
   spoken: boolean;
+  /** The joke is out, so everyone may laugh. */
+  onJoke: () => void;
 }) {
   const { language, messages } = useI18n();
   const t = messages.battle.party;
   const person = usePeople(room);
   const [joking, setJoking] = useState(false);
   const { joke } = round;
-  const box = useRef<HTMLDivElement>(null);
   const alone = room.players.length < 2;
   const silent = !round.says.some((say) => say.text);
   const say = useHost();
@@ -380,28 +401,25 @@ function Reveal({
       setJoking(true);
       if (spoken) say(line, its);
     }, 3000);
+    // They need a moment to read it. The host's voice needs the quiet.
+    const laugh = setTimeout(() => {
+      onJoke();
+      if (!spoken) chirp("laugh");
+    }, 5000);
     return () => {
       clearTimeout(drum);
       clearTimeout(tell);
+      clearTimeout(laugh);
     };
     // Once for each round. The joke does not change after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // With many players the joke is below the menu on a phone.
-  useEffect(() => {
-    if (joking)
-      box.current?.scrollIntoView({
-        block: "nearest",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
-  }, [joking]);
-
   const best = round.says[0];
   if (silent)
     return (
       <div className="mt-8 text-center">
-        <EmoteArt kind="paper" live className="size-32" />
-        <p role="status" className="mt-2 font-serif text-section font-medium text-balance">
+        <EmoteArt kind="paper" live className="size-32 lg:size-48" />
+        <p role="status" className={`mx-auto mt-2 w-fit font-serif text-section font-medium text-balance ${panel}`}>
           {alone ? t.quietAlone : t.quiet}
         </p>
       </div>
@@ -409,7 +427,9 @@ function Reveal({
 
   return (
     <>
-      <ul className="mt-6 grid gap-3">
+      {/* Always here, so that screen readers hear it arrive. */}
+      <div role="status">{joke && <Joke room={room} joke={joke} live hush={!joking} />}</div>
+      <ul className={`mt-3 grid gap-2 ${round.says.length > 3 ? "lg:grid-cols-2" : ""}`}>
         {round.says.map((say) => {
           const by = person(say.by);
           if (!by) return null;
@@ -417,7 +437,7 @@ function Reveal({
           return (
             <li
               key={say.by}
-              className={`relative rounded-sheet border-2 bg-surface px-4 py-3 ${first ? "border-accent" : "border-line"} ${css.deal}`}
+              className={`relative rounded-control border-3 bg-surface px-3 py-2 ${first ? "border-accent" : "border-ink"} ${css.deal}`}
             >
               {first && <Scraps count={18} far={120} />}
               <div className="flex items-center gap-3">
@@ -427,7 +447,7 @@ function Reveal({
                   <CountUp to={say.total} signed />
                 </span>
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
                 {!alone && (
                   <span className="inline-flex items-center gap-1">
                     <Users aria-hidden size={16} strokeWidth={1.5} />
@@ -449,9 +469,6 @@ function Reveal({
           );
         })}
       </ul>
-      <div ref={box} role="status" className="scroll-mb-28">
-        {joking && joke && <Joke room={room} joke={joke} live />}
-      </div>
     </>
   );
 }
@@ -461,20 +478,23 @@ function Joke({
   room,
   joke,
   live = false,
+  hush = false,
 }: {
   room: Room;
   joke: NonNullable<PartyRound["joke"]>;
   live?: boolean;
+  /** Not told yet. It already takes its place, so nothing jumps later. */
+  hush?: boolean;
 }) {
   const { language, messages } = useI18n();
   const t = messages.battle.party;
   const by = usePeople(room)(joke.by);
   if (!by) return null;
   return (
-    <div className="mt-4 flex items-end gap-2">
-      <EmoteArt kind="lamp" live={live} className={`shrink-0 size-16 ${live ? "sm:size-24" : ""}`} />
+    <div className={`flex items-end gap-2 ${live ? "mt-3" : "mt-4"}`}>
+      <EmoteArt kind="lamp" live={live} className={`shrink-0 ${live ? "size-20 lg:size-32" : "size-16"}`} />
       <p
-        className={`min-w-0 flex-1 rounded-sheet rounded-bl-[2px] border-2 border-ink bg-surface px-4 py-3 break-words ${live ? css.stamp : ""}`}
+        className={`min-w-0 flex-1 rounded-sheet rounded-bl-[2px] border-2 border-ink bg-surface px-4 py-3 break-words ${hush ? "invisible" : live ? css.stamp : ""}`}
       >
         <span className="block text-sm font-medium text-accent">
           {by.me ? t.toYou : fill(t.toPlayer, { name: by.name })}
