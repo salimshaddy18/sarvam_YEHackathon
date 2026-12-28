@@ -140,12 +140,16 @@ export default async function RelayPage({
                 : t.teachHelp}
             </p>
             <Link
-              href={`/read/${relay.book}`}
+              href={`/read/${relay.book}?relay=${id}`}
               className={`mt-4 ${buttonStyle("quiet")}`}
             >
               {t.readChapter}
             </Link>
-            <Explain key={relay.updated_at} relayId={id} />
+            <Explain
+              key={relay.updated_at}
+              relayId={id}
+              chapter={relay.chapter}
+            />
           </section>
         )}
 

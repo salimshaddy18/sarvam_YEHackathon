@@ -7,10 +7,13 @@ import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { saveAudio } from "../audio";
 import { db, myId, newId } from "../db";
+import { useStored } from "../storage";
 import { longest, maxClips, shortest, type Clip } from "./shared";
 
 /** Sarvam's quick transcription takes up to 30 seconds. */
 const maxSeconds = 30;
+
+const emptyDraft: { text: string; clips: Clip[] } = { text: "", clips: [] };
 
 /** Saved for the listener to hear. Returns false if it could not be. */
 async function share(id: string, audio: Blob) {
@@ -22,12 +25,26 @@ async function share(id: string, audio: Blob) {
   return Boolean(sent && !sent.error);
 }
 
-/** The teacher's turn: talk or type, check the words, send. */
-export function Explain({ relayId }: { relayId: string }) {
+/**
+ * The teacher's turn: talk or type, check the words, send. What they have so
+ * far is kept in the browser, so it is the same beside the book and outside.
+ */
+export function Explain({
+  relayId,
+  chapter,
+  onSent,
+}: {
+  relayId: string;
+  chapter: number;
+  onSent?: () => void;
+}) {
   const { messages } = useI18n();
   const t = messages.relay;
-  const [text, setText] = useState("");
-  const [clips, setClips] = useState<Clip[]>([]);
+  const [draft, saveDraft] = useStored(
+    `bookedin:relay:${relayId}:${chapter}`,
+    emptyDraft,
+  );
+  const { text, clips } = draft ?? emptyDraft;
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [writing, setWriting] = useState(false);
@@ -60,7 +77,9 @@ export function Explain({ relayId }: { relayId: string }) {
     setWriting(true);
     const id = newId();
     if (await share(id, audio))
-      setClips((now) => [...now, { id, seconds: length }]);
+      saveDraft((now) => ({
+        clips: [...now.clips, { id, seconds: length }],
+      }));
     else setNote(messages.marks.recordingNotSaved);
     const body = new FormData();
     body.set("audio", audio);
@@ -68,7 +87,9 @@ export function Explain({ relayId }: { relayId: string }) {
       .then((response) => (response.ok ? response.json() : null))
       .catch(() => null);
     if (heard?.transcript)
-      setText((now) => `${now} ${heard.transcript}`.trim().slice(0, longest));
+      saveDraft((now) => ({
+        text: `${now.text} ${heard.transcript}`.trim().slice(0, longest),
+      }));
     else setNote(heard ? messages.marks.noWords : messages.marks.writingFailed);
     setWriting(false);
   };
@@ -84,8 +105,8 @@ export function Explain({ relayId }: { relayId: string }) {
       const media = new MediaRecorder(stream);
       media.ondataavailable = (event) => parts.push(event.data);
       media.onstop = () => {
+        // Also when they close the panel: the words still reach the draft.
         release();
-        if (gone.current) return;
         setRecording(false);
         writeOut(
           new Blob(parts, { type: media.mimeType }),
@@ -107,9 +128,13 @@ export function Explain({ relayId }: { relayId: string }) {
       onSubmit={(event) => {
         event.preventDefault();
         setProblem(null);
-        start(async () =>
-          setProblem(await explainChapter(relayId, text, clips)),
-        );
+        start(async () => {
+          const failed = await explainChapter(relayId, text, clips);
+          setProblem(failed);
+          if (failed) return;
+          saveDraft(() => emptyDraft);
+          onSent?.();
+        });
       }}
     >
       <Button
@@ -132,10 +157,13 @@ export function Explain({ relayId }: { relayId: string }) {
         {t.explanation}
         <textarea
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            const { value } = event.target;
+            saveDraft(() => ({ text: value }));
+          }}
           maxLength={longest}
-          rows={8}
-          className="mt-1 w-full rounded-control border border-line bg-surface p-3 text-base text-ink"
+          rows={onSent ? 3 : 8}
+          className={`mt-1 w-full rounded-control border border-line bg-surface p-3 text-base text-ink ${onSent ? "lg:min-h-64" : ""}`}
         />
       </label>
       <Button
