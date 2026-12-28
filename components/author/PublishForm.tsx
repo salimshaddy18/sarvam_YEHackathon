@@ -73,6 +73,8 @@ const noDraft = {
   title: "",
   blurb: "",
   text: "",
+  /** Who wrote it, when the admin adds a book for someone else. */
+  credit: "",
   genre: genres[0] as string,
   /** Empty for the language of the app. */
   language: "",
@@ -80,20 +82,35 @@ const noDraft = {
 type Draft = typeof noDraft;
 
 /** Keeps what they write in this browser until it is published. */
-export function PublishForm({ author, username }: { author: string; username: string }) {
+export function PublishForm({
+  author,
+  username,
+  forOthers = false,
+}: {
+  author: string;
+  username: string;
+  /** For the admin: asks who wrote the book. */
+  forOthers?: boolean;
+}) {
   const [draft, save] = useStored(`bookedin:draft:${username}`, noDraft);
   // The browser has it a moment after the page.
-  return draft && <Form author={author} draft={draft} save={save} />;
+  return (
+    draft && (
+      <Form author={author} draft={draft} save={save} forOthers={forOthers} />
+    )
+  );
 }
 
 function Form({
   author,
   draft,
   save,
+  forOthers,
 }: {
   author: string;
   draft: Draft;
   save: (change: () => Partial<Draft>) => boolean;
+  forOthers: boolean;
 }) {
   const { language, messages } = useI18n();
   const t = messages.author;
@@ -101,6 +118,7 @@ function Form({
   // Later changes are already in the fields.
   const [first] = useState(draft);
   const [title, setTitle] = useState(first.title);
+  const [credit, setCredit] = useState(first.credit ?? "");
   const [text, setText] = useState(first.text);
   const [kept, setKept] = useState(
     Boolean(first.title || first.blurb || first.text),
@@ -138,6 +156,7 @@ function Form({
       save(() => ({
         title: now("title"),
         blurb: now("blurb"),
+        credit: now("credit"),
         genre: now("genre"),
         language: now("language"),
         text: now("text"),
@@ -227,6 +246,16 @@ function Form({
           onChange={(event) => setTitle(event.target.value)}
           error={error === "title" ? say("title") : undefined}
         />
+        {forOthers && (
+          <TextField
+            name="credit"
+            label={messages.admin.credit}
+            hint={messages.admin.creditHint}
+            maxLength={120}
+            value={credit}
+            onChange={(event) => setCredit(event.target.value)}
+          />
+        )}
         <div>
           <label htmlFor="blurb" className="text-sm font-medium">
             {t.blurb}
@@ -345,7 +374,7 @@ function Form({
             book={{
               slug: "own-cover",
               title: title || t.bookTitle,
-              author,
+              author: (forOthers && credit.trim()) || author,
               cover: picture
                 ? { src: picture.url, ...picture }
                 : { src: null, width: 600, height: 900 },

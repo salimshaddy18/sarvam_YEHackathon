@@ -15,6 +15,7 @@ import {
   Mic,
   NotebookPen,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   useCallback,
@@ -29,6 +30,7 @@ import {
 import { CoverMorph } from "@/components/library/CoverMorph";
 import { buttonStyle } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
+import { BookBuddy } from "@/components/library/BookBuddy";
 import type { BookText, ChapterText } from "@/lib/books/text";
 import { useI18n } from "@/lib/i18n/client";
 import { fill, type Language } from "@/lib/i18n/languages";
@@ -66,9 +68,15 @@ import { Ribbon } from "./Ribbon";
 import { screenOf, spotOn } from "./spots";
 import { useShelf } from "./shelf";
 import { anchorKey, noMarks, useStored, type Spot } from "./storage";
+import { TheEnd, type Ending } from "./TheEnd";
 import { useReadingTime } from "./useReadingTime";
 import { VoiceNotes } from "./VoiceNotes";
 import type { BookMood } from "./voices";
+
+/** Many readers never open it, so it loads when they do. */
+const TalkSheet = dynamic(() =>
+  import("@/components/library/TalkToBook").then((file) => file.TalkSheet),
+);
 
 const wordsPerMinute = 230;
 const neverMarked = { found: false };
@@ -134,6 +142,7 @@ export function Reader({
   firstTime,
   relay,
   relayOpen,
+  ending,
 }: {
   slug: string;
   title: string;
@@ -155,6 +164,8 @@ export function Reader({
   relay?: { id: string; chapter: number };
   /** They came from the relay, so it is beside the book from the start. */
   relayOpen: boolean;
+  /** For when they turn the last page. */
+  ending: Ending;
 }) {
   const { messages } = useI18n();
   const t = messages.reader;
@@ -182,12 +193,19 @@ export function Reader({
     | "more"
     | "look"
     | "end"
+    | "talk"
     | "comment"
     | "line"
     | "notes"
     | "book"
     | null
   >(null);
+  /** Stays once opened, so closing the panel does not end the talk. */
+  const [met, setMet] = useState(false);
+  const talk = () => {
+    setMet(true);
+    setSheet("talk");
+  };
   const [failed, setFailed] = useState(false);
   const [explaining, setExplaining] = useState(relayOpen);
   const beside = explaining && relay;
@@ -1302,7 +1320,7 @@ export function Reader({
         >
           {/* Comes with the menu until they have found how to mark a line, and while the buttons are locked away. */}
           {(settings.locked || (marking && !marking.found)) && !picked && (
-            <p className="pointer-events-none absolute inset-x-6 bottom-full mx-auto mb-4 w-fit rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float">
+            <p className={`pointer-events-none absolute inset-x-6 bottom-full mx-auto w-fit ${beside ? "mb-24" : "mb-24 lg:mb-4"} rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float`}>
               {settings.locked
                 ? t.lockHint
                 : firstTime && !moved
@@ -1310,6 +1328,17 @@ export function Reader({
                   : messages.marks.markTip}
             </p>
           )}
+          {/* The living book. Where the bar has no room beside the line, it stands on its edge. */}
+          <button
+            type="button"
+            aria-label={messages.talk.title}
+            title={messages.talk.title}
+            aria-haspopup="dialog"
+            onClick={talk}
+            className={`absolute right-4 bottom-full z-10 -mb-1 w-16 cursor-pointer transition-transform duration-(--base) ease-glide hover:-translate-y-1 active:scale-[0.98] ${beside ? "" : "lg:right-6 lg:bottom-3 lg:mb-0 lg:w-20"}`}
+          >
+            <BookBuddy book={ending.book} />
+          </button>
           <PageSlider
             chapters={chapters}
             language={language}
@@ -1330,6 +1359,8 @@ export function Reader({
               {t.summary}
             </button>
             <ListenButton
+              // A new one is quiet, so two voices never speak at once.
+              key={sheet === "talk" ? "quiet" : "ready"}
               mood={mood}
               from={language}
               page={page}
@@ -1360,7 +1391,7 @@ export function Reader({
 
         <Sheet
           open={sheet === "more"}
-          // Opening the summary from here closes this one, but not the summary.
+          // Opening something from here closes this one, but not what they opened.
           onClose={() => setSheet((now) => (now === "more" ? null : now))}
           title={t.more}
           closeLabel={t.closeSheet}
@@ -1621,28 +1652,19 @@ export function Reader({
           )}
         </Sheet>
 
-        <Sheet
+        <TheEnd
+          ending={ending}
           open={sheet === "end"}
-          onClose={() => setSheet(null)}
-          title={messages.book.finished}
-          closeLabel={t.closeSheet}
-        >
-          <p className="text-muted">{fill(t.endText, { title })}</p>
-          <div className="mt-6 grid gap-3">
-            <Link
-              href={`/read/ending/${slug}`}
-              className={buttonStyle("primary")}
-            >
-              {messages.ending.link}
-            </Link>
-            <Link href="/library" className={buttonStyle("quiet")}>
-              {t.findNext}
-            </Link>
-            <Link href={`/book/${slug}`} className={buttonStyle("quiet")}>
-              {t.close}
-            </Link>
-          </div>
-        </Sheet>
+          onClose={() => setSheet((now) => (now === "end" ? null : now))}
+          onTalk={talk}
+        />
+        {met && (
+          <TalkSheet
+            book={ending.book}
+            open={sheet === "talk"}
+            onClose={() => setSheet(null)}
+          />
+        )}
       </div>
       {beside && (
         <RelayPanel

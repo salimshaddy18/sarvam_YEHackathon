@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LibraryBrowser } from "@/components/library/LibraryBrowser";
 import { PageTransition } from "@/components/ui/PageTransition";
-import { getAllBooks } from "@/lib/books/library";
+import { getAllBooks, getHiddenBooks } from "@/lib/books/library";
 import { genres } from "@/lib/books/shared";
 import { favouritesFirst } from "@/lib/card";
 import { getCard, getName } from "@/lib/card-store";
@@ -20,8 +20,9 @@ export default async function LibraryPage({
 }: PageProps<"/library">) {
   const { q, genre } = await searchParams;
   const me = await requireMe();
-  const [books, card, name, progress, days] = await Promise.all([
+  const [books, hidden, card, name, progress, days] = await Promise.all([
     getAllBooks(),
+    getHiddenBooks(),
     getCard(me),
     requireUser().then(getName),
     getProgress(me),
@@ -32,7 +33,7 @@ export default async function LibraryPage({
     <PageTransition>
       <main className="px-6">
         <LibraryBrowser
-          books={books}
+          books={books.filter((book) => !hidden.has(book.slug))}
           progress={progress}
           name={name}
           genres={favouritesFirst(card.genres)}

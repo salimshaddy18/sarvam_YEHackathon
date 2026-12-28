@@ -19,6 +19,7 @@ import { ThemePicker } from "@/components/profile/ThemePicker";
 import { Button, buttonStyle } from "@/components/ui/Button";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { isAdmin } from "@/lib/admin";
 import { countRequests, getReceived } from "@/lib/books/sharing";
 import {
   getFriendScores,
@@ -40,13 +41,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProfilePage() {
   const me = await requireMe();
-  const [user, messages, books, days, progress, requests] = await Promise.all([
+  const [user, messages, books, days, progress, requests, admin] = await Promise.all([
     requireUser(),
     getMessages(),
     getShelfBooks(),
     getReadingDays(me),
     getProgress(me),
     countRequests(me),
+    isAdmin(),
     // The parts below ask for these too, and get the same answer.
     getCard(me),
     getReceived(me),
@@ -72,6 +74,15 @@ export default async function ProfilePage() {
                   <p className="w-full text-pretty text-muted">
                     {messages.account.keepText}
                   </p>
+                )}
+                {admin && (
+                  <Link
+                    href="/admin"
+                    prefetch
+                    className={buttonStyle("quiet")}
+                  >
+                    {messages.admin.open}
+                  </Link>
                 )}
                 {user.id && (
                   <Link

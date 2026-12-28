@@ -83,6 +83,19 @@ export async function publishBook(
     if (pictured) await supabase.storage.from(covers).remove([path]);
     return { error: error.code === "54000" ? "many" : "failed" };
   }
+  // Only the admin can name another author. The database turns others away.
+  const credit = read("credit").slice(0, 120);
+  if (credit) {
+    const named = await supabase.rpc("admin_edit_book", {
+      p_slug: slug,
+      p_title: title,
+      p_credit: credit,
+      p_blurb: blurb,
+      p_genre: genre,
+    });
+    if (named.error)
+      console.error("The author was not saved:", named.error.message);
+  }
   revalidatePath("/", "layout");
   return { slug };
 }

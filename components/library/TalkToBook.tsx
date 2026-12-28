@@ -30,7 +30,7 @@ type Cast = {
   people: Person[] | null;
 };
 
-type TalkingBook = Pick<Book, "slug" | "title" | "author" | "cover" | "genres">;
+export type TalkingBook = Pick<Book, "slug" | "title" | "author" | "cover" | "genres">;
 
 const longest = 500;
 
@@ -90,15 +90,33 @@ export function TalkToBook({ book }: { book: TalkingBook }) {
           <span className="mt-1 block text-sm text-muted">{t.inviteHint}</span>
         </span>
       </button>
-      <Sheet
-        open={open}
-        onClose={() => setOpen(false)}
-        title={t.title}
-        closeLabel={messages.reader.closeSheet}
-      >
-        {met && <Talk book={book} open={open} />}
-      </Sheet>
+      {met && (
+        <TalkSheet book={book} open={open} onClose={() => setOpen(false)} />
+      )}
     </>
+  );
+}
+
+/** The panel with the talk. Keep it on the page, and the talk goes on later. */
+export function TalkSheet({
+  book,
+  open,
+  onClose,
+}: {
+  book: TalkingBook;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { messages } = useI18n();
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={messages.talk.title}
+      closeLabel={messages.reader.closeSheet}
+    >
+      <Talk book={book} open={open} />
+    </Sheet>
   );
 }
 

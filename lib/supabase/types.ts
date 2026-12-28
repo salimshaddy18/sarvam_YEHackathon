@@ -177,6 +177,7 @@ export type Database = {
           is_private: boolean;
           writer: string | null;
           writer_slug: string | null;
+          credit: string | null;
         };
         /** Only through publish_book and add_private_book. */
         Insert: never;
@@ -196,6 +197,13 @@ export type Database = {
           ByProfile<"friendships_requester_fkey", "requester">,
           ByProfile<"friendships_addressee_fkey", "addressee">,
         ];
+      };
+      hidden_books: {
+        Row: { book: string };
+        /** Only through admin_hide_book. */
+        Insert: never;
+        Update: never;
+        Relationships: [];
       };
       book_shares: {
         Row: { slug: string; user_id: string; created_at: string };
@@ -430,6 +438,106 @@ export type Database = {
         Returns: undefined;
       };
       /** Returns the text that is saved. */
+      am_i_admin: { Args: Record<string, never>; Returns: boolean };
+      /** The admin functions refuse everyone else. */
+      admin_overview: {
+        Args: Record<string, never>;
+        Returns: Record<
+          | "accounts"
+          | "guests"
+          | "readers"
+          | "published"
+          | "private"
+          | "reviews"
+          | "comments"
+          | "games",
+          number
+        > & {
+          days: {
+            day: string;
+            visitors: number;
+            joined: number;
+            readers: number;
+          }[];
+          log: {
+            admin: string;
+            action:
+              | "block"
+              | "unblock"
+              | "deletePerson"
+              | "hide"
+              | "show"
+              | "edit"
+              | "deleteBook"
+              | "deleteWords";
+            about: string;
+            at: string;
+          }[];
+        };
+      };
+      admin_people: {
+        Args: { p_search: string; p_offset: number };
+        Returns: {
+          id: string;
+          username: string;
+          display_name: string | null;
+          email: string;
+          guest: boolean;
+          admin: boolean;
+          blocked: boolean;
+          joined: string;
+          seen: string | null;
+          books: number;
+          words: number;
+        }[];
+      };
+      admin_block: {
+        Args: { p_user: string; p_blocked: boolean };
+        Returns: undefined;
+      };
+      admin_delete_person: { Args: { p_user: string }; Returns: undefined };
+      admin_book_counts: {
+        Args: Record<string, never>;
+        Returns: {
+          book: string;
+          readers: number;
+          likes: number;
+          reviews: number;
+        }[];
+      };
+      admin_hide_book: {
+        Args: { p_book: string; p_hidden: boolean };
+        Returns: undefined;
+      };
+      admin_edit_book: {
+        Args: {
+          p_slug: string;
+          p_title: string;
+          p_credit: string;
+          p_blurb: string;
+          p_genre: string;
+        };
+        Returns: undefined;
+      };
+      /** Returns who published it. */
+      admin_delete_book: { Args: { p_slug: string }; Returns: string };
+      admin_words: {
+        Args: { p_offset: number };
+        Returns: {
+          kind: "review" | "comment" | "voice";
+          id: string;
+          user_id: string;
+          username: string;
+          book: string;
+          words: string;
+          rating: number | null;
+          at: string;
+        }[];
+      };
+      admin_delete_words: {
+        Args: { p_kind: string; p_id: string };
+        Returns: undefined;
+      };
       count_visit: {
         Args: { p_key: string; p_visitor: string; p_place: string };
         Returns: undefined;

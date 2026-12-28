@@ -26,7 +26,7 @@ async function getOwnBooks(): Promise<Book[]> {
     const genre = genres.find((known) => known === row.genre);
     if (!genre || !isLanguage(row.language)) return [];
     const person = profiles?.display_name || profiles?.username || "";
-    const author = row.writer ?? person;
+    const author = row.writer ?? row.credit ?? person;
     const drawn = !row.cover_width || !row.cover_height;
     return {
       slug: row.slug,
@@ -34,7 +34,11 @@ async function getOwnBooks(): Promise<Book[]> {
       originalTitle: row.title,
       author,
       // Empty when we could not find out who the writer is.
-      authorSlug: row.is_private ? (row.writer_slug ?? "") : row.author_id,
+      authorSlug: row.is_private
+        ? (row.writer_slug ?? "")
+        : row.credit
+          ? ""
+          : row.author_id,
       textLanguage: row.language,
       blurb: row.blurb,
       opening: row.opening,
@@ -56,6 +60,13 @@ async function getOwnBooks(): Promise<Book[]> {
       ),
     } satisfies Book;
   });
+}
+
+/** What the admin took off the library's shelves. Links to it still work. */
+export async function getHiddenBooks(): Promise<Set<string>> {
+  const supabase = await getSupabase();
+  const { data } = (await supabase?.from("hidden_books").select("book")) ?? {};
+  return new Set(data?.map(({ book }) => book));
 }
 
 /** Every book in the app, in the reader's language. New ones stand in front. */
