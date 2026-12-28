@@ -9,7 +9,6 @@ import {
   guessClues,
   guessSeconds,
   guessWorth,
-  playerName,
   type Guess,
   type Room,
   type Title,
@@ -17,15 +16,16 @@ import {
 } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
-import { Avatar } from "./Avatar";
+import stage from "./arena.module.css";
 import { ClothBook } from "./ClothBook";
 import { EmoteArt, Scraps } from "./Emote";
 import css from "./fun.module.css";
 import { CountUp } from "./Points";
-import { RoundCount } from "./RoundCount";
 import { GuessRules } from "./Rules";
+import { Magnifier } from "./scenes";
 import { play } from "./sound";
-import { TimeBar, useTimeLeft } from "./TimeBar";
+import { panel, Play, Stage } from "./Stage";
+import { Clock, lastSeconds, useTimeLeft } from "./TimeBar";
 
 /** Guess the Book while it is played: read a clue, search, or open the next. */
 export function Guessing({
@@ -40,7 +40,7 @@ export function Guessing({
   refresh: () => void;
 }) {
   const { language, messages } = useI18n();
-  const { battle: t, auth } = messages;
+  const t = messages.battle;
   const { phase, number, of, answer } = guess;
   const left = useTimeLeft(phase === "play" ? guess.endsAt : guess.changesAt, offset);
   const seconds = left === null ? "" : Math.ceil(left / 1000);
@@ -49,30 +49,40 @@ export function Guessing({
   const { titles, failed, load } = useTitles();
   const searching = phase === "play" && !guess.done;
 
+  const ready = phase === "ready";
+  const wrong = guess.tries.at(-1)?.title;
+
   return (
     <>
-      <div className="text-center">
-        <RoundCount number={number} of={of} />
-        <h1
-          key={`${number}${phase}`}
-          aria-live="polite"
-          className={`${css.stamp} mt-2 font-serif text-title font-medium text-balance break-words`}
-        >
-          {answer ? (
-            <span lang="en">{answer.title}</span>
-          ) : phase === "ready" ? (
-            t.getReady
-          ) : (
-            t.guess.which
-          )}
-        </h1>
-        {answer && <p className="mt-1 text-muted">{answer.by[language]}</p>}
-      </div>
-
-      {phase === "ready" && (
-        <>
-          <div aria-hidden className="mt-6 flex justify-center">
-            <ClothBook className="w-40">
+      <Stage
+        room={room}
+        number={number}
+        of={of}
+        place="desk"
+        title={answer ? answer.title : ready ? t.getReady : t.guess.which}
+        shut={ready}
+        // Those who found it. The others may still be looking.
+        done={
+          phase === "play"
+            ? room.players.filter((player) => player.done && player.gained > 0).map((player) => player.id)
+            : undefined
+        }
+      >
+        {!ready && <Magnifier className="absolute right-10 bottom-0 hidden h-52 rotate-12 xl:block" />}
+        {phase === "play" ? (
+          <Clock left={left} seconds={guessSeconds} done={guess.done} />
+        ) : (
+          <p
+            role="timer"
+            // The book cover already shows the first countdown.
+            className={ready ? "sr-only" : "mx-auto mt-3 w-fit rounded-control bg-surface px-3 text-center text-sm tabular-nums"}
+          >
+            {fill(ready ? t.startsIn : number < of ? t.guess.nextIn : t.resultsIn, { seconds })}
+          </p>
+        )}
+        {ready ? (
+          <div aria-hidden className="mt-8 flex justify-center">
+            <ClothBook index={2} className="w-40 border-2 border-ink lg:w-48">
               <span
                 key={seconds}
                 className={`${css.stamp} block font-serif text-display font-medium tabular-nums`}
@@ -82,95 +92,74 @@ export function Guessing({
             </ClothBook>
             <EmoteArt kind="globe" live className="-ml-6 size-24 self-end" />
           </div>
-          <GuessRules />
-        </>
-      )}
-
-      {phase === "play" ? (
-        <TimeBar left={left} seconds={guessSeconds} done={guess.done} />
-      ) : (
-        <p
-          role="timer"
-          className={
-            phase === "ready" ? "sr-only" : "mt-2 text-center text-muted tabular-nums"
-          }
-        >
-          {fill(
-            phase === "ready" ? t.startsIn : number < of ? t.guess.nextIn : t.resultsIn,
-            { seconds },
-          )}
-        </p>
-      )}
-
-      {phase === "play" && room.players.length > 1 && (
-        <ul
-          aria-label={t.rivals}
-          className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2"
-        >
-          {room.players.map(
-            (player, seat) =>
-              !player.me && (
-                <li key={player.id} className="flex min-w-0 items-center gap-2">
-                  <Avatar seat={seat} />
-                  <span className="min-w-0 text-sm">
-                    <span className="block max-w-24 truncate">
-                      {playerName(player, auth.guestName)}
-                    </span>
-                    <span className="block font-medium">
-                      {!player.done
-                        ? fill(t.guess.onClue, { clue: player.clues ?? 1 })
-                        : player.gained > 0
-                          ? t.guess.solved
-                          : t.guess.out}
-                    </span>
-                  </span>
-                </li>
-              ),
-          )}
-        </ul>
-      )}
-
-      {phase === "reveal" && (
-        <div className="rise mt-6 text-center">
-          <p className={`relative font-serif text-title font-medium text-accent tabular-nums ${css.stamp}`}>
-            {won > 0 && <Scraps count={20} far={120} />}
-            <CountUp to={me?.gained ?? 0} signed />
-          </p>
-          <p className="text-muted">{won > 0 ? t.guess.solved : t.guess.missed}</p>
-        </div>
-      )}
-
-      {searching && <Clues guess={guess} from={guess.clues.length - 1} />}
-
-      {phase === "play" &&
-        (guess.done ? (
-          <div role="status" className="mt-6 text-center">
-            <EmoteArt kind={won > 0 ? "mug" : "paper"} live className="size-24" />
-            <p className="font-serif text-section font-medium text-balance">
-              {won > 0 ? t.guess.solved : t.guess.missed}
-            </p>
-            {won > 0 && (
-              <p className={`mt-1 font-serif text-title font-medium text-accent tabular-nums ${css.stamp}`}>
-                <CountUp to={won} signed />
-              </p>
-            )}
-          </div>
         ) : (
-          <Search
-            key={number}
-            code={room.code}
-            guess={guess}
-            over={left === 0}
-            titles={titles}
-            failed={failed}
-            retry={load}
-            refresh={refresh}
-          />
-        ))}
+          <Play
+            {...(won > 0
+              ? { kind: "trophy", mood: "glad", says: t.guess.says.solved }
+              : guess.done || phase === "reveal"
+                ? { kind: "paper", mood: "sad", says: t.keeper.tough }
+                : left !== null && left <= lastSeconds
+                  ? { kind: "clock", mood: "tense", says: t.keeper.hurry }
+                  : wrong
+                    ? { kind: "globe", mood: "sad", says: t.guess.says.wrong }
+                    : { kind: "globe", says: t.guess.says.start })}
+          >
+            {phase === "reveal" && answer && (
+              <div className="rise flex items-center justify-center gap-4">
+                <div aria-hidden className="shrink-0 -rotate-2">
+                  <ClothBook index={number} className="w-28 border-2 border-ink lg:w-40">
+                    <span className="line-clamp-5 block px-4 text-center font-serif font-medium text-balance break-words lg:text-section">
+                      {answer.title}
+                    </span>
+                  </ClothBook>
+                </div>
+                <div className={`min-w-0 text-center ${panel}`}>
+                  <p className="text-balance break-words text-muted">{answer.by[language]}</p>
+                  <p className={`relative font-serif text-title font-medium text-accent tabular-nums ${css.stamp}`}>
+                    {won > 0 && <Scraps count={20} far={120} />}
+                    <CountUp to={me?.gained ?? 0} signed />
+                  </p>
+                  <p>{won > 0 ? t.guess.solved : t.guess.missed}</p>
+                </div>
+              </div>
+            )}
 
-      {/* Earlier clues come last, so the search never slides out of reach. */}
-      {phase !== "ready" && (
-        <Clues guess={guess} to={searching ? guess.clues.length - 1 : undefined} />
+            {searching && <Newest guess={guess} />}
+            {phase === "play" &&
+              (guess.done ? (
+                <div role="status" className={`mt-3 text-center ${panel}`}>
+                  <p className="font-serif text-section font-medium text-balance">
+                    {won > 0 ? t.guess.solved : t.guess.missed}
+                  </p>
+                  {won > 0 && (
+                    <p className={`relative font-serif text-display font-medium text-accent tabular-nums ${css.stamp}`}>
+                      <Scraps count={14} />
+                      <CountUp to={won} signed />
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <Search
+                  key={number}
+                  code={room.code}
+                  guess={guess}
+                  over={left === 0}
+                  titles={titles}
+                  failed={failed}
+                  retry={load}
+                  refresh={refresh}
+                />
+              ))}
+
+            {/* Earlier clues come last, so the search never slides out of reach. */}
+            <Clues guess={guess} to={searching ? guess.clues.length - 1 : undefined} />
+          </Play>
+        )}
+      </Stage>
+      {ready && (
+        <div className="mx-auto max-w-[560px]">
+          <GuessRules />
+        </div>
       )}
     </>
   );
@@ -197,43 +186,64 @@ function useTitles() {
   return { titles, failed, load };
 }
 
-/** Some of the clues opened so far. On its own, the newest one is large. */
-function Clues({ guess, from = 0, to }: { guess: Guess; from?: number; to?: number }) {
+/** What one clue says. */
+function Clue({ guess, index }: { guess: Guess; index: number }) {
   const { language, messages } = useI18n();
   const t = messages.battle.guess;
-  const clues = guess.clues.slice(from, to);
+  const clue = guess.clues[index];
+  return typeof clue === "string" ? (
+    <>
+      {t.letters}{" "}
+      <span lang="en" className="tracking-widest">
+        {clue}
+      </span>
+    </>
+  ) : index === 3 ? (
+    fill(t.author, { name: clue[language] })
+  ) : (
+    clue[language]
+  );
+}
+
+const Number = ({ index }: { index: number }) => (
+  <span
+    aria-hidden
+    className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-on-accent tabular-nums"
+  >
+    {index + 1}
+  </span>
+);
+
+/** The clue that just came in. */
+function Newest({ guess }: { guess: Guess }) {
+  const index = guess.clues.length - 1;
+  return (
+    <div aria-live="polite" className="mt-4">
+      <div key={index} className={`flex items-start gap-3 px-4 py-3 lg:px-6 lg:py-4 ${stage.slip} ${css.deal}`}>
+        <Number index={index} />
+        <p className="min-w-0 flex-1 font-serif text-section font-medium break-words">
+          <Clue guess={guess} index={index} />
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** The clues before this one, pinned to a board. */
+function Clues({ guess, to }: { guess: Guess; to?: number }) {
+  const t = useI18n().messages.battle.guess;
+  const clues = guess.clues.slice(0, to);
   if (clues.length === 0) return null;
   return (
-    <ol
-      aria-live={guess.phase === "play" && to === undefined ? "polite" : undefined}
-      start={from + 1}
-      className="mt-6 divide-y divide-line"
-    >
-      {clues.map((clue, at) => {
-        const index = from + at;
+    <ol className={`mt-3 grid gap-3 p-3 sm:grid-cols-2 ${stage.cork}`}>
+      {clues.map((_, index) => {
         const missed = guess.tries[index];
-        const newest = guess.phase === "play" && index === guess.clues.length - 1;
         return (
-          <li key={index} className="rise flex items-start gap-3 py-3">
-            <span className="w-4 shrink-0 text-sm leading-7 text-muted tabular-nums">
-              {index + 1}
-            </span>
+          <li key={index} className={`rise flex items-start gap-2 px-3 py-2 ${stage.slip}`}>
+            <Number index={index} />
             <div className="min-w-0 flex-1">
-              <p
-                className={`font-serif break-words ${newest ? "text-section font-medium" : ""}`}
-              >
-                {typeof clue === "string" ? (
-                  <>
-                    {t.letters}{" "}
-                    <span lang="en" className="tracking-widest">
-                      {clue}
-                    </span>
-                  </>
-                ) : index === 3 ? (
-                  fill(t.author, { name: clue[language] })
-                ) : (
-                  clue[language]
-                )}
+              <p className="font-serif break-words">
+                <Clue guess={guess} index={index} />
               </p>
               {missed && missed.points === 0 && (
                 <p className="mt-1 flex items-center gap-1 text-sm text-muted">
@@ -298,8 +308,8 @@ function Search({
   };
 
   return (
-    <div className="mt-4">
-      <p className="mb-4 text-center text-sm font-medium text-accent">
+    <div className={`mt-3 ${panel}`}>
+      <p className="mb-1 text-center text-sm font-medium text-accent">
         {fill(t.worth, { points: guessWorth(clues, last) })}
       </p>
       <form
@@ -321,7 +331,7 @@ function Search({
         />
       </form>
       {found.length > 0 && (
-        <ul aria-label={t.results} className="mt-2 max-h-64 divide-y divide-line overflow-y-auto rounded-control border border-line bg-surface">
+        <ul aria-label={t.results} className="mt-2 max-h-48 divide-y divide-line overflow-y-auto rounded-control border border-line bg-surface">
           {found.map((title) => (
             <li key={title.id}>
               <button
@@ -339,7 +349,7 @@ function Search({
           ))}
         </ul>
       )}
-      <p role="status" className="mt-2 min-h-5 text-sm text-muted">
+      <p role="status" className="my-1 min-h-5 text-sm text-muted">
         {lost ? t.notSent : typed.trim() && titles.length > 0 && found.length === 0 ? t.noMatch : ""}
       </p>
       {failed && (
