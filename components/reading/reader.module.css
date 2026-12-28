@@ -78,3 +78,20 @@
     right: 12px;
   }
 }
+
+/* With a relay beside it, the book is a single page in the room that is left. */
+@media (min-width: 1024px) {
+  .beside :global(.book-page) {
+    max-width: calc(34em * 1.1 + 2 * var(--pad));
+    margin-inline: auto;
+  }
+  .beside :global(.book-columns) {
+    column-count: 1;
+  }
+  .beside :global(.book-number) {
+    text-align: center;
+  }
+  .beside :global(.book-fold) {
+    display: none;
+  }
+}
