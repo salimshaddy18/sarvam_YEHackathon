@@ -6,15 +6,16 @@ import { Cover } from "@/components/library/Cover";
 import { quizSeconds, type Quiz as State, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
+import stage from "./arena.module.css";
 import { Avatar } from "./Avatar";
-import { EmoteArt, Scraps } from "./Emote";
+import { Scraps } from "./Emote";
 import css from "./fun.module.css";
-import { Crowd } from "./Party";
 import { CountUp } from "./Points";
 import type { Shelved } from "./ReadNext";
 import { QuizRules } from "./Rules";
 import { play } from "./sound";
-import { TimeBar, useTimeLeft } from "./TimeBar";
+import { Audience, panel, Stage } from "./Stage";
+import { Clock, lastSeconds, useTimeLeft } from "./TimeBar";
 
 /** The questions of Book with Friends. The last round after them is a Party. */
 export function Quiz({
@@ -30,50 +31,69 @@ export function Quiz({
   offset: number;
   refresh: () => void;
 }) {
-  const t = useI18n().messages.battle;
+  const { language, messages } = useI18n();
+  const t = messages.battle;
   const { phase, number, of, changesAt, question } = quiz;
   const left = useTimeLeft(changesAt, offset);
   const seconds = left === null ? "" : Math.ceil(left / 1000);
   const book = library.find(({ slug }) => slug === room.reading?.book);
 
-  if (phase === "ready" || !question)
-    return (
-      <div className="text-center">
-        <p className="text-sm text-muted">{book?.title}</p>
-        <h1 className="mt-1 font-serif text-title font-medium text-balance">{t.getReady}</h1>
-        <div className="mt-6 flex items-end justify-center gap-4">
-          {book && (
-            <div className="w-28 -rotate-2">
-              <Cover book={book} />
-            </div>
-          )}
-          <p
-            role="timer"
-            aria-label={fill(t.startsIn, { seconds })}
-            className="min-w-16 self-center font-serif text-display font-medium text-accent tabular-nums"
-          >
-            <span key={seconds} className={`inline-block ${css.stamp}`}>
-              {seconds}
-            </span>
-          </p>
-          <EmoteArt kind="clock" live className="size-20" />
-        </div>
-        <div className="text-left">
-          <QuizRules alone={room.players.length < 2} />
-        </div>
-      </div>
-    );
+  const waiting = phase === "ready" || !question;
+  const mine = room.players.find((player) => player.me);
+  const right = phase === "show" && (mine?.gained ?? 0) > 0;
+  const tense = phase === "ask" && left !== null && left <= lastSeconds;
 
   return (
-    <Question
-      key={number}
-      room={room}
-      quiz={quiz}
-      question={question}
-      left={left}
-      count={fill(t.quiz.question, { number, of })}
-      refresh={refresh}
-    />
+    <>
+      <Stage
+        room={room}
+        number={number}
+        of={of}
+        place="show"
+        label={waiting ? (book?.title ?? "") : fill(t.quiz.question, { number, of })}
+        title={waiting ? t.getReady : question.kind === "line" ? t.quiz.who : question.text[language]}
+        shut={waiting}
+        done={phase === "ask" ? quiz.done : undefined}
+        front={
+          <Audience
+            at={`${number}${phase}`}
+            {...(right
+              ? { mood: "clap", says: t.party.crowd.bravo }
+              : tense
+                ? { mood: "tense", says: t.keeper.hurry }
+                : {})}
+          />
+        }
+      >
+        {waiting ? (
+          <div className="mt-8 flex items-end justify-center gap-4">
+            {book && (
+              <div className="w-32 -rotate-2 lg:w-40">
+                <Cover book={book} />
+              </div>
+            )}
+            <p
+              role="timer"
+              aria-label={fill(t.startsIn, { seconds })}
+              className={`min-w-24 self-center text-center font-serif text-display font-medium text-accent tabular-nums ${panel}`}
+            >
+              <span key={seconds} className={`inline-block ${css.stamp}`}>
+                {seconds}
+              </span>
+            </p>
+          </div>
+        ) : (
+          <div className="mx-auto max-w-[640px]">
+            <Question key={number} room={room} quiz={quiz} question={question} left={left} refresh={refresh} />
+          </div>
+        )}
+      </Stage>
+      {waiting && (
+        <div className="mx-auto max-w-[560px]">
+          <QuizRules alone={room.players.length < 2} />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -83,14 +103,12 @@ function Question({
   quiz,
   question,
   left,
-  count,
   refresh,
 }: {
   room: Room;
   quiz: State;
   question: NonNullable<State["question"]>;
   left: number | null;
-  count: string;
   refresh: () => void;
 }) {
   const { language, messages } = useI18n();
@@ -129,34 +147,14 @@ function Question({
 
   return (
     <>
-      <div className="text-center">
-        <div aria-hidden className="mx-auto mb-4 flex max-w-40 gap-1">
-          {Array.from({ length: of }, (_, index) => (
-            <span
-              key={index}
-              className={`h-1 flex-1 rounded-full ${index < number ? "bg-accent" : "bg-line"}`}
-            />
-          ))}
+      {question.kind === "line" && (
+        <div className={`mt-4 rounded-control bg-surface px-4 py-3 text-center lg:px-8 lg:py-4 ${stage.hung}`}>
+          <p className="font-serif text-section font-medium text-balance break-words">“{question.text[language]}”</p>
         </div>
-        <p className="text-sm text-muted">{count}</p>
-        {question.kind === "line" ? (
-          <>
-            <h1 className="mt-1 font-serif text-title font-medium text-balance">{t.quiz.who}</h1>
-            <blockquote
-              className={`mt-2 rounded-sheet border-2 border-ink bg-surface px-4 py-4 lg:px-6 lg:py-6 font-serif text-section font-medium text-balance break-words ${css.deal}`}
-            >
-              “{question.text[language]}”
-            </blockquote>
-          </>
-        ) : (
-          <h1 className="rise mt-2 font-serif text-section font-medium text-balance break-words lg:text-title">
-            {question.text[language]}
-          </h1>
-        )}
-      </div>
+      )}
 
       {shown ? (
-        <div role="status" className="relative mt-4 text-center">
+        <div role="status" className="relative mt-2 rounded-control border-2 border-ink bg-surface px-3 py-1 text-center">
           {right && <Scraps count={20} far={120} />}
           <p className="font-serif text-section font-medium text-accent">
             {right ? t.quiz.right : mine === null ? t.quiz.none : t.quiz.wrong}{" "}
@@ -167,10 +165,10 @@ function Question({
           </p>
         </div>
       ) : (
-        <TimeBar left={left} seconds={quizSeconds} done={mine !== null} />
+        <Clock left={left} seconds={quizSeconds} done={mine !== null} />
       )}
 
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2 sm:gap-3">
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2 sm:gap-3">
         {question.options.map((option, index) => {
           const isRight = shown && index === answer;
           const isWrong = shown && index === mine && !isRight;
@@ -182,8 +180,14 @@ function Question({
                 aria-pressed={index === mine}
                 disabled={mine !== null || shown || left === 0}
                 onClick={() => pick(index)}
-                className={`flex min-h-12 w-full items-center gap-3 rounded-sheet border-2 bg-surface px-4 py-2 text-left sm:min-h-16 transition-transform duration-(--fast) ease-glide enabled:cursor-pointer enabled:active:scale-98 ${on ? `border-accent ${css.hop}` : isWrong ? "border-danger" : "border-line"} ${(shown || mine !== null) && !on && !isWrong ? "opacity-60" : ""}`}
+                className={`flex min-h-12 w-full items-center gap-3 rounded-control border-3 bg-surface px-3 py-2 text-left sm:min-h-16 transition-transform duration-(--fast) ease-glide enabled:cursor-pointer enabled:active:scale-98 ${on ? `border-accent ${css.hop}` : isWrong ? "border-danger" : "border-ink"} ${(shown || mine !== null) && !on && !isWrong ? "text-muted" : ""}`}
               >
+                <span
+                  aria-hidden
+                  className={`grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink font-serif font-medium ${on ? "bg-accent text-on-accent" : "bg-highlight text-ink"}`}
+                >
+                  {"ABCD"[index]}
+                </span>
                 <span className="min-w-0 flex-1 font-medium break-words">{option[language]}</span>
                 {shown && (
                   <span aria-hidden className="flex shrink-0 -space-x-2">
@@ -207,14 +211,15 @@ function Question({
       </ul>
 
       {!shown && mine !== null && room.players.length > 1 && (
-        <p role="status" className="mt-4 text-center text-muted">
+        <p role="status" className="mx-auto mt-2 w-fit rounded-control bg-surface px-3 py-1 text-center text-muted">
           {t.party.waiting}
         </p>
       )}
-      {!shown && <Crowd room={room} ready={quiz.done} />}
-      <p role="alert" className="mt-2 min-h-5 text-center text-sm text-danger">
-        {failed && !shown && t.notSent}
-      </p>
+      {failed && !shown && (
+        <p role="alert" className="mx-auto mt-2 w-fit rounded-control bg-surface px-3 py-1 text-sm text-danger">
+          {t.notSent}
+        </p>
+      )}
     </>
   );
 }
