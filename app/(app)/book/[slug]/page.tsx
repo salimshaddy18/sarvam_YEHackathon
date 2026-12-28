@@ -20,6 +20,7 @@ import { getAllBooks } from "@/lib/books/library";
 import { averageOf } from "@/lib/books/shared";
 import { getSending, getSharing } from "@/lib/books/sharing";
 import { getCard, getName } from "@/lib/card-store";
+import { languageName, localeOf } from "@/lib/i18n/format";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
@@ -86,16 +87,14 @@ export default async function BookPage({
   if (typeof genre === "string") query.set("genre", genre);
   const back = `/library${query.size ? `?${query}` : ""}#${slug}`;
 
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
+  const number = new Intl.NumberFormat(localeOf(language));
   const facts = [
     [t.pages, number.format(book.pages)],
     [t.time, formatMinutes(book.minutes, language)],
     ...(book.year ? [[t.published, String(book.year)]] : []),
     [
       t.textLanguage,
-      new Intl.DisplayNames(language, { type: "language" }).of(
-        book.textLanguage,
-      )!,
+      languageName(book.textLanguage, language),
     ],
   ];
   const byAuthor = books.filter(

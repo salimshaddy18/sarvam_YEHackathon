@@ -4,8 +4,25 @@ import { en, type Messages } from "./messages/en";
 import { hi } from "./messages/hi";
 import { mr } from "./messages/mr";
 import { ta } from "./messages/ta";
+import { bn } from "./messages/bn";
+import { te } from "./messages/te";
+import { gu } from "./messages/gu";
+import { kn } from "./messages/kn";
+import { ml } from "./messages/ml";
+import { pa } from "./messages/pa";
 
-const messages: Record<Language, Messages> = { en, hi, mr, ta };
+const messages: Record<Language, Messages> = {
+  en,
+  hi,
+  mr,
+  ta,
+  bn,
+  te,
+  gu,
+  kn,
+  ml,
+  pa,
+};
 
 /** The language the person picked, or the first one their browser asks for. */
 export async function getLanguage(): Promise<Language> {

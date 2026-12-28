@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 
 /** A number that counts to its new value once, each time it changes. */
@@ -25,7 +26,7 @@ export function CountUp({ to, signed }: { to: number; signed?: boolean }) {
 
 /** "+14" or "−5". */
 export const signedPoints = (points: number, language: string) =>
-  new Intl.NumberFormat(`${language}-u-nu-latn`, {
+  new Intl.NumberFormat(localeOf(language), {
     signDisplay: "exceptZero",
   })
     .format(points)

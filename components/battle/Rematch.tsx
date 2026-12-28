@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { rematch } from "@/app/(app)/battle/actions";
 import { Button } from "@/components/ui/Button";
 import { playerName, type Room } from "@/lib/battle/shared";
+import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
@@ -77,7 +78,7 @@ export function Rematch({ room, refresh }: { room: Room; refresh: () => void }) 
 function Tally({ room }: { room: Room }) {
   const { language, messages } = useI18n();
   const { battle: t, auth } = messages;
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
+  const number = new Intl.NumberFormat(localeOf(language));
   const seated = room.players.map((player, seat) => ({ ...player, seat }));
   const me = seated.find((player) => player.me)!;
   const friend = seated.find((player) => !player.me)!;

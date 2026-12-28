@@ -108,7 +108,7 @@ export function LanguagePicker() {
         role="menu"
         aria-label={messages.common.language}
         inert={!open}
-        className={`absolute top-full right-0 mt-2 min-w-44 rounded-control border border-line bg-surface p-1 shadow-float transition duration-(--base) ease-glide ${open ? "" : "pointer-events-none -translate-y-2 opacity-0"}`}
+        className={`absolute top-full right-0 mt-2 max-h-[60dvh] min-w-44 overflow-y-auto overscroll-contain rounded-control border border-line bg-surface p-1 shadow-float transition duration-(--base) ease-glide ${open ? "" : "pointer-events-none -translate-y-2 opacity-0"}`}
       >
         {codes.map((code, index) => (
           <button

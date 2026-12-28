@@ -17,6 +17,7 @@ import { Button, buttonStyle } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { genres, longestText } from "@/lib/books/shared";
 import { splitText } from "@/lib/books/split";
+import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill, isLanguage, languages } from "@/lib/i18n/languages";
 
@@ -90,7 +91,7 @@ export function PublishForm({ author }: { author: string }) {
 
   const say = (name: PublishError) =>
     fill(t.errors[name], {
-      count: new Intl.NumberFormat(`${language}-u-nu-latn`).format(longestText),
+      count: new Intl.NumberFormat(localeOf(language)).format(longestText),
     });
   const problem = (...names: PublishError[]) =>
     error && names.includes(error) ? (

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ask } from "@/components/reading/sarvam-client";
 import { moodOf } from "@/components/reading/voices";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { Sheet } from "@/components/ui/Sheet";
 import type { Book } from "@/lib/books";
 import type { Said } from "@/lib/books/talk";
@@ -12,7 +13,7 @@ import { useI18n } from "@/lib/i18n/client";
 import {
   fill,
   isLanguage,
-  languages,
+  languageOptions,
   type Language,
 } from "@/lib/i18n/languages";
 import type { Messages } from "@/lib/i18n/messages/en";
@@ -280,23 +281,21 @@ function Talk({ book, open }: { book: TalkingBook; open: boolean }) {
           <p lang={language} className="text-sm break-words text-muted">
             {person?.who ?? title}
           </p>
-          <label className="mt-2 flex items-center gap-2 text-sm">
-            <span className="text-muted">{t.language}</span>
-            <select
+          <div className="mt-2 flex items-center gap-2 text-sm">
+            <span aria-hidden className="text-muted">
+              {t.language}
+            </span>
+            <Select
+              label={t.language}
               value={language}
+              options={languageOptions}
               disabled={waiting}
-              onChange={(event) => {
-                if (isLanguage(event.target.value)) choose(event.target.value);
+              onChange={(next) => {
+                if (isLanguage(next)) choose(next);
               }}
-              className="min-h-11 cursor-pointer rounded-control border border-line bg-surface px-2 font-medium"
-            >
-              {Object.entries(languages).map(([code, label]) => (
-                <option key={code} value={code} lang={code}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+              className="font-medium"
+            />
+          </div>
         </div>
       </div>
 

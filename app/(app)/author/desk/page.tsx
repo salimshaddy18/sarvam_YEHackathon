@@ -16,6 +16,7 @@ import {
 } from "@/lib/books/feedback";
 import { getAllBooks } from "@/lib/books/library";
 import { averageOf } from "@/lib/books/shared";
+import { localeOf } from "@/lib/i18n/format";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { canPublish, requireUser } from "@/lib/session";
 
@@ -51,7 +52,7 @@ export default async function DeskPage({
     ),
   ]);
 
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`, {
+  const number = new Intl.NumberFormat(localeOf(language), {
     maximumFractionDigits: 1,
   });
   const bySlug = Object.fromEntries(mine.map((book) => [book.slug, book]));

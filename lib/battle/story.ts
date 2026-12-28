@@ -1,6 +1,5 @@
-import type { Language } from "../i18n/languages";
+import type { Texts } from "../i18n/languages";
 
-type Texts = Record<Language, string>;
 const say = (en: string, hi: string, mr: string, ta: string): Texts => ({ en, hi, mr, ta });
 
 /** The first line of a story. It stops right where it gets strange. */

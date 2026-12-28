@@ -2,6 +2,7 @@
 
 import { Check, Lock } from "lucide-react";
 import type { Award } from "@/lib/battle/shared";
+import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import css from "./arena.module.css";
@@ -30,7 +31,7 @@ export function Awards({
   const { language, messages } = useI18n();
   const t = messages.battle;
   const { perform, as } = useAct();
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
+  const number = new Intl.NumberFormat(localeOf(language));
   const won = awards.filter((award) => part(award) === 1).length;
 
   return (

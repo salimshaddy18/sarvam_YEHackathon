@@ -9,7 +9,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
 import { getAllBooks } from "@/lib/books/library";
-import { firstLine, formatUnit, pickBooks, titleOf } from "@/lib/card";
+import { firstLine, pickBooks, titleOf } from "@/lib/card";
+import { formatDate, formatUnit, localeOf } from "@/lib/i18n/format";
 import { getCard, getName } from "@/lib/card-store";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
@@ -59,7 +60,7 @@ export async function CardSection({ user, progress }: Props) {
   ]);
   const { auth, card: t } = messages;
   const books = await getAllBooks();
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
+  const number = new Intl.NumberFormat(localeOf(language));
 
   const opened = books.filter((book) => progress[book.slug]);
   const reading = opened.filter((book) => progress[book.slug] < book.pages);
@@ -80,11 +81,11 @@ export async function CardSection({ user, progress }: Props) {
   const since =
     user.since &&
     fill(t.since, {
-      date: new Intl.DateTimeFormat(`${language}-u-nu-latn`, {
+      date: formatDate(new Date(user.since), language, {
         month: "long",
         year: "numeric",
         timeZone: "Asia/Kolkata",
-      }).format(new Date(user.since)),
+      }),
     });
   const about = [
     !user.guest && `@${user.username}`,

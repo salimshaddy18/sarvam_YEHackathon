@@ -77,12 +77,22 @@ async function readPage(picture: Blob, language: Language): Promise<Block[]> {
 /** What most of the letters say, for when Sarvam does not answer. */
 function guessLanguage(text: string, own: Language): Language {
   const count = (letters: RegExp) => text.match(letters)?.length ?? 0;
-  const tamil = count(/[\u0b80-\u0bff]/g);
-  const hindi = count(/[\u0900-\u097f]/g);
-  const latin = count(/[a-z]/gi);
-  if (tamil > hindi && tamil > latin) return "ta";
-  if (hindi > latin) return own === "mr" ? "mr" : "hi";
-  return "en";
+  const found = (
+    [
+      ["en", /[a-z]/gi],
+      ["hi", /\p{Script=Devanagari}/gu],
+      ["ta", /\p{Script=Tamil}/gu],
+      ["bn", /\p{Script=Bengali}/gu],
+      ["te", /\p{Script=Telugu}/gu],
+      ["gu", /\p{Script=Gujarati}/gu],
+      ["kn", /\p{Script=Kannada}/gu],
+      ["ml", /\p{Script=Malayalam}/gu],
+      ["pa", /\p{Script=Gurmukhi}/gu],
+    ] as const
+  )
+    .map(([language, letters]) => ({ language, count: count(letters) }))
+    .reduce((most, next) => (next.count > most.count ? next : most)).language;
+  return found === "hi" && own === "mr" ? "mr" : found;
 }
 
 /**

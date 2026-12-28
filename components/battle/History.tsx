@@ -1,6 +1,7 @@
 import { getMyHistory } from "@/lib/battle/rooms";
 import { playerName, type PastGame } from "@/lib/battle/shared";
 import { formatDay, today } from "@/lib/habit";
+import { formatDaysAgo } from "@/lib/i18n/format";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 
@@ -17,11 +18,10 @@ export async function History() {
   if (games.length === 0) return null;
 
   const now = today();
-  const ago = new Intl.RelativeTimeFormat(`${language}-u-nu-latn`, { numeric: "auto" });
   const when = (day: string) => {
     const days = Math.round((Date.parse(now) - Date.parse(day)) / 86_400_000);
     return days < 2
-      ? ago.format(-days, "day")
+      ? formatDaysAgo(days, language)
       : formatDay(day, language, { day: "numeric", month: "short" });
   };
   const against = ({ players, rival }: PastGame) =>

@@ -8,7 +8,7 @@ const wordsPerPage = 275;
  * "part" only count when a number follows.
  */
 export const chapterStart =
-  /^(#+\s*\S|(chapter|part|भाग|பகுதி|பாகம்)\s+(\d|[०-९]|[௦-௯]|[ivxlc]+\b|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|(prologue|epilogue|अध्याय|प्रस्तावना|उपसंहार|प्रकरण|அத்தியாயம்|முன்னுரை|முடிவுரை)([\s:.\d]|$))/iu;
+  /^(#+\s*\S|(chapter|part|भाग|பகுதி|பாகம்|ভাগ|পর্ব|భాగం|ભાગ|ಭಾಗ|ഭാഗം|ਭਾਗ)\s+(\p{Nd}|[ivxlc]+\b|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)|(prologue|epilogue|अध्याय|प्रस्तावना|उपसंहार|प्रकरण|அத்தியாயம்|முன்னுரை|முடிவுரை|অধ্যায়|ভূমিকা|উপসংহার|అధ్యాయం|ముందుమాట|ముగింపు|પ્રકરણ|પ્રસ્તાવના|ઉપસંહાર|ಅಧ್ಯಾಯ|ಮುನ್ನುಡಿ|ಉಪಸಂಹಾರ|അധ്യായം|അദ്ധ്യായം|ആമുഖം|ഉപസംഹാരം|ਅਧਿਆਇ|ਕਾਂਡ|ਮੁੱਖਬੰਧ)([\s:.\d]|$))/iu;
 
 const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
 

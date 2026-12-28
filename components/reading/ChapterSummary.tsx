@@ -4,9 +4,14 @@ import { Square, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useVoice } from "@/components/library/useVoice";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import type { BookText } from "@/lib/books/text";
 import { useI18n } from "@/lib/i18n/client";
-import { isLanguage, languages, type Language } from "@/lib/i18n/languages";
+import {
+  isLanguage,
+  languageOptions,
+  type Language,
+} from "@/lib/i18n/languages";
 import { ask } from "./sarvam-client";
 
 /** The chapter they are in, or the one before it, in a few sentences. */
@@ -115,26 +120,20 @@ function Summary({ path }: { path: string }) {
   const Icon = voice.state === "idle" ? Volume2 : Square;
   return (
     <>
-      <label className="mt-4 flex flex-wrap items-center gap-2 text-muted">
-        {messages.marks.translateInto}
-        <select
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-muted">
+        <span aria-hidden>{messages.marks.translateInto}</span>
+        <Select
+          label={messages.marks.translateInto}
           value={language}
+          options={languageOptions}
           disabled={state === "busy"}
-          onChange={(event) => {
-            const into = event.target.value;
+          onChange={(into) => {
             if (!isLanguage(into)) return;
             voice.stop();
             make(into);
           }}
-          className="h-11 cursor-pointer rounded-control border border-line bg-surface px-2 text-ink"
-        >
-          {Object.entries(languages).map(([code, name]) => (
-            <option key={code} value={code} lang={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       <p role="status" className="text-sm text-muted">
         {state === "busy" && messages.marks.translating}
       </p>

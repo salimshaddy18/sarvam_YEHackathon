@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { formatUnit } from "@/lib/card";
+import { formatUnit } from "@/lib/i18n/format";
 import {
   addDays,
   formatDay,

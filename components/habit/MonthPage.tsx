@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { useRef, useState } from "react";
 import { Cover } from "@/components/library/Cover";
-import { formatUnit } from "@/lib/card";
+import { formatUnit } from "@/lib/i18n/format";
 import {
   addDays,
   formatDay,

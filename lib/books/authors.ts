@@ -1,9 +1,9 @@
-import type { Language } from "@/lib/i18n/languages";
+import type { Language, Texts } from "@/lib/i18n/languages";
 
 export type AuthorData = {
   born: number | null;
   died: number | null;
-  about: Record<Language, string>;
+  about: Texts;
   /** Titles of their Wikipedia pages. English is used where one is missing. */
   wiki: { en: string } & Partial<Record<Language, string>>;
 };

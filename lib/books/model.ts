@@ -8,6 +8,12 @@ export const languageNames: Record<Language, string> = {
   hi: "Hindi",
   mr: "Marathi",
   ta: "Tamil",
+  bn: "Bengali",
+  te: "Telugu",
+  gu: "Gujarati",
+  kn: "Kannada",
+  ml: "Malayalam",
+  pa: "Punjabi",
 };
 
 /**

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, buttonStyle } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { useI18n } from "@/lib/i18n/client";
-import { languages, type Language } from "@/lib/i18n/languages";
+import { languageOptions, type Language } from "@/lib/i18n/languages";
 import type { Comment } from "./storage";
 import { useTranslation } from "./useTranslation";
 
@@ -71,18 +72,13 @@ export function LineSheet({
       {full && (
         <>
           <div className="mt-4 flex flex-wrap gap-2">
-            <select
-              aria-label={t.translateInto}
+            <Select
+              label={t.translateInto}
               value={language}
-              onChange={(event) => setLanguage(event.target.value as Language)}
-              className="min-h-12 flex-1 cursor-pointer rounded-control border border-muted bg-surface px-4"
-            >
-              {Object.entries(languages).map(([code, name]) => (
-                <option key={code} value={code}>
-                  {name}
-                </option>
-              ))}
-            </select>
+              options={languageOptions}
+              onChange={(next) => setLanguage(next as Language)}
+              className="min-h-12 flex-1"
+            />
             <Button
               variant="quiet"
               type="button"

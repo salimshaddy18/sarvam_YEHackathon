@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import { localeOf } from "@/lib/i18n/format";
 import type { Language } from "@/lib/i18n/languages";
 
 /** "★ 4.5 out of 5". */
@@ -14,7 +15,7 @@ export function Rating({
   language: Language;
   large?: boolean;
 }) {
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`, {
+  const number = new Intl.NumberFormat(localeOf(language), {
     maximumFractionDigits: 1,
   }).format(value);
   return (

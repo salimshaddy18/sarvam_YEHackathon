@@ -25,7 +25,8 @@ export type BookData = {
   opening: string;
   /** The painting inside the cover. All are public domain or CC0. */
   art: { title: string; artist: string; url: string };
-  text: Record<Language, Text>;
+  /** English is used where a language is missing. */
+  text: { en: Text } & Partial<Record<Language, Text>>;
   /** Other spellings people may search for. */
   aliases?: string[];
 };

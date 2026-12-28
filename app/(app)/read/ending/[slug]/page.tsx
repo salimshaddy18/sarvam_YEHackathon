@@ -5,6 +5,7 @@ import { Ending } from "@/components/reading/ending/Ending";
 import { moodOf } from "@/components/reading/voices";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { getAllBooks } from "@/lib/books/library";
+import { formatDate } from "@/lib/i18n/format";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
@@ -34,7 +35,6 @@ export default async function EndingPage({
     .select("id, language, story, created_at")
     .eq("book", slug)
     .order("created_at", { ascending: false });
-  const date = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
 
   return (
     <PageTransition>
@@ -58,7 +58,12 @@ export default async function EndingPage({
               {saved.data.map((ending) => (
                 <li key={ending.id} className="py-4">
                   <p className="text-sm text-muted">
-                    {date.format(new Date(ending.created_at))}
+                    {formatDate(new Date(ending.created_at), language, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      timeZone: "Asia/Kolkata",
+                    })}
                   </p>
                   <p
                     lang={ending.language}

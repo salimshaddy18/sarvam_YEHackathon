@@ -18,7 +18,6 @@ import type { Book } from "@/lib/books";
 import { genres, type Genre } from "@/lib/books/shared";
 import {
   emblems,
-  formatUnit,
   frames,
   inks,
   lineLength,
@@ -32,6 +31,7 @@ import {
   type Card,
   type RewardEmblem,
 } from "@/lib/card";
+import { formatUnit } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { saveCard } from "./actions";

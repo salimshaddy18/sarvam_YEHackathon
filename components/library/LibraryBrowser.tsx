@@ -11,7 +11,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
 import { leastLetters } from "@/lib/books/elsewhere";
 import { searchable, type Genre } from "@/lib/books/shared";
-import { formatUnit } from "@/lib/card";
+import { formatUnit } from "@/lib/i18n/format";
 import { runUntil } from "@/lib/habit";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";

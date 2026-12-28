@@ -10,7 +10,7 @@ import {
   type Room,
 } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
-import { fill } from "@/lib/i18n/languages";
+import { fill, inLanguage } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
 import stage from "./arena.module.css";
 import { EmoteArt, Scraps } from "./Emote";
@@ -164,7 +164,7 @@ function Talk({
         <div key={`${number}${phase === "ready"}`} className={`mt-4 rounded-control bg-surface px-4 py-3 text-center lg:px-8 lg:py-4 ${stage.hung}`}>
           <p className="text-sm text-balance text-muted lg:text-base">{t.kinds[kind].ask}</p>
           <p className="mt-1 font-serif text-section font-medium text-balance break-words lg:text-title">
-            {topic[language]}
+            {inLanguage(topic, language)}
           </p>
         </div>
       )}
@@ -235,7 +235,7 @@ function Show({ room, party, left }: { room: Room; party: State; left: number | 
     <div className="mt-4 text-center">
       <figure key={say.by} aria-live="polite">
         <div className={`rounded-sheet bg-surface px-4 py-3 lg:px-8 lg:py-4 ${stage.speech} ${css.deal}`}>
-          <p className="text-sm text-balance text-muted">{say.topic[language]}</p>
+          <p className="text-sm text-balance text-muted">{inLanguage(say.topic, language)}</p>
           {say.text ? (
             <blockquote
               className={`mt-2 font-serif font-medium text-balance break-words ${say.text.length > 240 ? "" : say.text.length > 90 ? "sm:text-section" : "text-section lg:text-title"}`}
@@ -342,7 +342,7 @@ function Vote({
                 <Avatar seat={by.seat} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium break-words">{by.name}</span>
-                  <span className="block text-sm text-muted">{say.topic[language]}</span>
+                  <span className="block text-sm text-muted">{inLanguage(say.topic, language)}</span>
                   <span className="mt-1 line-clamp-4 block font-serif break-words">“{say.text}”</span>
                 </span>
                 <span
@@ -523,7 +523,7 @@ export function Moments({ room }: { room: Room }) {
           <div className="min-w-0 flex-1">
             <figcaption className="text-sm">
               <span className="font-medium break-words">{by.name}</span>
-              <span className="block text-muted">{say.topic[language]}</span>
+              <span className="block text-muted">{inLanguage(say.topic, language)}</span>
             </figcaption>
             <blockquote className={`mt-1 break-words ${say.text ? "font-serif" : "text-muted"}`}>
               {say.text ? `“${say.text}”` : t.silent}

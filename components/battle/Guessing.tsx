@@ -15,7 +15,7 @@ import {
   type Verdict,
 } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
-import { fill } from "@/lib/i18n/languages";
+import { fill, inLanguage } from "@/lib/i18n/languages";
 import stage from "./arena.module.css";
 import { ClothBook } from "./ClothBook";
 import { EmoteArt, Scraps } from "./Emote";
@@ -114,7 +114,7 @@ export function Guessing({
                   </ClothBook>
                 </div>
                 <div className={`min-w-0 text-center ${panel}`}>
-                  <p className="text-balance break-words text-muted">{answer.by[language]}</p>
+                  <p className="text-balance break-words text-muted">{inLanguage(answer.by, language)}</p>
                   <p className={`relative font-serif text-title font-medium text-accent tabular-nums ${css.stamp}`}>
                     {won > 0 && <Scraps count={20} far={120} />}
                     <CountUp to={me?.gained ?? 0} signed />
@@ -199,9 +199,9 @@ function Clue({ guess, index }: { guess: Guess; index: number }) {
       </span>
     </>
   ) : index === 3 ? (
-    fill(t.author, { name: clue[language] })
+    fill(t.author, { name: inLanguage(clue, language) })
   ) : (
-    clue[language]
+    inLanguage(clue, language)
   );
 }
 
@@ -343,7 +343,7 @@ function Search({
                 <span lang="en" className="block font-serif font-medium break-words">
                   {title.title}
                 </span>
-                <span className="block text-sm text-muted">{title.by[language]}</span>
+                <span className="block text-sm text-muted">{inLanguage(title.by, language)}</span>
               </button>
             </li>
           ))}

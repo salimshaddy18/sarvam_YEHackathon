@@ -4,6 +4,12 @@ export const sarvamLanguages = {
   hi: "hi-IN",
   mr: "mr-IN",
   ta: "ta-IN",
+  bn: "bn-IN",
+  te: "te-IN",
+  gu: "gu-IN",
+  kn: "kn-IN",
+  ml: "ml-IN",
+  pa: "pa-IN",
 } as const;
 
 export const sentences = (paragraph: string) =>

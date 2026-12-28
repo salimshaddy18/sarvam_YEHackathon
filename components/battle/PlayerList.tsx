@@ -3,6 +3,7 @@
 import { Flame } from "lucide-react";
 import { playerName, type Room } from "@/lib/battle/shared";
 import { callNames, giveTitles } from "@/lib/battle/titles";
+import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Avatar } from "./Avatar";
@@ -30,7 +31,7 @@ export function PlayerList({
       ? giveTitles(room.players, room.typing)
       : null;
   const called = callNames(room);
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
+  const number = new Intl.NumberFormat(localeOf(language));
   const top = Math.max(1, ...players.map((player) => player.score));
 
   return (

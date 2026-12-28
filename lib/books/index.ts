@@ -1,3 +1,4 @@
+import { formatUnit } from "@/lib/i18n/format";
 import type { Language } from "@/lib/i18n/languages";
 import type { Messages } from "@/lib/i18n/messages/en";
 import { books, type BookData } from "./data";
@@ -56,7 +57,7 @@ export function getBooks(language: Language, messages: Messages): Book[] {
   return books.map(
     ({ text, gutenberg, aliases = [], cover, art, ...book }) => ({
       ...book,
-      ...text[language],
+      ...(text[language] ?? text.en),
       authorSlug: toSlug(text.en.author),
       textLanguage: "en",
       cover: {
@@ -88,16 +89,7 @@ export function getBooks(language: Language, messages: Messages): Book[] {
 }
 
 /** "2 hours" or "55 minutes", in the reader's language. */
-export function formatMinutes(minutes: number, language: Language) {
-  const hours = Math.round(minutes / 60);
-  const [value, unit] = minutes < 60 ? [minutes, "minute"] : [hours, "hour"];
-  // Intl only knows a clipped "ம." for hours in Tamil, so spell it out.
-  if (language === "ta" && unit === "hour") {
-    return `${new Intl.NumberFormat(`${language}-u-nu-latn`).format(hours)} மணி நேரம்`;
-  }
-  return new Intl.NumberFormat(`${language}-u-nu-latn`, {
-    style: "unit",
-    unit: unit as string,
-    unitDisplay: "long",
-  }).format(value as number);
-}
+export const formatMinutes = (minutes: number, language: Language) =>
+  minutes < 60
+    ? formatUnit(minutes, "minute", language)
+    : formatUnit(Math.round(minutes / 60), "hour", language);

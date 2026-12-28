@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Cover } from "@/components/library/Cover";
 import { quizSeconds, type Quiz as State, type Room } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
-import { fill } from "@/lib/i18n/languages";
+import { fill, inLanguage } from "@/lib/i18n/languages";
 import stage from "./arena.module.css";
 import { Avatar } from "./Avatar";
 import { Scraps } from "./Emote";
@@ -51,7 +51,7 @@ export function Quiz({
         of={of}
         place="show"
         label={waiting ? (book?.title ?? "") : fill(t.quiz.question, { number, of })}
-        title={waiting ? t.getReady : question.kind === "line" ? t.quiz.who : question.text[language]}
+        title={waiting ? t.getReady : question.kind === "line" ? t.quiz.who : inLanguage(question.text, language)}
         shut={waiting}
         done={phase === "ask" ? quiz.done : undefined}
         front={
@@ -149,7 +149,7 @@ function Question({
     <>
       {question.kind === "line" && (
         <div className={`mt-4 rounded-control bg-surface px-4 py-3 text-center lg:px-8 lg:py-4 ${stage.hung}`}>
-          <p className="font-serif text-section font-medium text-balance break-words">“{question.text[language]}”</p>
+          <p className="font-serif text-section font-medium text-balance break-words">“{inLanguage(question.text, language)}”</p>
         </div>
       )}
 
@@ -188,7 +188,7 @@ function Question({
                 >
                   {"ABCD"[index]}
                 </span>
-                <span className="min-w-0 flex-1 font-medium break-words">{option[language]}</span>
+                <span className="min-w-0 flex-1 font-medium break-words">{inLanguage(option, language)}</span>
                 {shown && (
                   <span aria-hidden className="flex shrink-0 -space-x-2">
                     {picks

@@ -144,18 +144,6 @@ export function pickBooks<
     .sort((a, b) => rank(a) - rank(b) || a.minutes - b.minutes);
 }
 
-/** "20 minutes" or "9 days", in the reader's language. */
-export const formatUnit = (
-  value: number,
-  unit: "minute" | "day",
-  language: string,
-) =>
-  new Intl.NumberFormat(`${language}-u-nu-latn`, {
-    style: "unit",
-    unit,
-    unitDisplay: "long",
-  }).format(value);
-
 /** The title of the reader's own book, made from their answers. */
 export function titleOf(
   { genres: [first], moment }: Pick<Card, "genres" | "moment">,

@@ -13,6 +13,7 @@ import {
   type OtherBook,
 } from "@/lib/books/elsewhere";
 import { searchable } from "@/lib/books/shared";
+import { languageName, localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import { Cover } from "./Cover";
@@ -82,8 +83,7 @@ function Details({ book }: { book: OtherBook }) {
   const [translation, setTranslation] = useState<
     { state: "none" | "loading" | "failed" } | { state: "done"; text: string }
   >({ state: "none" });
-  const names = new Intl.DisplayNames([language], { type: "language" });
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`, {
+  const number = new Intl.NumberFormat(localeOf(language), {
     maximumFractionDigits: 1,
   });
 
@@ -121,7 +121,7 @@ function Details({ book }: { book: OtherBook }) {
     book.pages && [messages.book.pages, number.format(book.pages)],
     book.languages.length > 0 && [
       t.languages,
-      book.languages.map((code) => names.of(code)).join(", "),
+      book.languages.map((code) => languageName(code, language)).join(", "),
     ],
   ].filter((fact): fact is [string, string] => Array.isArray(fact));
 

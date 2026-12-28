@@ -1,10 +1,9 @@
 import "server-only";
 import { books } from "../books/data";
-import { languages, isLanguage, type Language } from "../i18n/languages";
+import { languages, isLanguage, type Texts } from "../i18n/languages";
 import { quizzes } from "./quizzes";
 import type { QuizQuestion } from "./shared";
 
-type Texts = Record<Language, string>;
 
 const factsAsked = 5;
 const linesAsked = 3;
@@ -112,7 +111,10 @@ export function makeQuiz(slug: string) {
           .map(
             (prompt) =>
               Object.fromEntries(
-                Object.keys(languages).filter(isLanguage).map((one) => [one, prompt(book.text[one].title)[one]]),
+                Object.keys(languages).filter(isLanguage).flatMap((one) => {
+                  const words = prompt((book.text[one] ?? book.text.en).title)[one];
+                  return words ? [[one, words]] : [];
+                }),
               ) as Texts,
           ),
       },

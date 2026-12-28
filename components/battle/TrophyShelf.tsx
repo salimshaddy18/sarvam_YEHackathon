@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Award, Special } from "@/lib/battle/shared";
+import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import css from "./arena.module.css";
@@ -12,7 +13,7 @@ import { useAct } from "./useAct";
 export function TrophyShelf({ awards, guest }: { awards: Award[]; guest: boolean }) {
   const { language, messages } = useI18n();
   const t = messages.battle;
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
+  const number = new Intl.NumberFormat(localeOf(language));
   const [chosen, setChosen] = useState<Special>();
   const { perform, as } = useAct();
   const award = awards.find(({ emote }) => emote === chosen);

@@ -1,3 +1,4 @@
+import { formatDate, formatUnit } from "./i18n/format";
 import type { Language } from "./i18n/languages";
 
 // The reading habit: which days someone read, and for how long. Safe to use in
@@ -51,12 +52,8 @@ export const longestRun = (days: ReadingDay[]) => {
 export const formatDay = (
   day: string,
   language: Language,
-  options: Intl.DateTimeFormatOptions,
-) =>
-  new Intl.DateTimeFormat(`${language}-u-nu-latn`, {
-    ...options,
-    timeZone: "UTC",
-  }).format(parse(day));
+  options: Omit<Parameters<typeof formatDate>[2], "timeZone">,
+) => formatDate(parse(day), language, { ...options, timeZone: "UTC" });
 
 /** A short name for the day. Tamil's usual ones are too wide for a phone. */
 export const formatWeekday = (day: string, language: Language) =>
@@ -64,17 +61,11 @@ export const formatWeekday = (day: string, language: Language) =>
 
 /** "1 hour 20 minutes", in the reader's language. */
 export function formatTime(minutes: number, language: Language) {
-  const unit = (value: number, name: "hour" | "minute") =>
-    new Intl.NumberFormat(`${language}-u-nu-latn`, {
-      style: "unit",
-      unit: name,
-      unitDisplay: "long",
-    }).format(value);
   const hours = Math.floor(minutes / 60);
   return [
-    // Browsers shorten the Tamil word for hour to a single letter.
-    hours > 0 && (language === "ta" ? `${hours} மணிநேரம்` : unit(hours, "hour")),
-    (minutes % 60 > 0 || hours === 0) && unit(minutes % 60, "minute"),
+    hours > 0 && formatUnit(hours, "hour", language),
+    (minutes % 60 > 0 || hours === 0) &&
+      formatUnit(minutes % 60, "minute", language),
   ]
     .filter(Boolean)
     .join(" ");

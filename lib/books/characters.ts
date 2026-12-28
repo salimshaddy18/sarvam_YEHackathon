@@ -78,6 +78,12 @@ const scripts: Record<Language, RegExp> = {
   hi: /\p{Script=Devanagari}/u,
   mr: /\p{Script=Devanagari}/u,
   ta: /\p{Script=Tamil}/u,
+  bn: /\p{Script=Bengali}/u,
+  te: /\p{Script=Telugu}/u,
+  gu: /\p{Script=Gujarati}/u,
+  kn: /\p{Script=Kannada}/u,
+  ml: /\p{Script=Malayalam}/u,
+  pa: /\p{Script=Gurmukhi}/u,
 };
 
 function parseList(answer: string | null): Record<string, unknown>[] | null {
@@ -254,7 +260,7 @@ export async function introduce(
           scripts[language].test(one.name) &&
           scripts[language].test(one.who) &&
           (language === "en" || !/[a-z]{3}/i.test(one.name + one.who)) &&
-          (language !== "ta" ||
+          (["en", "hi", "mr"].includes(language) ||
             !/\p{Script=Devanagari}/u.test(one.name + one.who)),
       )
     )

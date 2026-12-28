@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Cover } from "@/components/library/Cover";
 import { buttonStyle } from "@/components/ui/Button";
 import type { Reading as State, Room } from "@/lib/battle/shared";
+import { formatUnit } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import type { Shelved } from "./ReadNext";
@@ -31,7 +32,7 @@ export function Reading({
   // By the server's clock, so the first screen and the next ones agree.
   const hours = Math.max(1, Math.ceil((reading.readBy - room.now) / 3_600_000));
   const time = (value: number, unit: "day" | "hour") =>
-    new Intl.NumberFormat(`${language}-u-nu-latn`, { style: "unit", unit, unitDisplay: "long" }).format(value);
+    formatUnit(value, unit, language);
 
   return (
     <div className="text-center">

@@ -3,10 +3,22 @@ import { cookies } from "next/headers";
 import {
   Inter,
   Literata,
+  Noto_Sans_Bengali,
   Noto_Sans_Devanagari,
+  Noto_Sans_Gujarati,
+  Noto_Sans_Gurmukhi,
+  Noto_Sans_Kannada,
+  Noto_Sans_Malayalam,
   Noto_Sans_Tamil,
+  Noto_Sans_Telugu,
+  Noto_Serif_Bengali,
   Noto_Serif_Devanagari,
+  Noto_Serif_Gujarati,
+  Noto_Serif_Gurmukhi,
+  Noto_Serif_Kannada,
+  Noto_Serif_Malayalam,
   Noto_Serif_Tamil,
+  Noto_Serif_Telugu,
 } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
@@ -37,6 +49,66 @@ const sansTamil = Noto_Sans_Tamil({
   subsets: ["tamil"],
   preload: false,
 });
+const serifBengali = Noto_Serif_Bengali({
+  variable: "--font-serif-bengali",
+  subsets: ["bengali"],
+  preload: false,
+});
+const sansBengali = Noto_Sans_Bengali({
+  variable: "--font-sans-bengali",
+  subsets: ["bengali"],
+  preload: false,
+});
+const serifTelugu = Noto_Serif_Telugu({
+  variable: "--font-serif-telugu",
+  subsets: ["telugu"],
+  preload: false,
+});
+const sansTelugu = Noto_Sans_Telugu({
+  variable: "--font-sans-telugu",
+  subsets: ["telugu"],
+  preload: false,
+});
+const serifGujarati = Noto_Serif_Gujarati({
+  variable: "--font-serif-gujarati",
+  subsets: ["gujarati"],
+  preload: false,
+});
+const sansGujarati = Noto_Sans_Gujarati({
+  variable: "--font-sans-gujarati",
+  subsets: ["gujarati"],
+  preload: false,
+});
+const serifKannada = Noto_Serif_Kannada({
+  variable: "--font-serif-kannada",
+  subsets: ["kannada"],
+  preload: false,
+});
+const sansKannada = Noto_Sans_Kannada({
+  variable: "--font-sans-kannada",
+  subsets: ["kannada"],
+  preload: false,
+});
+const serifMalayalam = Noto_Serif_Malayalam({
+  variable: "--font-serif-malayalam",
+  subsets: ["malayalam"],
+  preload: false,
+});
+const sansMalayalam = Noto_Sans_Malayalam({
+  variable: "--font-sans-malayalam",
+  subsets: ["malayalam"],
+  preload: false,
+});
+const serifGurmukhi = Noto_Serif_Gurmukhi({
+  variable: "--font-serif-gurmukhi",
+  subsets: ["gurmukhi"],
+  preload: false,
+});
+const sansGurmukhi = Noto_Sans_Gurmukhi({
+  variable: "--font-sans-gurmukhi",
+  subsets: ["gurmukhi"],
+  preload: false,
+});
 
 const fonts = [
   literata,
@@ -45,6 +117,18 @@ const fonts = [
   sansDevanagari,
   serifTamil,
   sansTamil,
+  serifBengali,
+  sansBengali,
+  serifTelugu,
+  sansTelugu,
+  serifGujarati,
+  sansGujarati,
+  serifKannada,
+  sansKannada,
+  serifMalayalam,
+  sansMalayalam,
+  serifGurmukhi,
+  sansGurmukhi,
 ];
 
 export async function generateMetadata(): Promise<Metadata> {

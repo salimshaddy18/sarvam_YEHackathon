@@ -1,7 +1,7 @@
 import { Lock } from "lucide-react";
 import { EmblemArt } from "@/components/card/CoverArt";
 import { Section } from "@/components/profile/Section";
-import { formatUnit } from "@/lib/card";
+import { formatUnit } from "@/lib/i18n/format";
 import type { ReadingDay } from "@/lib/habit";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";

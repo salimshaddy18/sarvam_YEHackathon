@@ -1,4 +1,4 @@
-import type { Language } from "../i18n/languages";
+import type { Language, Texts } from "../i18n/languages";
 
 // Safe to use in the browser. lib/battle/rooms.ts talks to the database.
 
@@ -111,7 +111,7 @@ export type Round = {
   /** When the next phase starts. */
   changesAt: number;
   /** Null until the round starts, so nobody sees it early. */
-  author: Record<Language, string> | null;
+  author: Texts | null;
   /** Eight books to pick from. Null before the round, or when naming. */
   choices: string[] | null;
   mine: { text: string; right: boolean; points: number }[];
@@ -129,13 +129,13 @@ export type Guess = {
   endsAt: number;
   changesAt: number;
   /** The ones you opened. The fifth is the letters of the title: "A_____ F___". */
-  clues: (Record<Language, string> | string)[];
+  clues: (Texts | string)[];
   /** You found it, or used all five clues. */
   done: boolean;
   /** A null title is a skip. */
   tries: { title: string | null; points: number }[];
   /** Null until the reveal. */
-  answer: { title: string; by: Record<Language, string> } | null;
+  answer: { title: string; by: Texts } | null;
 };
 export const guessSeconds = 45;
 export const guessClues = 5;
@@ -148,7 +148,7 @@ export type Title = {
   id: number;
   title: string;
   keys: string[];
-  by: Record<Language, string>;
+  by: Texts;
 };
 
 /** The same as private.book_key() in the database. */
@@ -204,7 +204,7 @@ export const partyMarks = { vote: 10, ai: 10 } as const;
 
 type Say = {
   by: string;
-  topic: Record<Language, string>;
+  topic: Texts;
   /** Empty for someone who said nothing. */
   text: string;
 };
@@ -229,7 +229,7 @@ export type Party = {
   /** The answers are in, and someone's screen has to ask for the scores. */
   ready: boolean;
   /** Your own prompt. Null if you are only watching. */
-  topic: Record<Language, string> | null;
+  topic: Texts | null;
   /** What you said in this round. */
   mine: string;
   /** Ids of the players who are done talking, and who have voted. */
@@ -244,9 +244,8 @@ export type Party = {
   titles: Record<string, PartyTitle> | null;
 };
 
-type Texts = Record<Language, string>;
 /** Words that only this room's languages have. English is always there. */
-type SomeTexts = Partial<Texts>;
+type SomeTexts = Partial<Record<Language, string>>;
 
 export const storySeconds = 20;
 /** Points in the story game. private.story_points() adds them up. */

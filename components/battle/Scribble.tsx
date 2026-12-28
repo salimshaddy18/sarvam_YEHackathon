@@ -12,7 +12,7 @@ import {
   type Verdict,
 } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
-import { fill } from "@/lib/i18n/languages";
+import { fill, inLanguage } from "@/lib/i18n/languages";
 import stage from "./arena.module.css";
 import { Avatar } from "./Avatar";
 import { ClothBook } from "./ClothBook";
@@ -99,7 +99,7 @@ export function Scribble({
         room={room}
         number={round.number}
         of={round.of}
-        title={round.author ? round.author[language] : t.getReady}
+        title={round.author ? inLanguage(round.author, language) : t.getReady}
         shut={ready}
       >
         {ready && (

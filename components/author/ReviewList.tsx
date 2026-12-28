@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { ReviewText } from "@/components/library/ReviewText";
 import type { Review } from "@/lib/books/feedback";
+import { formatDate } from "@/lib/i18n/format";
 import { fill, type Language } from "@/lib/i18n/languages";
 import type { Messages } from "@/lib/i18n/messages/en";
 import { Rating } from "./Rating";
 
 /** The day something was written, the same on the server and in the browser. */
 export const formatDay = (at: string, language: Language) =>
-  new Intl.DateTimeFormat(`${language}-u-nu-latn`, {
+  formatDate(new Date(at), language, {
     day: "numeric",
     month: "short",
     timeZone: "Asia/Kolkata",
-  }).format(new Date(at));
+  });
 
 export function ReviewList({
   reviews,

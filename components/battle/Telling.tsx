@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { storySeconds, storyTries, type Catch, type Room, type Story } from "@/lib/battle/shared";
 import { useI18n } from "@/lib/i18n/client";
-import { fill } from "@/lib/i18n/languages";
+import { fill, inLanguage } from "@/lib/i18n/languages";
 import stage from "./arena.module.css";
 import { Avatar } from "./Avatar";
 import { EmoteArt, Scraps } from "./Emote";
@@ -170,7 +170,7 @@ export function Telling({
     >
       <VenetianMask aria-hidden size={20} strokeWidth={1.5} className="shrink-0 text-accent" />
       {!story.used && <span className="text-sm text-muted">{t.yourWord}</span>}
-      <strong className="font-serif text-section font-medium break-words">{story.word[language]}</strong>
+      <strong className="font-serif text-section font-medium break-words">{inLanguage(story.word, language)}</strong>
       {story.used && (
         <span className={`inline-flex items-center gap-1 text-sm font-medium text-accent ${css.stamp}`}>
           <Check aria-hidden size={16} strokeWidth={2.5} />
@@ -352,7 +352,7 @@ function Text({
   const twistLine = twist && (
     <p key="twist" className={`my-3 border-y-2 border-accent py-3 text-center font-medium text-balance ${css.stamp}`}>
       <span className="sr-only">{t.twist} </span>
-      {twist[language]}
+      {inLanguage(twist, language)}
     </p>
   );
   const line = ({ turn, by, text }: Story["parts"][number]) => {
@@ -396,7 +396,7 @@ function Text({
 
   return (
     <div className="font-serif text-book">
-      <p className="font-medium">{story.opening[language]}</p>
+      <p className="font-medium">{inLanguage(story.opening, language)}</p>
       {turns.map((_, i) => {
         const part = parts.find((one) => one.turn === i + 1 && one.text);
         return (
@@ -463,7 +463,7 @@ function Results({ room, story }: { room: Room; story: Story }) {
                 <span className="min-w-0 flex-1 break-words">
                   <span className="block text-sm text-muted">{by.name}</span>
                   <strong className="font-serif font-medium">
-                    {one.words.map((word) => word[language]).join(", ")}
+                    {one.words.map((word) => inLanguage(word, language)).join(", ")}
                   </strong>
                 </span>
                 <span className="shrink-0 font-serif text-section font-medium text-accent tabular-nums">

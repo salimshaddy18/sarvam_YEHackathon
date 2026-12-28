@@ -19,6 +19,8 @@ export type Writer = {
 };
 
 const codes = Object.keys(languages) as Language[];
+/** We write about a new author in these. The other languages show the English. */
+const introduced: Language[] = ["en", "hi", "mr", "ta"];
 const columns = "slug, name, born, died, about, wiki";
 
 /** One of the free, open book and author databases. Null when it did not answer. */
@@ -190,7 +192,7 @@ async function readWikipedia(language: string, title: string) {
 /** A short introduction in every language, from facts only. */
 async function introduce(name: string, facts: string, key: string) {
   const written = await Promise.all(
-    codes.map(async (code) => {
+    introduced.map(async (code) => {
       const language = languageNames[code];
       const text = await askModel(
         key,

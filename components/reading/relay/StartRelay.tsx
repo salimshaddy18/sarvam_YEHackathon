@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { startRelay, type Problem } from "@/app/(app)/read/relay/actions";
 import { Cover } from "@/components/library/Cover";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import type { Book } from "@/lib/books";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -40,35 +41,32 @@ export function StartRelay({
         {chosen && <Cover key={chosen.slug} book={chosen} />}
       </div>
       <div className="grid min-w-0 flex-1 grid-cols-1 gap-4">
-        <label className="min-w-0 text-sm text-muted">
-          {t.book}
-          <select
+        <div className="min-w-0 text-sm text-muted">
+          <span aria-hidden>{t.book}</span>
+          <Select
+            label={t.book}
             value={book}
-            onChange={(event) => setBook(event.target.value)}
+            options={books.map(({ slug, title }) => ({
+              value: slug,
+              label: title,
+            }))}
+            onChange={setBook}
             className={field}
-          >
-            {books.map(({ slug, title }) => (
-              <option key={slug} value={slug}>
-                {title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0 text-sm text-muted">
-          {t.partner}
-          <select
+          />
+        </div>
+        <div className="min-w-0 text-sm text-muted">
+          <span aria-hidden>{t.partner}</span>
+          <Select
+            label={t.partner}
             value={friend}
-            onChange={(event) => setFriend(event.target.value)}
+            options={[
+              ...friends.map(({ id, name }) => ({ value: id, label: name })),
+              { value: "", label: t.alone },
+            ]}
+            onChange={setFriend}
             className={field}
-          >
-            {friends.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-            <option value="">{t.alone}</option>
-          </select>
-        </label>
+          />
+        </div>
         <Button variant={main ? "primary" : "quiet"} disabled={busy}>
           {t.start}
         </Button>

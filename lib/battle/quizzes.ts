@@ -1,9 +1,8 @@
-import type { Language } from "../i18n/languages";
+import type { Texts } from "../i18n/languages";
 
 // The questions of Book with Friends. Only our server may import this file: it
 // has the answers. Run `node scripts/check-quizzes.mjs` after a change.
 
-type Texts = Record<Language, string>;
 type Fact = { text: Texts; right: Texts; wrong: Texts[] };
 type Line = { text: Texts; by: number };
 export type BookQuiz = {

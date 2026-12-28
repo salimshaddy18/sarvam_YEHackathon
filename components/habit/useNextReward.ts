@@ -1,6 +1,6 @@
 "use client";
 
-import { formatUnit } from "@/lib/card";
+import { formatUnit } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
 import type { nextReward } from "@/lib/streak";

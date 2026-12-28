@@ -34,7 +34,7 @@ export async function getAuthor(
     ? language
     : Object.keys(languages).find((code) => isLanguage(code) && wiki[code]);
   return {
-    about: about[language] ?? "",
+    about: about[language] ?? about.en ?? "",
     years: born && (died || writer) ? `${born}–${died ?? ""}` : "",
     wikipedia:
       site && isLanguage(site)

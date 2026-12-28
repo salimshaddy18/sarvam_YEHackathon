@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { playerName, ways, type FriendScores } from "@/lib/battle/shared";
+import { localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import css from "./arena.module.css";
 import { EmoteArt } from "./Emote";
@@ -21,7 +22,7 @@ export function Podium({ scores }: { scores: FriendScores["scores"] }) {
   const played = ways.filter((way) => scores.some((score) => score.way === way));
   const [way, setWay] = useState(played[0]);
   const { perform, as } = useAct();
-  const number = new Intl.NumberFormat(`${language}-u-nu-latn`);
+  const number = new Intl.NumberFormat(localeOf(language));
   const all = scores.filter((score) => score.way === way);
   const name = (score: (typeof all)[number]) =>
     score.me ? t.you : playerName(score, auth.guestName);

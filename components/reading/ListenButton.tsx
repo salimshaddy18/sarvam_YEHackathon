@@ -2,8 +2,13 @@
 
 import { Square, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Select } from "@/components/ui/Select";
 import { useI18n } from "@/lib/i18n/client";
-import { isLanguage, languages, type Language } from "@/lib/i18n/languages";
+import {
+  isLanguage,
+  languageOptions,
+  type Language,
+} from "@/lib/i18n/languages";
 import { ask } from "./sarvam-client";
 import { chunks } from "./speech";
 import { useStored } from "./storage";
@@ -76,20 +81,15 @@ export function ListenChoices({
   const [language, setLanguage] = useListenLanguage();
   return (
     <div className={className}>
-      <label className="flex items-center gap-2 text-muted">
-        {t.listenIn}
-        <select
+      <div className="flex items-center gap-2 text-muted">
+        <span aria-hidden>{t.listenIn}</span>
+        <Select
+          label={t.listenIn}
           value={language}
-          onChange={(event) => setLanguage(event.target.value)}
-          className="h-11 cursor-pointer rounded-control border border-line bg-surface px-2 text-ink"
-        >
-          {Object.entries(languages).map(([code, name]) => (
-            <option key={code} value={code} lang={code}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={languageOptions}
+          onChange={setLanguage}
+        />
+      </div>
       <p className="text-muted">{t[moodNames[mood]]}</p>
     </div>
   );

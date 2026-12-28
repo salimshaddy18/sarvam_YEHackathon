@@ -218,7 +218,7 @@ body {
 }
 ```
 
-Shared buttons, inputs, sheets and the dock live in `components/ui/`. Use those before making your own.
+Shared buttons, inputs, dropdowns (`Select.tsx`), sheets and the dock live in `components/ui/`. Never use the browser's own `<select>`. Scrollbars take their colours from `globals.css`, so do not style them again. Use those before making your own.
 
 ## Check before you merge
 
