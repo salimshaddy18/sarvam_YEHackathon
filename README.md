@@ -4,11 +4,7 @@
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Dec 25–30, 2026. Track: Read More Books.
 
-![Two open pages of The Jungle Book in the BookedIn reader](docs/img/read-wide.webp)
-
-## Try it live
-
-**[bookedin-reads.vercel.app](https://bookedin-reads.vercel.app)**
+## Try it live: [bookedin-reads.vercel.app](https://bookedin-reads.vercel.app)
 
 1. **Sign up and use it freely.** It takes a username, an email and a password. You can also choose **Continue as guest**.
 2. **Want to see it already full?** These two accounts have demo data: books, reading days, comments, reviews and Battle games. They are friends with each other, so log in to both, in two browsers, to try the things friends do together.
