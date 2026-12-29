@@ -8,6 +8,7 @@ import { steady } from "@/lib/steady";
 import { fill } from "@/lib/i18n/languages";
 import { saveAudio } from "../audio";
 import { db, myId, newId } from "../db";
+import { ask } from "../sarvam-client";
 import { useStored } from "../storage";
 import { longest, maxClips, shortest, type Clip } from "./shared";
 
@@ -33,13 +34,16 @@ async function share(id: string, audio: Blob) {
 export function Explain({
   relayId,
   chapter,
+  sampleOf,
   onSent,
 }: {
   relayId: string;
   chapter: number;
+  /** The book, when they practise alone. Then they can try it with a sample. */
+  sampleOf?: string;
   onSent?: () => void;
 }) {
-  const { messages } = useI18n();
+  const { language, messages } = useI18n();
   const t = messages.relay;
   const [draft, saveDraft] = useStored(
     `bookedin:relay:${relayId}:${chapter}`,
@@ -49,6 +53,7 @@ export function Explain({
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [writing, setWriting] = useState(false);
+  const [sampling, setSampling] = useState(false);
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState<Problem | null>(null);
   const [sending, start] = useTransition();
@@ -123,6 +128,22 @@ export function Explain({
     }
   };
 
+  /** The summary of the chapter stands in for what they would have said. */
+  const trySample = async () => {
+    setNote("");
+    setSampling(true);
+    try {
+      const { summary } = await ask<{ summary: string }>(
+        `/api/books/${sampleOf}/chapters/${chapter}/summary`,
+        { language },
+      );
+      saveDraft(() => ({ text: summary.slice(0, longest) }));
+    } catch {
+      setNote(messages.reader.summaryFailed);
+    }
+    setSampling(false);
+  };
+
   return (
     <form
       className="mt-4"
@@ -151,6 +172,16 @@ export function Explain({
             ? messages.marks.writing
             : t.record}
       </Button>
+      {sampleOf && !text && !recording && (
+        <button
+          type="button"
+          disabled={sampling || writing}
+          onClick={trySample}
+          className="mt-1 min-h-11 w-full cursor-pointer text-sm font-medium text-accent"
+        >
+          {sampling ? t.sampling : t.sample}
+        </button>
+      )}
       <p role="status" className="text-sm text-danger">
         {note}
       </p>

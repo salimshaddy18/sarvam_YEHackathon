@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { join } from "@/app/(app)/battle/actions";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonStyle } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/client";
 import { steady } from "@/lib/steady";
 import css from "./arena.module.css";
@@ -15,6 +16,16 @@ export function JoinForm({ code }: { code?: string }) {
   const [state, action, pending] = useActionState(joinSteadily, {});
   const error = state.error && t.errors[state.error];
 
+  // The room is over, so asking again would not help.
+  if (code && state.error === "noRoom")
+    return (
+      <div className="mt-8 text-center">
+        <p role="alert">{error}</p>
+        <Link href="/battle" className={`mt-6 w-full ${buttonStyle("primary")}`}>
+          {t.arena.create}
+        </Link>
+      </div>
+    );
   if (code)
     return (
       <form action={action} className="mt-8 text-center">

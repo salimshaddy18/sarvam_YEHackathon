@@ -42,7 +42,7 @@ function GameShelf({
         >
           <span
             aria-hidden
-            className={`grid aspect-[4/3] place-items-center overflow-hidden sm:aspect-square rounded-[4px] bg-(--tint) ${daylight.day} ${css.set}`}
+            className={`grid aspect-[3/2] place-items-center overflow-hidden sm:aspect-square rounded-[4px] bg-(--tint) ${daylight.day} ${css.set}`}
           >
             <EmoteArt key={`${game === option}`} kind={faces[option]} live={game === option} className="size-5/6" />
           </span>

@@ -20,7 +20,7 @@ import { getAllBooks } from "@/lib/books/library";
 import { averageOf } from "@/lib/books/shared";
 import { getSending, getSharing } from "@/lib/books/sharing";
 import { getCard, getName } from "@/lib/card-store";
-import { languageName, localeOf } from "@/lib/i18n/format";
+import { formatPart, languageName, localeOf } from "@/lib/i18n/format";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
@@ -51,7 +51,7 @@ export default async function BookPage({
   searchParams,
 }: PageProps<"/book/[slug]">) {
   const { slug } = await params;
-  const { q, genre } = await searchParams;
+  const { q, genre, talk } = await searchParams;
   const me = await requireMe();
   // Asked for early: the reviews do not have to wait for the book.
   void readReviews(slug);
@@ -84,7 +84,7 @@ export default async function BookPage({
   const place = finished
     ? t.finished
     : page > 0
-      ? fill(t.progress, { page, pages: book.pages })
+      ? fill(t.done, { done: formatPart(page / book.pages, language) })
       : t.notStarted;
 
   // Back to the same search, with this book in view.
@@ -206,7 +206,7 @@ export default async function BookPage({
                 </a>
               )}
             </p>
-            <div className="mt-2 grid grid-cols-2 gap-3 sm:flex lg:order-4 lg:mt-6 sm:flex-wrap">
+            <div className="mt-2 grid grid-cols-[repeat(2,minmax(max-content,1fr))] gap-3 max-sm:[&_button]:px-3 max-sm:*:px-3 sm:flex lg:order-3 lg:mt-6 sm:flex-wrap">
               <Link
                 href={`/read/${slug}`}
                 prefetch
@@ -239,7 +239,21 @@ export default async function BookPage({
               )}
             </div>
 
-            <div className="mt-6 lg:order-3">
+            <div className="mt-4 lg:order-4 lg:mt-6">
+              <TalkToBook
+                talking={talk !== undefined}
+                key={slug}
+                book={{
+                  slug,
+                  title: book.title,
+                  author: book.author,
+                  cover: book.cover,
+                  genres: book.genres,
+                }}
+              />
+            </div>
+
+            <div className="mt-6 lg:order-5">
               <p className="mb-2 text-sm text-muted">{place}</p>
               <ProgressBar value={page / book.pages} label={place} />
             </div>
@@ -258,19 +272,6 @@ export default async function BookPage({
                 </li>
               ))}
             </ul>
-
-            <div className="mt-6 lg:order-5">
-              <TalkToBook
-                key={slug}
-                book={{
-                  slug,
-                  title: book.title,
-                  author: book.author,
-                  cover: book.cover,
-                  genres: book.genres,
-                }}
-              />
-            </div>
 
             <div className="lg:order-6">
             {book.addedBy && (

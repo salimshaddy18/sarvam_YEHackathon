@@ -145,7 +145,8 @@ export function RoomView({
             {choice.settled && starter}
             {alone && !lonely && invite}
             {status}
-            {alone && host?.me && (
+            {/* Someone who came to play alone is not asked for friends. */}
+            {alone && host?.me && !(solo && single) && (
               <button
                 type="button"
                 onClick={() => goSingle(!single)}

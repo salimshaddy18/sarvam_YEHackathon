@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone held sideways, where height is scarce. */
+@custom-variant short (@media (max-height: 480px));
+
 /* Theme from DESIGN.md. Change it there first, then here. */
 :root,
 [data-theme="light"],

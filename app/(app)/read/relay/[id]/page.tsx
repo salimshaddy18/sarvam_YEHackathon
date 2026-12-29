@@ -152,6 +152,7 @@ export default async function RelayPage({
               key={relay.updated_at}
               relayId={id}
               chapter={relay.chapter}
+              sampleOf={solo ? relay.book : undefined}
             />
           </section>
         )}

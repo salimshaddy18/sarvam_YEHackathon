@@ -55,9 +55,9 @@ The whole app is in English, Hindi, Marathi, Tamil, Bengali, Telugu, Gujarati, K
 |---|---|
 | **Saaras v4** (speech to text) | Writes out voice notes, relay explanations, Battle answers and what you say to a book |
 | **Bulbul v4 Flash** (text to speech) | Reads pages and summaries aloud, and gives the books and characters their voices |
-| **Sarvam-105B** (chat) | Writes chapter summaries, quizzes and your endings, translates reviews and summaries, marks relay explanations, and judges Battle games |
+| **Sarvam-105B** (chat) | Writes chapter summaries, quizzes and your endings, translates lines, reviews and summaries, marks relay explanations, and judges Battle games |
 | **Sarvam-105B Conversations** (chat) | Answers as the book or its characters |
-| **Mayura** (translation) | Translates pages for listening in another language, and what other readers wrote |
+| **Mayura** (translation) | Translates pages for listening in another language, and steps in for lines and comments when the large model does not answer |
 | **Sarvam-Translate** (translation) | Puts relay quizzes and key points into your language |
 | **Document AI** | Reads the pages of a scanned PDF that someone adds |
 

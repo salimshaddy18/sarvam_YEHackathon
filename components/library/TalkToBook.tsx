@@ -59,12 +59,19 @@ function greetingOf(slug: string, who: number | null, language: Language) {
 }
 
 /** The living book beside the real one. A tap opens a talk with it. */
-export function TalkToBook({ book }: { book: TalkingBook }) {
+export function TalkToBook({
+  book,
+  talking = false,
+}: {
+  book: TalkingBook;
+  /** They came here to talk, so begin at once. */
+  talking?: boolean;
+}) {
   const { messages } = useI18n();
   const t = messages.talk;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(talking);
   // Stays once opened, so closing the panel does not end the talk.
-  const [met, setMet] = useState(false);
+  const [met, setMet] = useState(talking);
 
   return (
     <>

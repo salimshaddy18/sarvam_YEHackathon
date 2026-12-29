@@ -35,7 +35,7 @@ export function ReaderBook({
               <p className="my-auto line-clamp-4 max-w-full shrink-0 py-[1cqw] font-serif text-[7.5cqw] leading-[1.3] font-medium text-balance break-words">
                 {title}
               </p>
-              <p className="line-clamp-2 max-w-full shrink-0 border-t-[3px] border-double border-current px-2 pt-[2cqw] font-serif text-[max(12px,5cqw)] leading-[1.4] break-words">
+              <p className="line-clamp-2 max-w-full shrink-0 border-t-[3px] border-double border-current px-2 pt-[2cqw] font-serif text-[max(14px,5cqw)] leading-[1.4] break-words">
                 {name}
               </p>
             </div>

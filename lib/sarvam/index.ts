@@ -75,6 +75,7 @@ export async function askAI<T>(
   temperature = 0,
   /** Now and then it never stops writing. A lower limit makes that cheaper. */
   maxTokens = 4000,
+  again = true,
 ): Promise<T | null> {
   const result = await callSarvam<{
     choices?: { finish_reason?: string; message?: { content?: string } }[];
@@ -99,8 +100,9 @@ export async function askAI<T>(
   try {
     return JSON.parse(result?.choices?.[0]?.message?.content ?? "") as T;
   } catch {
-    if (result)
-      console.error("Sarvam's answer was not JSON:", result.choices?.[0]?.finish_reason);
-    return null;
+    if (!result) return null;
+    console.error("Sarvam's answer was not JSON:", result.choices?.[0]?.finish_reason);
+    // It got lost in the same words, so a little variety helps the second time.
+    return again ? askAI(rules, question, schema, Math.max(temperature, 0.4), maxTokens, false) : null;
   }
 }

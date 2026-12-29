@@ -10,7 +10,7 @@ export function Trouble({ retry }: { retry: () => void }) {
   const t = useI18n().messages.trouble;
   return (
     <main className="px-6 pt-8 lg:pt-12">
-      <EmptyState tall kind="lamp" title={t.title} text={t.text}>
+      <EmptyState tall page kind="lamp" title={t.title} text={t.text}>
         <Button type="button" onClick={retry}>
           {t.again}
         </Button>
@@ -32,7 +32,7 @@ export function Lost() {
   const t = useI18n().messages.trouble;
   return (
     <main className="px-6 pt-8 lg:pt-12">
-      <EmptyState tall kind="globe" title={t.lostTitle} text={t.lostText}>
+      <EmptyState tall page kind="globe" title={t.lostTitle} text={t.lostText}>
         <Link href="/library" className={buttonStyle("primary")}>
           {t.home}
         </Link>

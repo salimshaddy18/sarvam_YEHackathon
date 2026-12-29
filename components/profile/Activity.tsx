@@ -95,7 +95,7 @@ export function Activity({
                 <p className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <Link
                     href={`/book/${book.slug}`}
-                    className="font-serif font-medium"
+                    className="inline-flex min-h-11 items-center font-serif font-medium"
                   >
                     {book.title}
                   </Link>

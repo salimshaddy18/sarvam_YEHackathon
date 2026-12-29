@@ -153,7 +153,7 @@ export function Telling({
   const coming = turns.findIndex((id, i) => id === me && i >= turn);
   const before = person(turns[coming - 1]);
   const now = talkingNow
-    ? t.how
+    ? mic.way === "type" ? t.howType : t.how
     : phase === "guess" || (!over && !talking)
       ? null
       : coming < 0

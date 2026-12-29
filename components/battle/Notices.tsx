@@ -48,8 +48,8 @@ export function Notices({ user }: { user: string }) {
       path !== (item.code ? `/battle/${item.code}` : "/profile") && !seen.includes(keyOf(item)) && !readSeen().includes(keyOf(item)),
   );
   const invited = next && keyOf(next);
-  // Reading already shows whose turn it is.
-  const turn = path === "/read" || path.startsWith("/read/relay/")
+  // Reading already shows whose turn it is, and in a room it would cover the game.
+  const turn = path === "/read" || path.startsWith("/read/relay/") || path.startsWith("/battle/")
     ? undefined
     : turns.find((item) => !seen.includes(keyOf(item)) && !readSeen().includes(keyOf(item)));
   const key = invited ?? (turn && keyOf(turn));

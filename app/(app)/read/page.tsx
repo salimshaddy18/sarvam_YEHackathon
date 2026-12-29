@@ -11,7 +11,8 @@ import { RelaySection } from "@/components/reading/relay/RelaySection";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getAllBooks } from "@/lib/books/library";
 import { fill } from "@/lib/i18n/languages";
-import { getMessages } from "@/lib/i18n/server";
+import { formatPart } from "@/lib/i18n/format";
+import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { getProgress } from "@/lib/progress";
 import { requireMe, requireUser } from "@/lib/session";
 
@@ -43,12 +44,12 @@ export default async function ReadingPage() {
     return book && page < book.pages ? [{ book, page }] : [];
   });
   const t = messages.reading;
+  const language = await getLanguage();
   const turns = relays?.some(({ turn }) => turn);
 
   const card = ({ book, page }: (typeof open)[number]) => {
-    const place = fill(messages.book.progress, {
-      page,
-      pages: book.pages,
+    const place = fill(messages.book.done, {
+      done: formatPart(page / book.pages, language),
     });
     return (
       <li key={book.slug}>

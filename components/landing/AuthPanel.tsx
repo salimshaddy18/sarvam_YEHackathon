@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 import { useI18n } from "@/lib/i18n/client";
+import { fill } from "@/lib/i18n/languages";
 import { steady } from "@/lib/steady";
 
 type Mode = "signup" | "login";
@@ -26,8 +27,15 @@ const authenticateSteadily = steady(authenticate, (_, form) => {
   };
 });
 
-/** `known` is for a browser that has logged in before. */
-export function AuthPanel({ known }: { known: boolean }) {
+export function AuthPanel({
+  known,
+  book,
+}: {
+  /** This browser has logged in before. */
+  known: boolean;
+  /** The one a friend's link leads to. */
+  book?: string;
+}) {
   const { messages } = useI18n();
   const t = messages.auth;
   const modes: { id: Mode; label: string }[] = [
@@ -60,14 +68,30 @@ export function AuthPanel({ known }: { known: boolean }) {
     <div className="w-full">
       <h2
         key={mode}
-        className="rise font-serif text-title font-medium text-balance"
+        className={`rise font-serif font-medium text-balance ${book ? "text-section lg:text-title" : "text-title"}`}
       >
-        {mode === "signup" ? t.startTitle : t.welcomeBack}
+        {book
+          ? fill(t.toOpen, { book })
+          : mode === "signup"
+            ? t.startTitle
+            : t.welcomeBack}
       </h2>
+      {/* Its own form, or Enter in a field would let them in as a guest. */}
+      <form action={action} className="mt-4">
+        <Button
+          variant="quiet"
+          name="intent"
+          value="guest"
+          disabled={pending}
+          className="w-full"
+        >
+          {t.guest}
+        </Button>
+      </form>
       <div
         role="group"
         aria-label={t.choose}
-        className="relative mt-6 grid grid-cols-2 border-b border-line"
+        className="relative mt-4 grid grid-cols-2 border-b border-line"
       >
         {modes.map(({ id, label }) => (
           <button
@@ -170,15 +194,6 @@ export function AuthPanel({ known }: { known: boolean }) {
           className="mt-6 w-full"
         >
           {mode === "signup" ? t.createAccount : t.logIn}
-        </Button>
-        <Button
-          variant="quiet"
-          name="intent"
-          value="guest"
-          disabled={pending}
-          className="mt-2 w-full"
-        >
-          {t.guest}
         </Button>
         <p role="status" className="mt-4 min-h-12 text-sm">
           {pending

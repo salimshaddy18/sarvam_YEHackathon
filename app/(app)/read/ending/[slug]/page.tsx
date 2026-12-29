@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Ending } from "@/components/reading/ending/Ending";
 import { moodOf } from "@/components/reading/voices";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -9,6 +9,7 @@ import { getAllBooks } from "@/lib/books/library";
 import { formatDate } from "@/lib/i18n/format";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
+import { getProgress } from "@/lib/progress";
 import { requireMe, requireUser } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase/server";
 import { removeEnding } from "./actions";
@@ -36,6 +37,9 @@ export default async function EndingPage({
   ]);
   const book = books.find((book) => book.slug === slug);
   if (!book) notFound();
+  // It begins with "You finished", so first they should.
+  if (((await getProgress(me))[slug] ?? 0) < book.pages && !saved?.data?.length)
+    redirect(`/book/${slug}`);
   const t = messages.ending;
 
   return (

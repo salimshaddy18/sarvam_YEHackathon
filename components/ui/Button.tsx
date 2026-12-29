@@ -7,7 +7,7 @@ const variants = {
 
 /** The same look for links that act like buttons. */
 export const buttonStyle = (variant: keyof typeof variants) =>
-  `inline-flex min-h-12 cursor-pointer items-center justify-center rounded-control px-6 py-2 text-center font-medium transition-transform duration-(--fast) ease-glide active:scale-[0.98] disabled:cursor-default disabled:opacity-60 ${variants[variant]}`;
+  `inline-flex min-h-12 cursor-pointer items-center justify-center rounded-control px-6 py-2 text-center font-medium transition-transform duration-(--fast) ease-glide active:scale-[0.98] [&>svg]:shrink-0 disabled:cursor-default disabled:opacity-60 ${variants[variant]}`;
 
 type Props = ComponentProps<"button"> & { variant?: keyof typeof variants };
 

@@ -33,7 +33,7 @@ export function Dock() {
     <nav
       aria-label={messages.dock.label}
       style={{ viewTransitionName: "dock" }}
-      className="in-[body:has([data-playing])]:hidden fixed inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface p-1 shadow-float"
+      className="in-[body:has([data-playing])]:hidden fixed inset-x-0 bottom-4 short:bottom-1 z-10 mx-auto w-fit rounded-sheet border border-line bg-surface p-1 shadow-float"
     >
       <div className="relative grid grid-cols-4">
         {active >= 0 && (
@@ -52,7 +52,7 @@ export function Dock() {
             onNavigate={() => setTapped({ from: path, tab: index })}
             aria-current={index === current ? "page" : undefined}
             data-active={index === active || undefined}
-            className="dock-tab relative flex w-20 flex-col items-center gap-1 rounded-[12px] py-2 text-sm font-medium text-muted transition-transform duration-(--fast) ease-glide active:scale-[0.98] data-active:text-accent sm:w-24"
+            className="dock-tab relative flex w-20 flex-col items-center gap-1 rounded-[12px] py-2 short:w-auto short:flex-row short:gap-2 short:px-3 text-sm font-medium text-muted transition-transform duration-(--fast) ease-glide active:scale-[0.98] data-active:text-accent sm:w-24"
           >
             <span className="relative">
               <Icon />

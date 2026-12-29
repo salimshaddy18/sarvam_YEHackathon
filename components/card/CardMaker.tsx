@@ -398,7 +398,7 @@ export function CardMaker({
         <p className="font-serif text-section text-accent">BookedIn</p>
         <Link
           href={next ?? (first.made ? "/profile" : "/library")}
-          className="inline-flex min-h-11 items-center text-right text-accent"
+          className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-right text-accent hover:border-muted"
         >
           {first.made ? t.cancel : t.later}
         </Link>

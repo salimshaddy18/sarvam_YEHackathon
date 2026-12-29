@@ -10,7 +10,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
 import { getAllBooks } from "@/lib/books/library";
 import { firstLine, pickBooks, titleOf } from "@/lib/card";
-import { formatDate, formatUnit, localeOf } from "@/lib/i18n/format";
+import { formatPart, formatDate, formatUnit, localeOf } from "@/lib/i18n/format";
 import { getCard, getName } from "@/lib/card-store";
 import { fill } from "@/lib/i18n/languages";
 import { getLanguage, getMessages } from "@/lib/i18n/server";
@@ -247,9 +247,8 @@ export async function ReadingRows({ user, progress }: Props) {
         title={t.reading}
         books={reading}
         note={(book) => {
-          const place = fill(messages.book.progress, {
-            page: progress[book.slug],
-            pages: book.pages,
+          const place = fill(messages.book.done, {
+            done: formatPart(progress[book.slug] / book.pages, language),
           });
           return (
             <>

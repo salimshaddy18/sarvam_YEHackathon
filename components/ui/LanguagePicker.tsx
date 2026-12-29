@@ -20,6 +20,9 @@ export function LanguagePicker() {
   const [picked, setPicked] = useOptimistic(language);
   const [, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
+  // Each name needs a font of its own, so they wait until someone looks.
+  const [met, setMet] = useState(false);
+  if (open && !met) setMet(true);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
@@ -93,7 +96,7 @@ export function LanguagePicker() {
           aria-hidden
           size={20}
           strokeWidth={1.5}
-          className="text-muted"
+          className="text-muted max-[359px]:hidden"
         />
         <span className="sr-only">{messages.common.language}: </span>
         <span lang={picked}>{languages[picked]}</span>
@@ -110,7 +113,7 @@ export function LanguagePicker() {
         inert={!open}
         className={`absolute top-full right-0 mt-2 max-h-[60dvh] min-w-44 overflow-y-auto overscroll-contain rounded-control border border-line bg-surface p-1 shadow-float transition duration-(--base) ease-glide ${open ? "" : "pointer-events-none -translate-y-2 opacity-0"}`}
       >
-        {codes.map((code, index) => (
+        {met && codes.map((code, index) => (
           <button
             key={code}
             ref={(element) => {

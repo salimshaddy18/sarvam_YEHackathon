@@ -11,14 +11,18 @@ export function EmptyState({
   title,
   text,
   tall = false,
+  page = false,
   children,
 }: {
   kind: Crew;
   title?: string;
   text: string;
   tall?: boolean;
+  /** Nothing else is on the page, so the title is its heading. */
+  page?: boolean;
   children?: ReactNode;
 }) {
+  const Title = page ? "h1" : "h2";
   return (
     <div
       className={
@@ -29,7 +33,7 @@ export function EmptyState({
     >
       <EmoteArt kind={kind} live className={tall ? "size-32" : "size-20 shrink-0"} />
       <div className={tall ? "mt-4" : "min-w-0"}>
-        {title && <h2 className="font-serif text-section font-medium text-balance">{title}</h2>}
+        {title && <Title className="font-serif text-section font-medium text-balance">{title}</Title>}
         <p className="text-pretty text-muted">{text}</p>
         {children && <div className={tall ? "mt-6" : "mt-3"}>{children}</div>}
       </div>

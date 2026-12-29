@@ -61,6 +61,8 @@ export function ProfileTabs({
 
   return (
     <>
+      {/* The first part has the reader's name as its heading. */}
+      {open !== "you" && <h1 className="sr-only">{names[open]}</h1>}
       <div
         role="tablist"
         aria-label={names.label}

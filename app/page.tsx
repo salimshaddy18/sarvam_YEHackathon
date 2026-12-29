@@ -4,9 +4,10 @@ import { AuthPanel } from "@/components/landing/AuthPanel";
 import { BookScene } from "@/components/landing/BookScene";
 import styles from "@/components/landing/landing.module.css";
 import { LanguagePicker } from "@/components/ui/LanguagePicker";
-import { getMessages } from "@/lib/i18n/server";
+import { getLanguage, getMessages } from "@/lib/i18n/server";
 import { getUser } from "@/lib/session";
-import { knownCookie } from "@/lib/return-to";
+import { getBooks } from "@/lib/books";
+import { knownCookie, returnCookie } from "@/lib/return-to";
 
 /** A cloth cover with an open book on it, next to the form. */
 export default async function LandingPage({ searchParams }: PageProps<"/">) {
@@ -17,7 +18,14 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
   if (broken) redirect("/forgot?old=1");
   if (await getUser()) redirect("/library");
   const { landing } = await getMessages();
-  const known = (await cookies()).has(knownCookie);
+  const saved = await cookies();
+  const known = saved.has(knownCookie);
+  // Someone who opened a shared book should see that we know which one.
+  const wanted = /^\/(?:book|read)\/([^/?]+)/.exec(
+    saved.get(returnCookie)?.value ?? "",
+  )?.[1];
+  const book =
+    wanted && getBooks(await getLanguage(), await getMessages()).find(({ slug }) => slug === wanted);
 
   return (
     <div className="relative lg:grid lg:min-h-dvh lg:grid-cols-[3fr_2fr]">
@@ -50,7 +58,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
 
       <main className="relative bg-surface lg:flex lg:items-center">
         <div className="mx-auto w-full max-w-[448px] px-6 py-8 lg:pt-20 lg:pb-8">
-          <AuthPanel known={known} />
+          <AuthPanel known={known} book={book ? book.title : undefined} />
         </div>
       </main>
     </div>

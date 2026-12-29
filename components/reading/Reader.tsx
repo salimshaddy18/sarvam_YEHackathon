@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   List,
   Lock,
   LockOpen,
@@ -190,7 +189,6 @@ export function Reader({
   const [sheet, setSheet] = useState<
     | "contents"
     | "summary"
-    | "more"
     | "look"
     | "end"
     | "talk"
@@ -1349,12 +1347,11 @@ export function Reader({
           >
             {left > 1 ? fill(t.timeLeft, { minutes: left }) : t.almostDone}
           </PageSlider>
-          {/* Phones keep only listening here. The rest is one tap away. */}
-          <div className="-mt-2 flex items-start justify-between px-4 pb-2 text-sm sm:justify-center sm:gap-2">
+          <div className="-mt-2 flex items-start justify-between gap-1 px-4 pb-2 text-sm sm:justify-center sm:gap-2">
             <button
               type="button"
               onClick={() => setSheet("summary")}
-              className="min-h-11 cursor-pointer px-2 font-medium text-accent max-sm:hidden"
+              className="min-h-11 cursor-pointer px-2 max-sm:px-0 text-left font-medium text-accent"
             >
               {t.summary}
             </button>
@@ -1375,36 +1372,10 @@ export function Reader({
             />
             <ListenChoices
               mood={mood}
-              className="flex items-center gap-4 max-sm:hidden"
+              className="flex items-center gap-4 max-sm:gap-1"
             />
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setSheet("more")}
-              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 px-2 font-medium text-accent sm:hidden"
-            >
-              {t.more}
-              <ChevronUp aria-hidden size={20} strokeWidth={1.5} />
-            </button>
           </div>
         </div>
-
-        <Sheet
-          open={sheet === "more"}
-          // Opening something from here closes this one, but not what they opened.
-          onClose={() => setSheet((now) => (now === "more" ? null : now))}
-          title={t.more}
-          closeLabel={t.closeSheet}
-        >
-          <ListenChoices mood={mood} className="grid gap-2" />
-          <button
-            type="button"
-            onClick={() => setSheet("summary")}
-            className={`mt-6 w-full ${buttonStyle("quiet")}`}
-          >
-            {t.summary}
-          </button>
-        </Sheet>
 
         <Sheet
           open={sheet === "contents"}

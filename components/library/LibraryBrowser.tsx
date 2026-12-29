@@ -1,6 +1,13 @@
 "use client";
 
-import { Plus, Search, X } from "lucide-react";
+import {
+  Headphones,
+  MessageCircle,
+  Plus,
+  Search,
+  Swords,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { flushSync } from "react-dom";
@@ -11,7 +18,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { Book } from "@/lib/books";
 import { leastLetters } from "@/lib/books/elsewhere";
 import { searchable, soundsLike, type Genre } from "@/lib/books/shared";
-import { formatUnit } from "@/lib/i18n/format";
+import { formatPart, formatUnit } from "@/lib/i18n/format";
 import { runUntil } from "@/lib/habit";
 import { useI18n } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/languages";
@@ -20,6 +27,13 @@ import { Cover } from "./Cover";
 import { CoverMorph } from "./CoverMorph";
 import { Elsewhere } from "./Elsewhere";
 import { Shelf } from "./Shelf";
+
+/** What this app does that others do not, for someone new. */
+const firsts = [
+  { id: "tryTalk", href: "/book/sherlock-holmes?talk", Icon: MessageCircle },
+  { id: "tryListen", href: "/read/alice-in-wonderland", Icon: Headphones },
+  { id: "tryPlay", href: "/battle", Icon: Swords },
+] as const;
 
 type Filter = { search: string; genre: Genre | null };
 
@@ -205,6 +219,31 @@ export function LibraryBrowser({
         </section>
       ) : (
         <div>
+          {reading.length < 2 && (
+            <section aria-labelledby="try" className="mt-6">
+              <h2 id="try" className="text-sm font-medium text-muted">
+                {t.tryFirst}
+              </h2>
+              <ul className="mt-2 grid gap-2 sm:grid-cols-3">
+                {firsts.map(({ id, href, Icon }) => (
+                  <li key={id}>
+                    <Link
+                      href={href}
+                      className="flex h-full min-h-12 items-center gap-3 rounded-control border border-line bg-surface px-4 py-2 font-medium transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
+                    >
+                      <Icon
+                        aria-hidden
+                        size={20}
+                        strokeWidth={1.5}
+                        className="shrink-0 text-accent"
+                      />
+                      {t[id]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {reading.length > 0 && (
             <section aria-labelledby="continue" className="mt-8">
               <h2 id="continue" className="font-serif text-section font-medium">
@@ -212,9 +251,8 @@ export function LibraryBrowser({
               </h2>
               <ul className="-mx-6 mt-4 flex gap-4 overflow-x-auto px-6 [scrollbar-width:none]">
                 {reading.map((book) => {
-                  const place = fill(messages.book.progress, {
-                    page: progress[book.slug],
-                    pages: book.pages,
+                  const place = fill(messages.book.done, {
+                    done: formatPart(progress[book.slug] / book.pages, language),
                   });
                   return (
                     <li

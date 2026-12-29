@@ -58,6 +58,7 @@ export default async function FriendLinkPage({
         </div>
       ) : (
         <div className="mt-12">
+          <h1 className="sr-only">{messages.friendLink.share}</h1>
           <EmptyState tall kind="globe" text={t.gone}>
             <Link href="/" className={buttonStyle("primary")}>
               {messages.trouble.home}

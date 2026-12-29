@@ -158,6 +158,8 @@ body:has(.page) {
   isolation: isolate;
   overflow: clip;
   min-height: 430px;
+  /* A button to leave comes right below, so nothing is pulled up under it. */
+  margin-bottom: 0;
   border-bottom: 4px solid var(--ink);
 }
 .room .floor { height: 112px; }
@@ -496,15 +498,18 @@ body:has(.page) {
   .hall .sign { margin-top: 24px; max-width: calc(100% - 112px); }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  .fighter { left: 64px; width: 160px; }
+  .fighter { left: 64px; width: clamp(160px, 26vw, 264px); }
   .fighter.right { right: 64px; left: auto; }
+  /* A tall screen has room to spare, so everything moves towards the middle. */
+  .hall .sign { margin-top: clamp(48px, 13svh, 176px); }
 }
 
 /* ---- The small stage in a room, with the chosen game on it ---- */
-.lobby { height: 208px; }
+.lobby { height: 168px; }
 .lobby .valance { height: 32px; }
 .lobby .side { width: 40px; }
-.lobby .sign { margin-top: 28px; }
+.lobby .sign { margin-top: 24px; }
+@media (max-width: 639px) { .lobby .show { width: 136px; } }
 @media (min-width: 640px) {
   .lobby { height: 300px; }
   .lobby .valance { height: 48px; }

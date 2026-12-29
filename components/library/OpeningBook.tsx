@@ -76,7 +76,8 @@ export function OpeningBook({
             <span className="block backface-hidden">
               <Cover book={book} large />
             </span>
-            <span className="absolute inset-0 block rotate-y-180 overflow-hidden rounded-l-cover border border-line bg-surface p-3 backface-hidden">
+            {/* The button has a name of its own, so its words are only a picture. */}
+            <span aria-hidden className="absolute inset-0 block rotate-y-180 overflow-hidden rounded-l-cover border border-line bg-surface p-3 backface-hidden">
               <span className="relative block h-full">
                 {book.classic && (
                   <Image

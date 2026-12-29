@@ -82,7 +82,9 @@ export function ListenChoices({
   return (
     <div className={className}>
       <div className="flex items-center gap-2 text-muted">
-        <span aria-hidden>{t.listenIn}</span>
+        <span aria-hidden className="max-sm:hidden">
+          {t.listenIn}
+        </span>
         <Select
           label={t.listenIn}
           value={language}
@@ -90,7 +92,7 @@ export function ListenChoices({
           onChange={setLanguage}
         />
       </div>
-      <p className="text-muted">{t[moodNames[mood]]}</p>
+      <p className="text-muted max-sm:hidden">{t[moodNames[mood]]}</p>
     </div>
   );
 }

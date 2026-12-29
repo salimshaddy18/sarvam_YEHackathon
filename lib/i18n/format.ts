@@ -141,3 +141,9 @@ export const languageName = (code: string, language: Language) =>
     type: "language",
   }).of(code) ??
     code);
+
+/** How much of a book is read, from 0 to 1. Whoever has begun has read 1%. */
+export const formatPart = (part: number, language: Language) =>
+  new Intl.NumberFormat(localeOf(language), { style: "percent" }).format(
+    Math.min(0.99, Math.max(0.01, part)),
+  );
