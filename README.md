@@ -1,30 +1,75 @@
 # BookedIn
 
-A social reading app: find a book, read it, comment on the exact line, and play book games with friends.
+**Good books are better with company.** Read free classics, mark the exact line that moved you, talk to the characters, and find out with friends who remembers the most. In ten Indian languages, by voice or by typing.
+
+**[Open the app](https://bookedin-reads.vercel.app)**. You can look around as a guest, with nothing to install.
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Dec 25–30, 2026. Track: Read More Books.
 
+![Two open pages of The Jungle Book in the BookedIn reader](docs/img/read-wide.webp)
+
 ## The problem
 
-People start books, don't finish them, and forget what they read.
+People start books, don't finish them, and forget what they read. Reading is also lonely, and most reading apps expect you to be comfortable in English.
 
-## What's in the app
+BookedIn gives you a reason to come back to the book: a friend waiting for your chapter, a character to question, a game to win.
 
-- **Library:** browse books from every genre and read other people's reviews.
-- **Your own books:** add a PDF, ODT or TXT. We find its chapters and its author. Only you, and up to five friends you pick, can see it.
-- **Reading Space:** read, highlight, comment on a line, and add notes or voice notes.
-- **Battle:** play book games with friends, scored by AI.
-- **Profile:** you as a book, with a title made from your answers and a cover you design, your books, favourite authors, reviews, games and friends.
+## What you can do
 
-See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
+**Read**
+- Choose from 44 free classics, or make an account and add your own PDF, ODT or TXT file, for you and up to five friends.
+- Turn pages that bend like paper. Highlight a line, comment on it, or leave a voice note there.
+- Listen to the book in a voice that suits it: a mystery does not sound like a comedy.
+- Get a summary of any chapter, in your language, to read or to hear.
+- Leave a ribbon in a page, woven in the colours of that book.
 
-## Planned stack
+**Talk to the book**
+- Ask the book, or someone from its pages, anything you like. Talk live or type.
+- They are told not to spoil what comes after your page.
 
-- Next.js on Vercel
-- Supabase for login, data and audio
-- Sarvam AI for speech to text, game questions and scoring, translation and voices
+![Talking to The Adventures of Sherlock Holmes](docs/img/talk-wide.webp)
 
-## Get started
+**Read with a friend**
+- In a **reading relay**, you explain a chapter in your own words, beside the open book. Your friend takes a quiz on it, and then the next chapter opens.
+- When you finish a book, say how it should have ended. AI writes your ending, and you can keep it.
+
+**Play in the Battle rooms,** with friends or alone
+
+| Game | How it works |
+|---|---|
+| Book Hunt | An author's name appears. Find their books before the time runs out. |
+| Topic Battle | Silly prompts, 20 seconds to talk. Friends vote, and the AI scores and jokes. |
+| Sneaky Story | Build one story together, and hide a secret word in it. |
+| Guess the Book | One mystery book and a small clue. More clues cost points. |
+| Book with Friends | Read a book together, then find out who really read it. |
+
+**Make it yours**
+- A few quick questions turn you into a book, with a title and a cover you design.
+- Each day you read weaves a row of your monthly bookmark, in the colours of that day's book.
+
+The whole app is in English, Hindi, Marathi, Tamil, Bengali, Telugu, Gujarati, Kannada, Malayalam and Punjabi.
+
+## How we use Sarvam AI
+
+| Sarvam model | What it does in BookedIn |
+|---|---|
+| **Saaras v4** (speech to text) | Writes out voice notes, relay explanations, Battle answers and what you say to a book |
+| **Bulbul v4 Flash** (text to speech) | Reads pages and summaries aloud, and gives the books and characters their voices |
+| **Sarvam-105B** (chat) | Writes chapter summaries, quizzes and your endings, translates reviews and summaries, marks relay explanations, and judges Battle games |
+| **Sarvam-105B Conversations** (chat) | Answers as the book or its characters |
+| **Mayura** (translation) | Translates pages for listening in another language, and what other readers wrote |
+| **Sarvam-Translate** (translation) | Puts relay quizzes and key points into your language |
+| **Document AI** | Reads the pages of a scanned PDF that someone adds |
+
+Reading aloud is more than text to speech. The voice, speed and expression follow the book's genre, and the text is translated first if you want to listen in another language. See [voices.ts](components/reading/voices.ts).
+
+## Built with
+
+- [Next.js](https://nextjs.org) 16, React 19 and Tailwind CSS 4, on Vercel
+- [Supabase](https://supabase.com) for accounts, data, audio and live rooms, with row level security on every public table
+- Sarvam AI, called only from the server, so the key never reaches the browser
+
+## Run it yourself
 
 1. Get the code and install it:
 
@@ -34,55 +79,52 @@ See [ROADMAP.md](ROADMAP.md) for the full plan and who is building what.
    npm install
    ```
 
-2. Create your own branch. Use the name for your part:
-
-   | Person | Part | Branch |
-   |---|---|---|
-   | 1: Lokesh | Battle | `person-1-battle` |
-   | 2 | Setup, landing, login, Library | `person-2-library` |
-   | 3: Tushar | Reading Space, Profile | `tushar-reading` |
+2. Copy the settings file, then fill in the values you have:
 
    ```bash
-   git switch -c person-1-battle
-   git push -u origin HEAD
+   cp .env.example .env.local
    ```
 
-3. Connect the database. Copy `.env.example` to `.env.local` and fill in the two values. Ask a teammate for them privately. Without them the app still runs, but only the test account can log in.
+   | Value | Needed for |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Accounts, and everything people save or play together |
+   | `SARVAM_API_KEY` | Voices, translation, talking to books and all AI answers. Get one from [indus.sarvam.ai](https://indus.sarvam.ai) |
+   | `TRANSLATION_SAVE_KEY` | Optional. Saves translations and summaries so they are made only once |
+   | `BATTLE_JUDGE_KEY` | Saves the AI's scores in Battle |
 
-4. Start the app, then open http://localhost:3000:
+3. Start the app, then open http://localhost:3000:
 
    ```bash
    npm run dev
    ```
 
-5. Create an account, or choose **Log in** and use the test account: email `test@test.com`, password `password`. The test account is not in the database. It works only on your own computer, never on the live site.
+Without Supabase you can still look around: choose **Log in** and use `test@test.com` with the password `password`. This test account works only on your own computer, never on the live site.
 
-To see how many people visited, run `npm run visitors`, or `npm run visitors 30` for the last 30 days. It needs `TRANSLATION_SAVE_KEY` in `.env.local`.
+Before you push, run `npm run lint` and `npm run build`.
 
-Before building a screen, read [DESIGN.md](DESIGN.md). If you use Claude Code, it picks up the project rules from [CLAUDE.md](CLAUDE.md) by itself.
+## Working on the code
 
-Never put API keys in this repo. It is public. Keep them in `.env.local`, which Git ignores.
+| Folder | What is in it |
+|---|---|
+| `app/` | Pages and server routes |
+| `components/` | The screens' parts: `reading/`, `battle/`, `library/`, `profile/` and shared ones in `ui/` |
+| `lib/` | Books, languages, sessions, and the shared Sarvam code in `lib/sarvam/` |
+| `content/books/` | The full text of every book |
+| `supabase/migrations/` | Every change to the database |
 
-## Status
+- Read [DESIGN.md](DESIGN.md) before building a screen. Claude Code picks up the project rules from [CLAUDE.md](CLAUDE.md) by itself.
+- [ROADMAP.md](ROADMAP.md) has our original plan, and who owns which folders and tables.
+- The database is shared. Ask the team before running a file from `supabase/migrations/`.
+- `npm run visitors` shows how many people visited, and `npm run visitors 30` covers the last 30 days. It needs `TRANSLATION_SAVE_KEY`.
+- Never put API keys in this repo. It is public. Keep them in `.env.local`, which Git ignores.
 
-**Done**
-- Project setup and shared theme
-- Landing page
-- Accounts, guest access and log in with Supabase
-- Your place in each book, saved to your account
-- Library with 44 free books, genres and search
-- Book pages with an opening-cover animation and a download button
-- The full text of every book, split into chapters, pages and numbered paragraphs
-- A full-screen reader: turn pages by tapping, swiping or with the arrow keys, jump between chapters, change the text size, and read on old paper, a plain page or at night. It remembers your place in every book.
-- Reading tab with the books you have open
-- Dock with the 4 tabs, and smooth changes between pages
-- English, Hindi, Marathi and Tamil throughout
+## Team
 
-**Still missing from the shared setup**
-- Tables for comments, reviews, friends and game rooms. Each owner adds their own in `supabase/migrations/`.
-- Highlights, comments and voice notes in the reader
-- The Profile, which turns each reader into a book from seven quick questions. Favourite genres come first in the Library
-- Battle, which is a placeholder for now
+| Person | Part |
+|---|---|
+| Lokesh | Battle |
+| Pratham | Setup, accounts, Library and book pages |
+| Tushar | Reading Space, Profile, friends and author pages |
 
 ## Books and pictures
 
