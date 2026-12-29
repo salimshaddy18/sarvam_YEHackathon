@@ -7,7 +7,7 @@ Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackath
 ## Try it live: [bookedin-reads.vercel.app](https://bookedin-reads.vercel.app)
 
 1. **Sign up and use it freely.** It takes a username, an email and a password. You can also choose **Continue as guest**.
-2. **Want to see it already full?** These two accounts have demo data: books, reading days, comments, reviews and Battle games. They are friends with each other, so log in to both, in two browsers, to try the things friends do together.
+2. **Want to explore the app with some data in it?** Log in with one of these demo accounts. They already have books, reading days, comments, reviews and Battle games. The two are friends, so you can open both, in two browsers, to try what friends do together.
 
    | Email | Password |
    |---|---|
