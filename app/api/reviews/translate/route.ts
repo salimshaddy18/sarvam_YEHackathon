@@ -1,4 +1,5 @@
 import { fail, sarvamKey } from "@/app/read/sarvam";
+import { isWork } from "@/lib/books/elsewhere";
 import { getReviews } from "@/lib/books/feedback";
 import { getAllBooks } from "@/lib/books/library";
 import { translateReview } from "@/lib/books/translations";
@@ -14,7 +15,10 @@ export async function POST(request: Request) {
 
   const { book, by, language } = await request.json().catch(() => ({}));
   if (!isLanguage(language)) return fail("bad-language", 400);
-  const found = (await getAllBooks()).find(({ slug }) => slug === book);
+  const found =
+    typeof book === "string" && isWork(book)
+      ? { slug: book, authorSlug: "", addedBy: undefined }
+      : (await getAllBooks()).find(({ slug }) => slug === book);
   const reviews = found && (await getReviews([found], language));
   const review = reviews?.find((candidate) => candidate.by.id === by);
   if (!review) return fail("not-found", 404);

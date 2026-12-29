@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { Literata } from "next/font/google";
 import { redirect } from "next/navigation";
 import { AuthPanel } from "@/components/landing/AuthPanel";
 import { BookScene } from "@/components/landing/BookScene";
@@ -9,6 +10,9 @@ import { getUser } from "@/lib/session";
 import { getBooks } from "@/lib/books";
 import { knownCookie, returnCookie } from "@/lib/return-to";
 
+// The book font in its real italic, for the one line at the bottom.
+const italic = Literata({ style: "italic", subsets: ["latin"], preload: false });
+
 /** A cloth cover with an open book on it, next to the form. */
 export default async function LandingPage({ searchParams }: PageProps<"/">) {
   // Links in our emails come here when Supabase knows no other address.
@@ -18,6 +22,8 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
   if (broken) redirect("/forgot?old=1");
   if (await getUser()) redirect("/library");
   const { landing } = await getMessages();
+  const language = await getLanguage();
+  const [beforeHeart, afterHeart] = landing.madeBy.split("❤️");
   const saved = await cookies();
   const known = saved.has(knownCookie);
   // Someone who opened a shared book should see that we know which one.
@@ -25,7 +31,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
     saved.get(returnCookie)?.value ?? "",
   )?.[1];
   const book =
-    wanted && getBooks(await getLanguage(), await getMessages()).find(({ slug }) => slug === wanted);
+    wanted && getBooks(language, await getMessages()).find(({ slug }) => slug === wanted);
 
   return (
     <div className="relative lg:grid lg:min-h-dvh lg:grid-cols-[3fr_2fr]">
@@ -57,9 +63,18 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
       </div>
 
       <main className="relative bg-surface lg:flex lg:items-center">
-        <div className="mx-auto w-full max-w-[448px] px-6 py-8 lg:pt-20 lg:pb-8">
+        <div className="mx-auto w-full max-w-[448px] px-6 py-8 lg:pt-20 lg:pb-12">
           <AuthPanel known={known} book={book ? book.title : undefined} />
         </div>
+        <p
+          // Our Indian scripts have no italic, so they stay upright.
+          className={`px-6 pb-6 text-center text-sm text-muted lg:absolute lg:inset-x-0 lg:bottom-6 lg:pb-0 ${language === "en" ? italic.className : "font-serif"}`}
+        >
+          {beforeHeart}
+          {/* Upright: a slanted heart leans into the next word. */}
+          <span className="mx-1 font-sans not-italic">❤️</span>
+          {afterHeart}
+        </p>
       </main>
     </div>
   );

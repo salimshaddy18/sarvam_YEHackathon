@@ -11,10 +11,12 @@ import { useTranslation } from "./useTranslation";
 
 type Props = {
   quote: string;
-  /** Everything there is to do with it, or only commenting. */
-  full: boolean;
+  /** Everything there is to do with it, only commenting, or only speaking. */
+  kind: "line" | "comment" | "voice";
   bookLanguage: Language;
   highlighted: boolean;
+  /** Someone left a voice note here, so those come first. */
+  spoken: boolean;
   comments: Comment[];
   onHighlight: () => void;
   onComment: (text: string) => boolean;
@@ -26,26 +28,30 @@ type Props = {
 /** What you can do with a line of the book, or with a few. */
 export function LineSheet({
   quote,
-  full,
+  kind,
   bookLanguage,
   highlighted,
+  spoken,
   comments,
   onHighlight,
   onComment,
   onDelete,
   children,
 }: Props) {
+  const full = kind === "line";
   const { language: appLanguage, messages } = useI18n();
   const t = messages.marks;
+  // Decided once: moving them later would cut off a recording.
+  const [voiceFirst] = useState(spoken && kind !== "voice");
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
   // Someone who chose to comment can start typing, once the panel is open.
   useEffect(() => {
-    if (full) return;
+    if (kind !== "comment") return;
     const frame = requestAnimationFrame(() => box.current?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [full]);
+  }, [kind]);
   // Never offer the book's own language first. English readers most likely want Hindi.
   const [language, setLanguage] = useState<Language>(
     appLanguage !== bookLanguage
@@ -69,6 +75,8 @@ export function LineSheet({
           {translation.done[quote]}
         </p>
       )}
+
+      {voiceFirst && children}
 
       {full && (
         <>
@@ -107,7 +115,7 @@ export function LineSheet({
         </>
       )}
 
-      {comments.length === 0 ? (
+      {kind === "voice" ? null : comments.length === 0 ? (
         <p className="mt-6 text-muted">{t.noComments}</p>
       ) : (
         <ul className="mt-6 divide-y divide-line">
@@ -142,6 +150,7 @@ export function LineSheet({
       )}
 
       <form
+        hidden={kind === "voice"}
         className="mt-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -171,7 +180,7 @@ export function LineSheet({
         <Button className="mt-2 w-full">{t.addComment}</Button>
       </form>
 
-      {children}
+      {!voiceFirst && children}
     </>
   );
 }

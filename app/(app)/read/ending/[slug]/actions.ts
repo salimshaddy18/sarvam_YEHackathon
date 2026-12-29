@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { longest } from "@/components/reading/ending/shared";
+import { isWork } from "@/lib/books/elsewhere";
+import { aboutElsewhere, findElsewhere } from "@/lib/books/elsewhere-store";
 import { getAllBooks } from "@/lib/books/library";
 import { askModel, languageNames } from "@/lib/books/model";
 import { getBookText } from "@/lib/books/text";
@@ -13,8 +15,9 @@ import { getSupabase } from "@/lib/supabase/server";
 /** How much of the end of the book the writer is shown. */
 const endOfBook = 12000;
 
-const rules = (language: string) =>
-  `You help a reader who has just finished a book imagine it their own way. You get the book's name, how it really ends, and what the reader wishes were different.
+/** For a book we do not have, the writer gets only what it is about. */
+const rules = (language: string, ours: boolean) =>
+  `You help a reader who has just finished a book imagine it their own way. You get the book's name, ${ours ? "how it really ends" : "what it is about"}, and what the reader wishes were different.${ours ? "" : " You do not have the book itself. Build on what the reader says and on what the book is about, never quote the book, and do not claim to know how it really ends."}
 
 Write the reader's version in ${language}: the new ending, or the part they changed and what follows from it, as a story of 200 to 300 words. Keep the book's characters, world and tone. Do what the reader asks. Keep it suitable for a young reader: no sexual content and no gore. Use simple, natural ${language} that sounds good read aloud.
 
@@ -39,19 +42,28 @@ export async function writeEnding(
     .join("\n");
   if (!(await getMe()) || !key || !wish) return "writeFailed";
 
-  const about = (await getAllBooks()).find((book) => book.slug === slug);
-  const book = about && (await getBookText(slug));
-  if (!about || !book) return "writeFailed";
-  const end = book.paragraphs
-    .map((p) => (typeof p === "string" ? p : p.heading))
-    .join("\n\n")
-    .slice(-endOfBook);
+  const ours = !isWork(slug);
+  const about = ours
+    ? (await getAllBooks()).find((book) => book.slug === slug)
+    : await findElsewhere(slug);
+  if (!about) return "writeFailed";
+  let known: string;
+  if (ours) {
+    const book = await getBookText(slug);
+    if (!book) return "writeFailed";
+    const end = book.paragraphs
+      .map((p) => (typeof p === "string" ? p : p.heading))
+      .join("\n\n")
+      .slice(-endOfBook);
+    known = `How it really ends:\n${end}`;
+  } else
+    known = `What it is about:\n${(await aboutElsewhere(slug)) || "Nobody has described it."}`;
 
   const language = await getLanguage();
   const story = await askModel(
     key,
-    rules(languageNames[language]),
-    `Book: ${about.title} by ${about.author}\n\nHow it really ends:\n${end}\n\nThe reader's wishes:\n${wish}`,
+    rules(languageNames[language], ours),
+    `Book: ${about.title} by ${about.author}\n\n${known}\n\nThe reader's wishes:\n${wish}`,
   );
   return story ? { story, language } : "writeFailed";
 }

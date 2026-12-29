@@ -228,7 +228,7 @@ function Voice({
           audio.play().catch(() => {});
           begin(page, ++run.current);
         }}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-2 text-left font-medium text-accent"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-line px-2 sm:px-3 text-left font-medium text-accent transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
       >
         {state === "idle" ? (
           <Volume2

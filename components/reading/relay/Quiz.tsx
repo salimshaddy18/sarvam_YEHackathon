@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { steady } from "@/lib/steady";
 import { fill } from "@/lib/i18n/languages";
 import { useTranslation } from "../useTranslation";
-import { Player } from "../VoiceNotes";
+import { Player } from "../Player";
 import type { Clip, Question, Result } from "./shared";
 
 /** The listener's turn: hear the explanation, then three questions. */
@@ -40,12 +40,14 @@ export function Quiz({
   const [busy, start] = useTransition();
   const answered = questions.every((_, i) => choices[i] !== undefined);
 
-  const outcome = result && {
-    teach: t.passTeach,
-    done: t.passDone,
-    again: solo ? t.explainAgain : fill(t.theyAgain, { name }),
-    listen: t.listenAgain,
-  }[result.outcome];
+  const outcome =
+    result &&
+    {
+      teach: t.passTeach,
+      done: t.passDone,
+      again: solo ? t.explainAgain : fill(t.theyAgain, { name }),
+      listen: t.listenAgain,
+    }[result.outcome];
 
   return (
     <>
@@ -54,7 +56,12 @@ export function Quiz({
           {solo ? t.yourExplanation : fill(t.theirExplanation, { name })}
         </h2>
         {clips.map((clip) => (
-          <Player key={clip.id} id={clip.id} writer={teacher} />
+          <Player
+            key={clip.id}
+            id={clip.id}
+            writer={teacher}
+            seconds={clip.seconds}
+          />
         ))}
         <p className="mt-2 break-words whitespace-pre-line">{transcript}</p>
         {translation.done[transcript] ? (
@@ -84,7 +91,10 @@ export function Quiz({
           event.preventDefault();
           setProblem("");
           start(async () => {
-            const next = await steady(answerQuiz, () => "answerFailed" as const)(relayId, choices);
+            const next = await steady(
+              answerQuiz,
+              () => "answerFailed" as const,
+            )(relayId, choices);
             if (typeof next === "string") setProblem(t[next]);
             else setResult(next);
           });

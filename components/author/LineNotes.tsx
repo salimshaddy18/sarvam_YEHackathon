@@ -1,4 +1,4 @@
-import { Player } from "@/components/reading/VoiceNotes";
+import { Player } from "@/components/reading/Player";
 import type { LineNote } from "@/lib/books/feedback";
 import { fill, type Language } from "@/lib/i18n/languages";
 import type { Messages } from "@/lib/i18n/messages/en";
@@ -45,7 +45,7 @@ export function LineNotes({
               <p className="text-sm text-muted">
                 {fill(t.voice, { seconds: note.seconds })}
               </p>
-              <Player id={note.id} writer={note.by.id} />
+              <Player id={note.id} writer={note.by.id} seconds={note.seconds} />
             </div>
           )}
           {note.text && <p className="mt-1 break-words">{note.text}</p>}

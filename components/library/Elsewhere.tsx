@@ -3,6 +3,7 @@
 import { ExternalLink, Star } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BookReviews } from "@/components/author/BookReviews";
 import { ask } from "@/components/reading/sarvam-client";
 import { sarvamLanguages } from "@/components/reading/speech";
 import { buttonStyle } from "@/components/ui/Button";
@@ -12,6 +13,7 @@ import {
   mostLetters,
   type OtherBook,
 } from "@/lib/books/elsewhere";
+import type { Review } from "@/lib/books/feedback";
 import { searchable } from "@/lib/books/shared";
 import { languageName, localeOf } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
@@ -73,6 +75,45 @@ const asBook = (book: OtherBook) => ({
 
 const link =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-accent";
+
+/** What readers here think of it, and a place for their own review. */
+function Reviews({ work }: { work: string }) {
+  const { messages } = useI18n();
+  const [found, setFound] = useState<
+    | { username: string; userId: string | null; others: Review[] | null }
+    | "failed"
+  >();
+
+  useEffect(() => {
+    let gone = false;
+    fetch(`/api/elsewhere/${work}/reviews`)
+      .then((response) => {
+        if (!response.ok) throw new Error("reviews");
+        return response.json();
+      })
+      .then(
+        (answer) => {
+          if (!gone) setFound(answer);
+        },
+        () => {
+          if (!gone) setFound("failed");
+        },
+      );
+    return () => {
+      gone = true;
+    };
+  }, [work]);
+
+  if (!found)
+    return <span aria-hidden className="block h-24 rounded-cover bg-line" />;
+  if (found === "failed")
+    return (
+      <p role="alert" className="text-danger">
+        {messages.author.failed}
+      </p>
+    );
+  return <BookReviews slug={work} mine={false} {...found} />;
+}
 
 /** Everything we can tell about a book that we do not have. */
 function Details({ book }: { book: OtherBook }) {
@@ -198,6 +239,23 @@ function Details({ book }: { book: OtherBook }) {
             )}
           </>
         )}
+      </section>
+
+      <div className="mt-6 border-t border-line pt-6">
+        <Reviews work={book.work} />
+      </div>
+
+      <section className="mt-6 border-t border-line pt-6">
+        <h3 className="font-serif text-book font-medium">
+          {messages.ending.link}
+        </h3>
+        <p className="mt-2 text-pretty text-muted">{t.ownEnding}</p>
+        <Link
+          href={`/read/ending/${book.work}`}
+          className={`mt-4 w-full ${buttonStyle("quiet")}`}
+        >
+          {messages.ending.link}
+        </Link>
       </section>
 
       <section className="mt-6 border-t border-line pt-6">

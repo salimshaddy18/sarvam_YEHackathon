@@ -10,7 +10,9 @@
   animation: sweep var(--slow) var(--glide) both;
 }
 
+/* One tap opens what people left on this line. */
 .commented {
+  cursor: pointer;
   text-decoration: underline dotted var(--accent) 2px;
   text-underline-offset: 4px;
 }

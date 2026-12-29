@@ -72,6 +72,14 @@ function copyScreen({ pane, screen }: Spot, width: number, perScreen: number) {
     printed.style.width = `${pitch}px`;
     view.append(printed);
   }
+  // So do the signs in the margin.
+  for (const sign of pane.querySelectorAll<HTMLElement>(
+    `[data-flag="${screen}"]`,
+  )) {
+    const drawn = sign.cloneNode(true) as HTMLElement;
+    drawn.style.left = `${sign.dataset.left}px`;
+    view.append(drawn);
+  }
   // So does a bookmark left in this page.
   const ribbon = pane.querySelector(`[data-ribbon="${screen}"][data-marked]`);
   if (ribbon) {

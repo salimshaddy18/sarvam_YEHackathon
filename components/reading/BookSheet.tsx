@@ -9,7 +9,8 @@ import type { Review } from "./storage";
 type Props = {
   liked: boolean;
   review: Review | null;
-  onLike: () => void;
+  /** Left out for books that we do not have: those are only reviewed. */
+  onLike?: () => void;
   onReview: (review: Review | null) => boolean;
 };
 
@@ -23,17 +24,18 @@ export function BookSheet({ liked, review, onLike, onReview }: Props) {
 
   return (
     <>
-      <button
-        type="button"
-        aria-pressed={liked}
-        onClick={onLike}
-        className={`w-full aria-pressed:border-accent aria-pressed:text-accent ${buttonStyle("quiet")}`}
-      >
-        {liked ? t.liked : t.like}
-      </button>
+      {onLike && (
+        <button
+          type="button"
+          aria-pressed={liked}
+          onClick={onLike}
+          className={`mb-6 w-full aria-pressed:border-accent aria-pressed:text-accent ${buttonStyle("quiet")}`}
+        >
+          {liked ? t.liked : t.like}
+        </button>
+      )}
 
       <form
-        className="mt-6"
         onSubmit={(event) => {
           event.preventDefault();
           if (!text.trim() || !rating)

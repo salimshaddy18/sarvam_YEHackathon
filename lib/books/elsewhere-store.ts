@@ -141,6 +141,12 @@ export async function searchElsewhere(
   return books.toSorted((a, b) => rank(a) - rank(b)).slice(0, 12);
 }
 
+/** One book by Open Library's name for it. */
+export const findElsewhere = async (work: string) =>
+  (await searchElsewhere(`key:/works/${work}`))?.find(
+    (book) => book.work === work,
+  ) ?? null;
+
 /** What the book is about. Empty when nobody wrote it down. */
 export async function aboutElsewhere(work: string): Promise<string | null> {
   const answer = await ask<{ description?: string | { value?: string } }>(

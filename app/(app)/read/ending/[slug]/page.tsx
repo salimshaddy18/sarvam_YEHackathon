@@ -5,6 +5,8 @@ import { Ending } from "@/components/reading/ending/Ending";
 import { moodOf } from "@/components/reading/voices";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { isWork } from "@/lib/books/elsewhere";
+import { findElsewhere } from "@/lib/books/elsewhere-store";
 import { getAllBooks } from "@/lib/books/library";
 import { formatDate } from "@/lib/i18n/format";
 import { fill } from "@/lib/i18n/languages";
@@ -24,8 +26,9 @@ export default async function EndingPage({
   const me = await requireMe();
   const { slug } = await params;
   const supabase = me.id ? await getSupabase() : null;
-  const [books, messages, language, saved] = await Promise.all([
+  const [books, other, messages, language, saved] = await Promise.all([
     getAllBooks(),
+    isWork(slug) ? findElsewhere(slug) : null,
     getMessages(),
     getLanguage(),
     supabase
@@ -35,10 +38,12 @@ export default async function EndingPage({
       .order("created_at", { ascending: false }),
     requireUser(),
   ]);
-  const book = books.find((book) => book.slug === slug);
+  const ours = books.find((book) => book.slug === slug);
+  const book = ours ?? other;
   if (!book) notFound();
-  // It begins with "You finished", so first they should.
-  if (((await getProgress(me))[slug] ?? 0) < book.pages && !saved?.data?.length)
+  // It begins with "You finished", so first they should. We cannot know that
+  // about a book they read somewhere else.
+  if (ours && ((await getProgress(me))[slug] ?? 0) < ours.pages && !saved?.data?.length)
     redirect(`/book/${slug}`);
   const t = messages.ending;
 
@@ -46,16 +51,16 @@ export default async function EndingPage({
     <PageTransition>
       <main className="mx-auto max-w-[720px] px-6 pt-8 pb-12 lg:pt-12">
         <Link
-          href="/read"
+          href={ours ? "/read" : "/library"}
           className="inline-flex min-h-11 items-center text-sm font-medium text-accent"
         >
-          {messages.relay.back}
+          {ours ? messages.relay.back : messages.book.back}
         </Link>
         <h1 className="font-serif text-title font-medium text-balance">
           {t.title}
         </h1>
         <p className="mt-2 text-muted">{fill(t.intro, { book: book.title })}</p>
-        <Ending slug={slug} mood={moodOf(book)} />
+        <Ending slug={slug} mood={ours ? moodOf(ours) : "story"} />
 
         {saved?.data && saved.data.length > 0 && (
           <section className="mt-12">

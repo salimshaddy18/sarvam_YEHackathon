@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Sheet } from "@/components/ui/Sheet";
 import type { Review } from "@/lib/books/feedback";
+import { isWork } from "@/lib/books/elsewhere";
 import { averageOf } from "@/lib/books/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { ReviewList, ReviewSummary } from "./ReviewList";
@@ -112,7 +113,11 @@ export function BookReviews({
           <BookSheet
             liked={marks.liked}
             review={marks.review}
-            onLike={() => act({ type: "like", book: slug, on: !marks.liked })}
+            onLike={
+              isWork(slug)
+                ? undefined
+                : () => act({ type: "like", book: slug, on: !marks.liked })
+            }
             onReview={(review) => act({ type: "review", book: slug, review })}
           />
         )}

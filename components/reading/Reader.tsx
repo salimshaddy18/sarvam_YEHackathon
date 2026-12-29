@@ -57,6 +57,8 @@ import { PageCounter } from "./PageCounter";
 import { measureSides, sidesPerScreen, type Sides } from "./sides";
 import { PageSlider } from "./PageSlider";
 import { startPageTurn, type PageTurn } from "./pageTurn";
+import { findFlags, type Flag } from "./flags";
+import { LineFlag } from "./LineFlag";
 import { LineSheet } from "./LineSheet";
 import { ListenButton, ListenChoices } from "./ListenButton";
 import { MarkMenu } from "./MarkMenu";
@@ -193,6 +195,7 @@ export function Reader({
     | "end"
     | "talk"
     | "comment"
+    | "voice"
     | "line"
     | "notes"
     | "book"
@@ -220,6 +223,7 @@ export function Reader({
     quote: string;
     x: number;
     y: number;
+    above: boolean;
     by: "mouse" | "keyboard" | "hold";
   } | null>(null);
   const [marking, saveMarking] = useStored("bookedin:marking", neverMarked);
@@ -239,14 +243,16 @@ export function Reader({
     () => marks.voiceNotes.filter((note) => showOthers || !note.by),
     [marks.voiceNotes, showOthers],
   );
+  const spoken = useMemo(() => new Set(voiceNotes.map(anchorKey)), [voiceNotes]);
+  const written = useMemo(() => new Set(comments.map(anchorKey)), [comments]);
   const lineMarks = useMemo(
     () => ({
       highlights: new Set(marks.highlights),
-      commented: new Set([...comments, ...voiceNotes].map(anchorKey)),
+      commented: new Set([...spoken, ...written]),
       fresh,
       held: picked?.by === "hold" ? picked.keys[0] : null,
     }),
-    [marks.highlights, comments, voiceNotes, fresh, picked],
+    [marks.highlights, spoken, written, fresh, picked],
   );
 
   /** Shows the menu above the first of these lines, or below if it is high up. */
@@ -259,7 +265,8 @@ export function Reader({
       keys: lines.map((line) => line.dataset.line!),
       quote: lines.map((line) => line.textContent!.trim()).join(" "),
       x: box.left + box.width / 2,
-      y: box.top > 120 ? box.top - 52 : box.bottom + 8,
+      y: box.top > 120 ? box.top - 8 : box.bottom + 8,
+      above: box.top > 120,
       by,
     });
     saveMarking(() => ({ found: true }));
@@ -298,12 +305,28 @@ export function Reader({
     setPicked(null);
   }
 
-  function openPicked(where: "comment" | "line") {
+  function openPicked(where: "comment" | "voice" | "line") {
     if (!picked) return;
     setLine({ keys: picked.keys, quote: picked.quote });
     letGoOfWords();
     setControls(false);
     setSheet(where);
+  }
+
+  /** What people left on these lines. One tap, on the sign or on the line. */
+  function openLines(keys: string[]) {
+    const quote = keys
+      .map((key) =>
+        strip.current
+          ?.querySelector(`[data-line="${key}"]`)
+          ?.textContent?.trim(),
+      )
+      .join(" ");
+    letGoOfWords();
+    setLine({ keys, quote });
+    setControls(false);
+    setSheet("line");
+    refresh();
   }
 
   const allHighlighted = (keys: string[]) =>
@@ -487,6 +510,26 @@ export function Reader({
     setRibbons(found);
   }, [bookmarks]);
   useLayoutEffect(placeRibbons, [placeRibbons, measured]);
+
+  /* The signs in the margin, by chapter */
+
+  const [flags, setFlags] = useState<Record<string, Flag[]>>({});
+  const placeFlags = useCallback(() => {
+    if (!book.current || !strip.current) return;
+    const width = book.current.clientWidth;
+    const found: Record<string, Flag[]> = {};
+    for (const pane of strip.current.querySelectorAll<HTMLElement>(
+      "[data-pane]",
+    ))
+      found[pane.dataset.pane!] = findFlags(
+        pane.firstElementChild as HTMLElement,
+        width,
+        spoken,
+        written,
+      );
+    setFlags(found);
+  }, [spoken, written]);
+  useLayoutEffect(placeFlags, [placeFlags, measured]);
 
   const here = ribbons[`${chapter}.${screen}`] ?? [];
   const marked = here.length > 0;
@@ -869,6 +912,10 @@ export function Reader({
       getSelection()?.toString()
     )
       return;
+    const line = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-line]",
+    )?.dataset.line;
+    if (line && lineMarks.commented.has(line)) return openLines([line]);
     // The book may share the screen with a relay.
     const side = event.clientX / (root.current?.clientWidth || innerWidth);
     if (side < 0.3) turn(-1);
@@ -1073,6 +1120,14 @@ export function Reader({
                             </span>
                           ),
                         )}
+                      {flags[index]?.map((flag) => (
+                        <LineFlag
+                          key={flag.keys[0]}
+                          flag={flag}
+                          here={index === chapter && flag.screen === screen}
+                          onOpen={openLines}
+                        />
+                      ))}
                       {Array.from(
                         { length: measured.counts[index] ?? 0 },
                         (_, at) => {
@@ -1146,6 +1201,7 @@ export function Reader({
             key={picked.keys.join()}
             x={picked.x}
             y={picked.y}
+            above={picked.above}
             highlighted={allHighlighted(picked.keys)}
             focus={picked.by === "keyboard"}
             onHighlight={() => {
@@ -1153,6 +1209,7 @@ export function Reader({
               letGoOfWords();
             }}
             onComment={() => openPicked("comment")}
+            onVoice={() => openPicked("voice")}
             onMore={() => openPicked("line")}
             onClose={letGoOfWords}
           />
@@ -1351,7 +1408,7 @@ export function Reader({
             <button
               type="button"
               onClick={() => setSheet("summary")}
-              className="min-h-11 cursor-pointer px-2 max-sm:px-0 text-left font-medium text-accent"
+              className="min-h-11 cursor-pointer rounded-control border border-line px-2 sm:px-3 text-left font-medium text-accent transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
             >
               {t.summary}
             </button>
@@ -1501,12 +1558,14 @@ export function Reader({
         </Sheet>
 
         <Sheet
-          open={sheet === "line" || sheet === "comment"}
+          open={sheet === "line" || sheet === "comment" || sheet === "voice"}
           onClose={() => setSheet(null)}
           title={
             sheet === "comment"
               ? messages.marks.comment
-              : messages.marks.thisLine
+              : sheet === "voice"
+                ? messages.marks.voiceNote
+                : messages.marks.thisLine
           }
           closeLabel={t.closeSheet}
         >
@@ -1514,9 +1573,12 @@ export function Reader({
             <LineSheet
               key={`${sheet} ${line.keys[0]}`}
               quote={line.quote}
-              full={sheet === "line"}
+              kind={
+                sheet === "comment" || sheet === "voice" ? sheet : "line"
+              }
               bookLanguage={language}
               highlighted={allHighlighted(line.keys)}
+              spoken={line.keys.some((key) => spoken.has(key))}
               comments={comments.filter((comment) =>
                 line.keys.includes(anchorKey(comment)),
               )}
@@ -1531,6 +1593,7 @@ export function Reader({
               onDelete={(id) => act({ type: "deleteComment", book: slug, id })}
             >
               <VoiceNotes
+                autoStart={sheet === "voice"}
                 notes={voiceNotes.filter((note) =>
                   line.keys.includes(anchorKey(note)),
                 )}

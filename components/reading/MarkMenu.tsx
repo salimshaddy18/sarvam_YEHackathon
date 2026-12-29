@@ -4,6 +4,7 @@ import {
   Ellipsis,
   Highlighter,
   MessageSquare,
+  Mic,
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
@@ -12,21 +13,26 @@ import { useI18n } from "@/lib/i18n/client";
 export function MarkMenu({
   x,
   y,
+  above,
   highlighted,
   focus,
   onHighlight,
   onComment,
+  onVoice,
   onMore,
   onClose,
 }: {
-  /** The middle of the menu, and its top. */
+  /** The middle of the menu, and the edge next to the words. */
   x: number;
   y: number;
+  /** Above the words, or below them. */
+  above: boolean;
   highlighted: boolean;
   /** Opened with the keyboard, so that is where they go on. */
   focus: boolean;
   onHighlight: () => void;
   onComment: () => void;
+  onVoice: () => void;
   onMore: () => void;
   onClose: () => void;
 }) {
@@ -34,6 +40,7 @@ export function MarkMenu({
   const choices: [string, LucideIcon, () => void][] = [
     [highlighted ? t.removeHighlight : t.highlight, Highlighter, onHighlight],
     [t.comment, MessageSquare, onComment],
+    [t.voiceNote, Mic, onVoice],
     [t.more, Ellipsis, onMore],
   ];
 
@@ -56,7 +63,7 @@ export function MarkMenu({
         left: `clamp(var(--half), ${x}px, calc(100vw - var(--half)))`,
         top: y,
       }}
-      className="fixed z-20 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 divide-x divide-line overflow-hidden rounded-control border border-line bg-surface shadow-float transition-opacity duration-(--base) ease-glide starting:opacity-0"
+      className={`fixed z-20 flex w-max max-w-[calc(100vw-16px)] -translate-x-1/2 ${above ? "-translate-y-full" : ""} divide-x divide-line overflow-hidden rounded-control border border-line bg-surface shadow-float transition-opacity duration-(--base) ease-glide starting:opacity-0`}
     >
       {choices.map(([label, Icon, onClick], index) => (
         <button
@@ -64,7 +71,7 @@ export function MarkMenu({
           type="button"
           autoFocus={focus && index === 0}
           onClick={onClick}
-          className="flex min-h-11 cursor-pointer items-center gap-2 px-2 text-left sm:px-3 text-sm font-medium text-accent -outline-offset-2 hover:bg-paper"
+          className="flex min-h-11 cursor-pointer flex-col items-center gap-1 px-2 py-2 text-center text-sm font-medium sm:flex-row sm:gap-2 sm:px-3 sm:text-left text-accent -outline-offset-2 hover:bg-paper"
         >
           <Icon aria-hidden size={18} strokeWidth={1.5} className="shrink-0" />
           {label}
