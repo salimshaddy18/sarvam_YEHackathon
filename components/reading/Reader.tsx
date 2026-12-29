@@ -1318,9 +1318,9 @@ export function Reader({
           data-bar
           className={`${bar} bottom-0 border-t ${controls ? "" : "pointer-events-none translate-y-full opacity-0"}`}
         >
-          {/* Comes with the menu until they have found how to mark a line, and while the buttons are locked away. */}
+          {/* Comes with the menu until they have found how to mark a line, and while the buttons are locked away. A phone has no room for it above a relay. */}
           {(settings.locked || (marking && !marking.found)) && !picked && (
-            <p className={`pointer-events-none absolute inset-x-6 bottom-full mx-auto w-fit ${beside ? "mb-24" : "mb-24 lg:mb-4"} rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float`}>
+            <p className={`pointer-events-none absolute inset-x-6 bottom-full mx-auto w-fit ${beside ? "mb-24 max-lg:hidden" : "mb-24 lg:mb-4"} rounded-sheet border border-line bg-surface px-6 py-3 text-center text-balance shadow-float`}>
               {settings.locked
                 ? t.lockHint
                 : firstTime && !moved
