@@ -24,7 +24,7 @@ Tested on 29 December 2026. Everything we found in the code is fixed and tested 
 | --- | --- |
 | "Leave room" could not be pressed during a game | Works in all five games. Four were checked on phone, tablet and laptop, and Book with Friends on a phone. It asks before you leave. |
 | "Invite friends" showed when playing alone | Gone |
-| "Start game" was under the bottom menu on phones | Above it, before the choices |
+| "Start game" was under the bottom menu on phones | Above it in four games. In Book Hunt it comes after the choices, so people choose first and then start. |
 | Big empty lower half on tablets | Bigger characters, and everything sits nearer the middle |
 | A room that does not exist looked like an invite | You still press "Join room" first. Then it says there is no such room, and a button takes you to Battle. |
 | Sneaky Story said "Talk now!" when you type | It has its own words for typing |

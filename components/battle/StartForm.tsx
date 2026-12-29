@@ -36,16 +36,7 @@ export function StartForm({
   return (
     <form action={action} className="mt-4 lg:mt-8">
       <input type="hidden" name="code" value={room.code} />
-      {/* First, so on a phone nobody has to scroll to play. */}
-      <Button disabled={pending} variant={quiet ? "quiet" : "primary"} className="w-full">
-        {room.status === "finished" ? t.playAgain : t.start}
-      </Button>
-      {state.error && (
-        <p role="alert" className="mt-2 text-sm text-danger">
-          {t.errors[state.error]}
-        </p>
-      )}
-      <fieldset className="mt-6">
+      <fieldset>
         <legend className="text-sm font-medium">{t.answerBy}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           {answerWays.map((way) => (
@@ -87,6 +78,14 @@ export function StartForm({
           ))}
         </div>
       </fieldset>
+      <Button disabled={pending} variant={quiet ? "quiet" : "primary"} className="mt-6 w-full">
+        {room.status === "finished" ? t.playAgain : t.start}
+      </Button>
+      {state.error && (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {t.errors[state.error]}
+        </p>
+      )}
     </form>
   );
 }
