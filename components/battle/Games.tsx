@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { chooseGame } from "@/app/(app)/battle/actions";
+import { chooseGame, type RoomForm } from "@/app/(app)/battle/actions";
 import { Cover } from "@/components/library/Cover";
 import { Button } from "@/components/ui/Button";
 import type { Book } from "@/lib/books";
@@ -90,9 +90,12 @@ function BookPicker({ shelf }: { shelf: Shelf }) {
   );
 }
 
+// Always the same object. On the server a new {} each time looks like a change, over and over.
+const nothing: RoomForm = {};
+
 /** The game this room plays next, and how the host changes it. */
 export function useChoice(room: Room, refresh: () => void) {
-  const [state, action, pending] = useActionState(chooseGameSteadily, {});
+  const [state, action, pending] = useActionState(chooseGameSteadily, nothing);
   const [, begin] = useTransition();
   // What they tapped shows at once, before the room itself has changed.
   const [wanted, setWanted] = useState<Game | null>(null);
