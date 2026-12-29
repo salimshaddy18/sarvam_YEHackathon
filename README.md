@@ -1,12 +1,24 @@
 # BookedIn
 
-**Good books are better with company.** Read free classics, mark the exact line that moved you, talk to the characters, and find out with friends who remembers the most. In ten Indian languages, by voice or by typing.
-
-**[Open the app](https://bookedin-reads.vercel.app)**. You can look around as a guest, with nothing to install.
+**Good books are better with company.** Read free classics, mark the exact line that moved you, talk to the characters, and find out with friends who remembers the most. In English and nine Indian languages, by voice or by typing.
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Dec 25–30, 2026. Track: Read More Books.
 
 ![Two open pages of The Jungle Book in the BookedIn reader](docs/img/read-wide.webp)
+
+## Try it live
+
+**[bookedin-reads.vercel.app](https://bookedin-reads.vercel.app)**
+
+1. **Sign up and use it freely.** It takes a username, an email and a password. You can also choose **Continue as guest**.
+2. **Want to see it already full?** These two accounts have demo data: books, reading days, comments, reviews and Battle games. They are friends with each other, so log in to both, in two browsers, to try the things friends do together.
+
+   | Email | Password |
+   |---|---|
+   | `joshipratham448@gmail.com` | `password` |
+   | `lokeshdhariyal@gmail.com` | `lokesh123` |
+
+   Everyone shares these two, so please leave their settings as they are, and use your own account for anything you want to keep.
 
 ## The problem
 
@@ -18,7 +30,7 @@ BookedIn gives you a reason to come back to the book: a friend waiting for your 
 
 **Read**
 - Choose from 44 free classics, or make an account and add your own PDF, ODT or TXT file, for you and up to five friends.
-- Turn pages that bend like paper. Highlight a line, comment on it, or leave a voice note there.
+- Turn pages that bend like paper. Highlight a line, comment on it, or leave a voice note there. A small sign in the margin shows where others did, and you can hear their voice notes in your own language.
 - Listen to the book in a voice that suits it: a mystery does not sound like a comedy.
 - Get a summary of any chapter, in your language, to read or to hear.
 - Leave a ribbon in a page, woven in the colours of that book.
@@ -32,6 +44,7 @@ BookedIn gives you a reason to come back to the book: a friend waiting for your 
 **Read with a friend**
 - In a **reading relay**, you explain a chapter in your own words, beside the open book. Your friend takes a quiz on it, and then the next chapter opens.
 - When you finish a book, say how it should have ended. AI writes your ending, and you can keep it.
+- Read a book we don't have? Find it in the Library search, review it, and write your own ending for it too. Reviews are translated into your language, and you can listen to them.
 
 **Play in the Battle rooms,** with friends or alone
 
@@ -54,8 +67,8 @@ The whole app is in English, Hindi, Marathi, Tamil, Bengali, Telugu, Gujarati, K
 | Sarvam model | What it does in BookedIn |
 |---|---|
 | **Saaras v4** (speech to text) | Writes out voice notes, relay explanations, Battle answers and what you say to a book |
-| **Bulbul v4 Flash** (text to speech) | Reads pages and summaries aloud, and gives the books and characters their voices |
-| **Sarvam-105B** (chat) | Writes chapter summaries, quizzes and your endings, translates lines, reviews and summaries, marks relay explanations, and judges Battle games |
+| **Bulbul v4 Flash** (text to speech) | Reads pages, summaries, reviews and translated voice notes aloud, and gives the books and characters their voices |
+| **Sarvam-105B** (chat) | Writes chapter summaries, quizzes and your endings, translates lines, voice notes, reviews and summaries, marks relay explanations, and judges Battle games |
 | **Sarvam-105B Conversations** (chat) | Answers as the book or its characters |
 | **Mayura** (translation) | Translates pages for listening in another language, and steps in for lines and comments when the large model does not answer |
 | **Sarvam-Translate** (translation) | Puts relay quizzes and key points into your language |
