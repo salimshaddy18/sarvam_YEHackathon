@@ -669,6 +669,21 @@ html:not([data-palette="banyan"]) .paper {
   }
 }
 
+/* The tour of the app dims the page, all but the part it talks about. */
+.tour-shade {
+  --dim: rgba(43, 33, 24, 0.6);
+}
+[data-theme="dark"] .tour-shade {
+  --dim: rgba(0, 0, 0, 0.6);
+}
+.tour-shade:not(.tour-lit) {
+  background: var(--dim);
+}
+.tour-lit {
+  outline: 2px solid var(--highlight);
+  box-shadow: 0 0 0 200vmax var(--dim);
+}
+
 /* The list of a Select fades in and drops 8px into place. */
 .select-list {
   opacity: 0;

@@ -82,6 +82,7 @@ export function LanguagePicker() {
     <div
       ref={box}
       onKeyDown={onKeyDown}
+      data-tour="language"
       className="relative z-20 text-sm font-medium"
     >
       <button

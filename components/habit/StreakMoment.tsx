@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { Streak } from "@/app/api/streak/route";
 import { ReaderBook } from "@/components/card/ReaderBook";
 import { EmblemArt } from "@/components/card/CoverArt";
+import { useTouring } from "@/components/help/touring";
 import { buttonStyle } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { titleOf } from "@/lib/card";
@@ -54,11 +55,12 @@ function tell(key: string, told: Told) {
  * The streak, in the middle of the screen: when they first open the app on a
  * new day, and again when today's reading counts. A new reward takes its place.
  * It waits until they come out of the book, so it never interrupts the reading,
- * and stays out of Battle.
+ * and stays out of Battle. The tour of the app goes first.
  */
 export function StreakMoment({ user }: { user: string }) {
   const path = usePathname();
-  const quiet = path.startsWith("/battle");
+  const touring = useTouring();
+  const quiet = touring || path.startsWith("/battle");
   const [streak, setStreak] = useState<Streak | null>(null);
   const [show, setShow] = useState<"streak" | "reward" | null>(null);
 

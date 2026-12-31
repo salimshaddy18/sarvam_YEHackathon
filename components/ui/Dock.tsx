@@ -52,6 +52,7 @@ export function Dock() {
             onNavigate={() => setTapped({ from: path, tab: index })}
             aria-current={index === current ? "page" : undefined}
             data-active={index === active || undefined}
+            data-tour={id}
             className="dock-tab relative flex w-20 flex-col items-center gap-1 rounded-[12px] py-2 short:w-auto short:flex-row short:gap-2 short:px-3 text-sm font-medium text-muted transition-transform duration-(--fast) ease-glide active:scale-[0.98] data-active:text-accent sm:w-24"
           >
             <span className="relative">

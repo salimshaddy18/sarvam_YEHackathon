@@ -54,6 +54,7 @@ export function LampSwitch({ theme }: { theme: Theme }) {
       ref={button}
       type="button"
       role="switch"
+      data-tour="lamp"
       aria-checked={!dark}
       aria-label={t.lamp}
       title={dark ? t.lampOn : t.lampOff}

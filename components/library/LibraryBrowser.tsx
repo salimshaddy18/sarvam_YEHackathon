@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Headphones,
-  MessageCircle,
-  Plus,
-  Search,
-  Swords,
-  X,
-} from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { flushSync } from "react-dom";
@@ -27,13 +20,6 @@ import { Cover } from "./Cover";
 import { CoverMorph } from "./CoverMorph";
 import { Elsewhere } from "./Elsewhere";
 import { Shelf } from "./Shelf";
-
-/** What this app does that others do not, for someone new. */
-const firsts = [
-  { id: "tryTalk", href: "/book/sherlock-holmes?talk", Icon: MessageCircle },
-  { id: "tryListen", href: "/read/alice-in-wonderland", Icon: Headphones },
-  { id: "tryPlay", href: "/battle", Icon: Swords },
-] as const;
 
 type Filter = { search: string; genre: Genre | null };
 
@@ -129,7 +115,10 @@ export function LibraryBrowser({
             {t.title}
           </h1>
         </div>
-        <div className="mx-auto mt-4 flex max-w-[560px] gap-2 lg:mx-0 lg:mt-0 lg:w-[520px] lg:shrink-0">
+        <div
+          data-tour="search"
+          className="mx-auto mt-4 flex max-w-[560px] gap-2 lg:mx-0 lg:mt-0 lg:w-[520px] lg:shrink-0"
+        >
           <div className="group relative min-w-0 flex-1">
             <Search
               aria-hidden
@@ -219,31 +208,6 @@ export function LibraryBrowser({
         </section>
       ) : (
         <div>
-          {reading.length < 2 && (
-            <section aria-labelledby="try" className="mt-6">
-              <h2 id="try" className="text-sm font-medium text-muted">
-                {t.tryFirst}
-              </h2>
-              <ul className="mt-2 grid gap-2 sm:grid-cols-3">
-                {firsts.map(({ id, href, Icon }) => (
-                  <li key={id}>
-                    <Link
-                      href={href}
-                      className="flex h-full min-h-12 items-center gap-3 rounded-control border border-line bg-surface px-4 py-2 font-medium transition-transform duration-(--fast) ease-glide hover:border-muted active:scale-[0.98]"
-                    >
-                      <Icon
-                        aria-hidden
-                        size={20}
-                        strokeWidth={1.5}
-                        className="shrink-0 text-accent"
-                      />
-                      {t[id]}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
           {reading.length > 0 && (
             <section aria-labelledby="continue" className="mt-8">
               <h2 id="continue" className="font-serif text-section font-medium">

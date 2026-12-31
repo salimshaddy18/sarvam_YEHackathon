@@ -116,6 +116,86 @@ export const en = {
     battle: "Battle",
     profile: "Profile",
   },
+  help: {
+    title: "Help",
+    tour: "Show me around",
+    tourHint: "See what is where. It takes less than a minute.",
+    questions: "Questions people ask",
+    start: "Show me around",
+    skip: "Skip",
+    back: "Back",
+    next: "Next",
+    done: "Done",
+    step: "{step} of {steps}",
+    steps: {
+      welcome: {
+        title: "Welcome to BookedIn",
+        text: "Let us show you what is where. It takes less than a minute.",
+      },
+      search: {
+        title: "Find a book",
+        text: "Search by book, author or genre. The plus is for adding a book of your own.",
+      },
+      language: {
+        title: "Pick your language",
+        text: "The whole app changes with it. You can switch at any time.",
+      },
+      lamp: {
+        title: "Turn the light off",
+        text: "Reading at night? Tap this tube light, and the whole app goes dark.",
+      },
+      reading: {
+        title: "Your books wait here",
+        text: "Go on where you stopped, or start a reading relay with a friend.",
+      },
+      battle: {
+        title: "Play with friends",
+        text: "Five games about books. Invite friends, or play alone.",
+      },
+      profile: {
+        title: "This part is yours",
+        text: "Your friends, your reading days and rewards, and the colours of the app.",
+      },
+      help: {
+        title: "Need help later?",
+        text: "Find answers here, or take this tour again.",
+      },
+    },
+    faq: {
+      speak: {
+        question: "How do I highlight a line, or leave a comment or voice note?",
+        answer: "In a book, press and hold a line, or select it with a mouse. Then choose what to do with it.",
+      },
+      languages: {
+        question: "Can I read or hear a book in my language?",
+        answer: "Yes. In a book, tap Listen and choose a language to hear it in. To read a line in your language, press and hold it and choose Translate.",
+      },
+      relay: {
+        question: "What is a reading relay?",
+        answer: "You and a friend read a book together. One of you explains a chapter aloud, the other takes a quiz on it, and then the next chapter opens. Start one in Reading.",
+      },
+      play: {
+        question: "How do I play with friends?",
+        answer: "Open Battle and create a room. Send your friends the invite, or tell them the room code.",
+      },
+      friends: {
+        question: "How do I add a friend?",
+        answer: "Go to Profile, then Friends. Type their username, or send them a link.",
+      },
+      own: {
+        question: "Can I add my own book?",
+        answer: "Yes, a PDF, ODT or TXT file. Tap the plus in the Library. Only you can see the book, and up to five friends you choose. You need your own account for this.",
+      },
+      streak: {
+        question: "How do streaks work?",
+        answer: "Read for at least a minute, and the day counts. One day off a week will not break your streak. Long streaks earn emblems for the cover of your own book.",
+      },
+      guest: {
+        question: "I am a guest. Will I lose my things?",
+        answer: "Only if you log out or clear your browser. To keep them, open Profile and tap “Save my account”.",
+      },
+    },
+  },
   library: {
     welcome: "Welcome, {name}",
     title: "What shall we read today?",
@@ -129,10 +209,6 @@ export const en = {
     emptyText: "Try another spelling, or look through every shelf.",
     near: "No exact match. Did you mean one of these?",
     emptyAction: "Show all books",
-    tryFirst: "New here? Try these first",
-    tryTalk: "Talk to Sherlock Holmes",
-    tryListen: "Hear a book in your language",
-    tryPlay: "Play a game about books",
   },
   elsewhere: {
     ownEnding: "Read it already? Tell us how you wish it had gone, and we write it with you.",
